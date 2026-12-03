@@ -716,12 +716,6 @@ html:has(.course-preview[open]){overflow:hidden}
       </div>
       <p id="coursePracticeStatus" class="small" role="status"></p>
     </form>
-    <div class="btn-group">
-      <button type="button" class="btn secondary" id="coursePracticeCopy" data-course-copy="copyWork" data-user-content>Иштин текстин көчүрүү</button>
-      <a class="btn earth" id="coursePracticeSubmit" href="https://docs.google.com/forms/d/e/1FAIpQLSeTXPjpUWR3v06GRK2MB-T8I3zbORuUyaQcsfJGLzDNWofuNg/viewform" target="_blank" rel="noopener noreferrer" aria-describedby="courseSubmissionHelp" data-course-copy="submitWork" data-user-content>Тренерге тапшыруу</a>
-    </div>
-    <p class="small muted" id="courseSubmissionHelp" data-course-copy="submissionHelp" data-user-content>Иштин текстин көчүрүп, Google формага коюңуз. Анан «Жөнөтүү» баскычын басыңыз.</p>
-    <p id="courseCopyStatus" class="small" role="status" data-user-content></p>
   </article>
   <article class="card course-lesson-quiz">
     <div class="between">
@@ -2212,10 +2206,6 @@ const courseLabels = {
     sections:'Модулдун бөлүктөрү', outcomes:'Окуу натыйжалары', example:'Сабакта колдонуу мисалы',
     sources:'Булактар', guide:'Стандарттар жана методдор', criteria:'Өзүн-өзү текшерүү критерийлери',
     yourWork:'Сиздин ишиңиз', save:'Портфолиого сактоо', template:'Үлгүнү колдонуу', portfolio:'Портфолиону ачуу',
-    copyWork:'Иштин текстин көчүрүү', submitWork:'Тренерге тапшыруу',
-    submissionHelp:'Иштин текстин көчүрүп, Google формага коюңуз. Анан «Жөнөтүү» баскычын басыңыз.',
-    workCopied:'Иштин тексти көчүрүлдү. Аны Google формага коюңуз.',
-    workCopyManually:'Иштин тексти тандалды. Көчүрүп, Google формага коюңуз.',
     saved:'Практикалык иш портфолиого сакталды.', answerRequired:'Тапшырмага өзүңүздүн жообуңузду жазыңыз.',
     retry:'Кайра тапшыруу', statistics:'Статистиканы көрүү', modules:'Модулдар',
     library:'Билим базасы', search:'Окуу материалдарын издөө', empty:'Тема табылган жок.', open:'Ачуу', minutes:'мүн',
@@ -2232,10 +2222,6 @@ const courseLabels = {
     sections:'Разделы модуля', outcomes:'Учебные результаты', example:'Пример для урока',
     sources:'Источники', guide:'Стандарты и методы', criteria:'Критерии самопроверки',
     yourWork:'Ваша работа', save:'Сохранить в портфолио', template:'Использовать шаблон', portfolio:'Открыть портфолио',
-    copyWork:'Скопировать текст работы', submitWork:'Сдать тренеру',
-    submissionHelp:'Скопируйте текст работы, вставьте его в Google Форму и нажмите «Отправить».',
-    workCopied:'Текст работы скопирован. Вставьте его в Google Форму.',
-    workCopyManually:'Текст работы выделен. Скопируйте его и вставьте в Google Форму.',
     saved:'Практическая работа сохранена в портфолио.', answerRequired:'Запишите собственный ответ на задание.',
     retry:'Пройти повторно', statistics:'Посмотреть статистику', modules:'Модули',
     library:'База знаний', search:'Поиск по учебным материалам', empty:'Тема не найдена.', open:'Открыть', minutes:'мин',
@@ -4333,14 +4319,6 @@ function openTeachingGuide(trigger) {
 </script>
 <script id="curriculum-surface">
 const coursePracticeDrafts = new Map();
-const practiceFormModules = {
-  goals: "1. Тарых сабагынын максаты жана стандарты / Цели и стандарты урока истории",
-  sources: "2. Тарыхый булактар жана далилдер / Исторические источники и доказательства",
-  chronology: "3. Хронология жана тарыхый өзгөрүү / Хронология и исторические изменения",
-  maps: "4. Тарыхый карта жана мейкиндик / Историческая карта и пространство",
-  methods: "5. Окутуу ыкмалары жана калыптандыруучу баалоо / Методы обучения и формирующее оценивание",
-  balasagun: "6. Баласагун жана Бурана боюнча жыйынтык долбоор / Итоговый проект о Баласагуне и Буране",
-};
 
 function courseElement(tag, text) {
   const node = document.createElement(tag);
@@ -4387,12 +4365,6 @@ function renderCourseLesson({loadWork = false} = {}) {
   fillCourseList('lessonPracticeCriteria', lesson.practice.criteria);
   const input = $('coursePracticeText');
   input.placeholder = lesson.practice.template.join('\n');
-  const formLink = $('coursePracticeSubmit');
-  const formUrl = new URL(formLink.href);
-  formUrl.searchParams.set('usp', 'pp_url');
-  formUrl.searchParams.set('entry.968046122', practiceFormModules[activeModule.id]);
-  formLink.href = formUrl.href;
-  $('courseCopyStatus').textContent = '';
   const saved = practiceRecord(activeModule.id);
   if (loadWork) input.value = coursePracticeDrafts.get(activeModule.id) ?? saved?.content ?? '';
   $('coursePracticeStatus').textContent = saved && saved.content === input.value.trim() ? copy.saved : '';
@@ -4456,7 +4428,6 @@ $('coursePracticeText').oninput = event => {
   if (!user || !activeModule) return;
   coursePracticeDrafts.set(activeModule.id, event.target.value);
   $('coursePracticeStatus').textContent = '';
-  $('courseCopyStatus').textContent = '';
   event.target.setCustomValidity('');
 };
 
@@ -4470,29 +4441,6 @@ $('coursePracticeTemplate').onclick = () => {
   }
   input.focus();
   input.setSelectionRange(input.value.length, input.value.length);
-};
-
-$('coursePracticeCopy').onclick = async () => {
-  if (!user || !activeModule) return;
-  const input = $('coursePracticeText');
-  const work = input.value.trim();
-  const copy = courseCopy();
-  const status = $('courseCopyStatus');
-  if (work.length < 30 || work === practiceTemplate()) {
-    input.setCustomValidity(copy.answerRequired);
-    input.reportValidity();
-    return;
-  }
-  const module = activeModule;
-  try {
-    await navigator.clipboard.writeText(work);
-    if (user && activeModule === module) status.textContent = copy.workCopied;
-  } catch {
-    if (!user || activeModule !== module) return;
-    input.focus();
-    input.select();
-    status.textContent = copy.workCopyManually;
-  }
 };
 
 $('coursePracticeForm').onsubmit = event => {
@@ -4524,7 +4472,6 @@ document.addEventListener('history:logout', () => {
   $('coursePracticeForm').reset();
   $('coursePracticeText').setCustomValidity('');
   $('coursePracticeStatus').textContent = '';
-  $('courseCopyStatus').textContent = '';
   $('courseLibrarySearch').value = '';
   $('courseLibraryList').replaceChildren();
 });
