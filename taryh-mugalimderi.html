@@ -540,6 +540,41 @@ html:has(.course-preview[open]){overflow:hidden}
 }
 @media(max-width:340px){.guide-tabs{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style id="account-features-design">
+.recovery-link{justify-self:start;padding:0;border:0;background:none;color:var(--accent2);text-align:start;text-decoration:underline;text-underline-offset:3px}
+.recovery-dialog{width:min(540px,calc(100vw - 22px))}
+.recovery-content{padding:22px 26px}
+.recovery-content p:first-child{margin:0 0 13px}
+.recovery-address{margin:7px 0 17px;overflow-wrap:anywhere}
+#recoveryError{color:var(--red);margin:0}
+.recovery-settings{margin-top:18px}
+.recovery-settings form,.recovery-generated{max-width:430px}
+.recovery-settings form button{justify-self:start}
+.recovery-generated{margin-top:13px}
+.recovery-generated input{font-family:monospace}
+.admin-card+.admin-card{margin-top:16px}
+.admin-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.admin-toolbar h2{margin:0}
+.admin-table-wrap{overflow:auto}
+.admin-table{width:100%;border-collapse:collapse;text-align:start}
+.admin-table caption{text-align:start;font-weight:700;padding:0 0 8px}
+.admin-table th,.admin-table td{padding:9px 10px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
+.admin-table th[scope=row]{min-width:145px}
+.admin-table small{display:block;margin-top:3px;color:var(--muted);overflow-wrap:anywhere}
+.admin-participant{white-space:normal;text-align:start}
+.admin-pagination{margin-top:12px}
+.admin-activity{margin:0;padding-inline-start:20px}
+.admin-activity li+li{margin-top:7px}
+@media(max-width:950px){
+  .admin-table,.admin-table caption,.admin-table tbody{display:block}
+  .admin-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .admin-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .admin-table th[scope=row]{grid-column:1/-1;min-width:0}
+  .admin-table tbody th,.admin-table td{padding:0;border:0}
+  .admin-table td::before{content:attr(data-label);display:block;color:var(--muted);font-size:12px}
+}
+@media(max-width:600px){.recovery-content{padding:17px}}
+</style>
 </head>
 <body>
 <!-- Эскиз: Саймалуу-Таш мотивдери; булар археологиялык сүрөттүн көчүрмөсү эмес -->
@@ -566,8 +601,9 @@ html:has(.course-preview[open]){overflow:hidden}
     <button type="button" class="btn course-register" id="courseRegister" data-entry-copy="register">Курска катталуу</button>
   </div>
 </div>
-<article class="auth-card card"><div class="auth-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" aria-controls="loginForm" id="loginTab">Кирүү</button><button type="button" role="tab" aria-selected="false" aria-controls="registerForm" id="registerTab">Катталуу</button></div><h2 id="authTitle">Жеке кабинетке кирүү</h2><p class="intro" id="authIntro">Катталган электрондук почтаңыз жана сыр сөзүңүз менен кириңиз.</p>
-<form class="auth-form" id="loginForm" role="tabpanel" aria-labelledby="loginTab"><label class="field">Электрондук почта<input required id="loginEmail" maxlength="254" type="email" autocomplete="email" placeholder="mugalim@mektep.kg"></label><label class="field">Сыр сөз<div class="input-wrap"><input required id="loginPass" maxlength="256" type="password" autocomplete="current-password" placeholder="Сыр сөзүңүз"><button class="toggle-pass" type="button" data-pass="loginPass">Көрүү</button></div></label><div id="loginError" class="form-msg" role="alert"></div><button class="btn" type="submit">Кирүү жана баштоо →</button></form>
+<article class="auth-card card"><div class="auth-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" aria-controls="loginForm" id="loginTab">Кирүү</button><button type="button" role="tab" aria-selected="false" aria-controls="registerForm" id="registerTab">Катталуу</button></div><h2 id="authTitle">Жеке кабинетке кирүү</h2><p class="intro" id="authIntro">Аты-жөнүңүз же электрондук почтаңыз жана сыр сөзүңүз менен кириңиз.</p>
+<form class="auth-form" id="loginForm" role="tabpanel" aria-labelledby="loginTab"><label class="field">Аты-жөнүңүз же электрондук почта<input required id="loginEmail" maxlength="254" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="mugalim@mektep.kg"></label><label class="field">Сыр сөз<div class="input-wrap"><input required id="loginPass" maxlength="256" type="password" autocomplete="current-password" placeholder="Сыр сөзүңүз"><button class="toggle-pass" type="button" data-pass="loginPass">Көрүү</button></div></label><div id="loginError" class="form-msg" role="alert"></div><button class="btn" type="submit">Кирүү жана баштоо →</button>
+<button class="recovery-link" type="button" id="recoveryOpen" data-recovery-copy="open" data-user-content>Логинди же сыр сөздү унуттуңузбу?</button></form>
 <form class="auth-form" id="registerForm" role="tabpanel" aria-labelledby="registerTab" hidden><label class="field">Аты-жөнүңүз<input required id="regName" maxlength="120" autocomplete="name" minlength="2" placeholder="Айгүл Сатыбалдиева"></label><label class="field">Мектеп же аймак<input required id="regSchool" maxlength="160" placeholder="Чүй облусу, №24 мектеп"></label><label class="field">Электрондук почта<input required id="regEmail" maxlength="254" type="email" autocomplete="email" placeholder="mugalim@mektep.kg"></label><label class="field">Сыр сөз түзүңүз (кеминде 8 белги)<div class="input-wrap"><input required minlength="8" id="regPass" maxlength="256" type="password" autocomplete="new-password" placeholder="Кеминде 8 белги"><button class="toggle-pass" type="button" data-pass="regPass">Көрүү</button></div></label><label class="field">Сыр сөздү кайталаңыз<input required minlength="8" id="regConfirm" maxlength="256" type="password" autocomplete="new-password" placeholder="Сыр сөздү кайталаңыз"></label><div id="regError" class="form-msg" role="alert"></div><button class="btn" type="submit">Катталып, жеке кабинетке кирүү →</button></form>
 <p class="auth-hint" id="authModeHint" data-user-content></p></article></main>
 <footer class="footer"><div class="footer-inner">Тарых мугалими · Бектурганов Жылдызбек Муканбетович</div></footer>
@@ -654,7 +690,59 @@ html:has(.course-preview[open]){overflow:hidden}
   </div>
 </section>
 <section id="screen-settings" class="screen" hidden><div class="card"><h2>Орнотуулар жана жекелештирүү</h2><div class="setting-line"><div><label for="settingLanguage">Интерфейстин тили / Язык интерфейса</label><p>Кыргызча · Русский</p></div><select id="settingLanguage"><option value="ky">Кыргызча</option><option value="ru">Русский</option></select></div><div class="setting-line"><div><label for="settingDark">Түнкү режим</label><p>Караңгы интерфейсти колдонуу</p></div><input type="checkbox" id="settingDark"></div><div class="setting-line"><div><label for="settingFont">Окуу текстинин өлчөмү</label><p id="fontIndicator">20px</p></div><input type="range" id="settingFont" min="0" max="10" step="1"></div><div class="setting-line"><div><label for="settingSpeed">Үн чыгарып окуунун ылдамдыгы</label><p>Түзмөктө тандалган тил үчүн үн орнотулган болсо иштейт</p></div><select id="settingSpeed"><option value="0.75">Жай</option><option value="0.95">Кадимки</option><option value="1.15">Тез</option></select></div><div class="setting-line"><div><label>Жыйынтыктарды сактоо</label><p>Өзүңүздүн статистикаңызды JSON файлына көчүрүңүз</p></div><button type="button" class="btn secondary smallbtn" id="exportBtn">Экспорт</button></div><div class="setting-line"><div><label for="importFile" id="importLabel" data-user-content></label><p id="importHelp" data-user-content></p></div><input id="importFile" type="file" accept="application/json,.json"></div><div class="setting-line"><div><label>Бардык аракеттердин тарыхы</label><p>Окуу жана тест жыйынтыктарын өчүрүү</p></div><button type="button" class="btn danger smallbtn" id="clearProgressBtn">Тазалоо</button></div></div></section>
-<section id="screen-profile" class="screen" hidden><div class="card"><span class="overline">Жеке маалымат</span><h2>Менин профилим</h2><form id="profileForm" class="stack" style="margin-top:23px"><div class="profile-grid"><label class="field">Аты-жөнү<input id="profileName" maxlength="120" required minlength="2"></label><label class="field">Мектеп же аймак<input id="profileSchool" maxlength="160" required></label></div><label class="field">Электрондук почта<input id="profileEmail" readonly></label><div class="btn-group"><button class="btn earth" type="submit">Өзгөртүүлөрдү сактоо</button><button class="btn secondary" type="button" id="profileLogout">Аккаунттан чыгуу</button></div><p id="profileMessage" role="status" class="small muted"></p></form></div></section>
+<section id="screen-admin" class="screen" data-user-content hidden>
+  <div class="card admin-card">
+    <div class="admin-toolbar">
+      <h2 data-admin-copy="participants">Курстун катышуучулары</h2>
+      <button class="btn secondary smallbtn" type="button" id="adminRefresh" data-admin-copy="refresh">Жаңылоо</button>
+    </div>
+    <p id="adminStatus" class="small muted" role="status"></p>
+    <div class="admin-table-wrap" role="region" aria-labelledby="adminTableLabel" tabindex="0">
+      <table class="admin-table">
+        <caption id="adminTableLabel" data-admin-copy="overview">Окуу жыйынтыктары</caption>
+        <thead><tr>
+          <th scope="col" data-admin-copy="name">Аты-жөнү</th>
+          <th scope="col" data-admin-copy="school">Мектеп же аймак</th>
+          <th scope="col" data-admin-copy="completed">Бүткөн модулдар</th>
+          <th scope="col" data-admin-copy="average">Тесттин орточо упайы</th>
+          <th scope="col" data-admin-copy="attempts">Сакталган аракеттер</th>
+          <th scope="col" data-admin-copy="updated">Акыркы аракет</th>
+        </tr></thead>
+        <tbody id="adminRows"></tbody>
+      </table>
+    </div>
+    <div class="admin-toolbar admin-pagination" id="adminPagination" hidden>
+      <button class="btn secondary smallbtn" type="button" id="adminPrevious" data-admin-copy="previous">Мурунку бет</button>
+      <span id="adminPage"></span>
+      <button class="btn secondary smallbtn" type="button" id="adminNext" data-admin-copy="next">Кийинки бет</button>
+    </div>
+  </div>
+  <section id="adminActivity" class="card admin-card" aria-labelledby="adminActivityName" hidden>
+    <div class="admin-toolbar">
+      <h2 id="adminActivityName" tabindex="-1"></h2>
+      <button class="btn secondary smallbtn" type="button" id="adminCloseActivity" data-admin-copy="close">Жабуу</button>
+    </div>
+    <p id="adminActivityStatus" class="small muted" role="status"></p>
+    <ul id="adminActivityList" class="admin-activity"></ul>
+  </section>
+</section>
+<section id="screen-profile" class="screen" hidden><div class="card"><span class="overline">Жеке маалымат</span><h2>Менин профилим</h2><form id="profileForm" class="stack" style="margin-top:23px"><div class="profile-grid"><label class="field">Аты-жөнү<input id="profileName" maxlength="120" required minlength="2"></label><label class="field">Мектеп же аймак<input id="profileSchool" maxlength="160" required></label></div><label class="field">Электрондук почта<input id="profileEmail" readonly></label><div class="btn-group"><button class="btn earth" type="submit">Өзгөртүүлөрдү сактоо</button><button class="btn secondary" type="button" id="profileLogout">Аккаунттан чыгуу</button></div><p id="profileMessage" role="status" class="small muted"></p></form></div>
+<section class="card recovery-settings" id="localRecoverySetup" aria-labelledby="localRecoveryTitle" data-user-content hidden>
+  <h2 id="localRecoveryTitle" data-recovery-copy="setupTitle">Калыбына келтирүү коду</h2>
+  <p class="muted" data-recovery-copy="setupHelp">Кодду коопсуз жерге сактаңыз. Логин же сыр сөз унутулса, бул код менен ошол эле браузерде жаңы сыр сөз коё аласыз.</p>
+  <form class="stack" id="localRecoveryForm">
+    <label class="field"><span data-recovery-copy="currentPassword">Учурдагы сыр сөз</span>
+      <input id="localRecoveryPassword" required type="password" maxlength="256" autocomplete="current-password"></label>
+    <button class="btn secondary" type="submit" data-recovery-copy="generate">Жаңы код түзүү</button>
+  </form>
+  <div class="recovery-generated" id="localRecoveryOutput" hidden>
+    <label class="field"><span data-recovery-copy="keepCode">Кодду сактап коюңуз</span>
+      <input id="localRecoveryCode" readonly spellcheck="false" autocomplete="off"></label>
+    <button class="btn secondary smallbtn" type="button" id="copyRecoveryCode" data-recovery-copy="copy">Көчүрүү</button>
+  </div>
+  <p class="small" id="localRecoveryStatus" role="status"></p>
+</section>
+</section>
 </main></div><footer class="footer"><div class="footer-inner">ЧОББИ · Тарыхты окутуунун теориясы жана методикасы · Бектурганов Жылдызбек Муканбетович</div></footer></div>
 <dialog id="teachingGuide" class="course-preview teaching-guide" aria-labelledby="teachingGuideTitle" data-user-content>
   <div class="course-preview-header">
@@ -672,12 +760,33 @@ html:has(.course-preview[open]){overflow:hidden}
   <section class="guide-panel" id="guide-technologies" role="tabpanel" aria-labelledby="guide-tab-technologies" tabindex="0" hidden></section>
   <section class="guide-panel" id="guide-methods" role="tabpanel" aria-labelledby="guide-tab-methods" tabindex="0" hidden></section>
 </dialog>
+<dialog id="recoveryDialog" class="course-preview recovery-dialog" aria-labelledby="recoveryTitle" data-user-content>
+  <header class="course-preview-header">
+    <h2 id="recoveryTitle" data-recovery-copy="title">Аккаунтту калыбына келтирүү</h2>
+    <button type="button" class="icon-btn" id="recoveryClose" aria-label="Жабуу">×</button>
+  </header>
+  <div class="recovery-content">
+    <p id="recoveryHelp"></p>
+    <a class="btn secondary" id="recoveryMail" data-recovery-copy="mail">Администрацияга кат жазуу</a>
+    <p class="small muted recovery-address" id="recoveryAddress">bzhmdemir@gmail.com</p>
+    <form id="recoveryForm" class="stack">
+      <label class="field"><span data-recovery-copy="code">Калыбына келтирүү коду</span>
+        <input id="recoveryCode" required minlength="32" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label class="field"><span data-recovery-copy="newPassword">Жаңы сыр сөз</span>
+        <input id="recoveryPassword" required minlength="8" maxlength="256" type="password" autocomplete="new-password"></label>
+      <label class="field"><span data-recovery-copy="repeat">Жаңы сыр сөздү кайталаңыз</span>
+        <input id="recoveryRepeat" required minlength="8" maxlength="256" type="password" autocomplete="new-password"></label>
+      <button class="btn earth" type="submit" data-recovery-copy="save">Сыр сөздү жаңыртуу</button>
+      <p class="small" id="recoveryError" role="alert"></p>
+    </form>
+  </div>
+</dialog>
 <div id="toast" hidden role="status"></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);const KEYS={users:'historyteachers_users_v1',session:'historyteachers_session_v1',data:'historyteachers_data_v1_'};
 let user=null,progressData=null,activeModule=null,moduleState=null,readingState=null,voice=null,screen='home';
-const navItems=[['home','⌂','Башкы бет'],['modules','▤','Окуу модулдары'],['reading','▣','Окуу көнүгүүсү'],['resources','▥','Методикалык банк'],['guide','≡','Стандарттар жана методдор'],['path','◇','Курстун программасы'],['workshop','▧','Сабак конструктору'],['portfolio','▤','Портфолио'],['stats','◫','Статистика'],['settings','⚙','Орнотуулар'],['profile','♙','Профиль']];
+const navItems=[['home','⌂','Башкы бет'],['modules','▤','Окуу модулдары'],['reading','▣','Окуу көнүгүүсү'],['resources','▥','Методикалык банк'],['guide','≡','Стандарттар жана методдор'],['path','◇','Курстун программасы'],['workshop','▧','Сабак конструктору'],['portfolio','▤','Портфолио'],['stats','◫','Статистика'],['settings','⚙','Орнотуулар'],['profile','♙','Профиль'],['admin','▤','Админ панели']];
 const modules=[
 {id:'goals',title:'Тарыхты окутуунун максаты',time:'10 мүн',desc:'Тарыхый ой жүгүртүү, далилге таянуу жана компетенттүүлүк.',content:`<h3>Тарых сабагы эмнеге үйрөтөт?</h3><p>Тарыхты окутуу даталарды жаттатуу менен гана чектелбейт. Окуучу окуянын себебин, өнүгүшүн, натыйжасын жана ар башка адамдарга тийгизген таасирин түшүнүүгө үйрөнөт.</p><p>Тарыхый ой жүгүртүү үч көндүмдү камтыйт: убакыт менен мейкиндикке жайгаштыруу, булактагы маалыматты текшерүү жана далилдүү жыйынтык чыгаруу.</p><h3>Мугалимдин ролу</h3><p>Даяр жоопту эле айтуунун ордуна мугалим изилдөөчү суроо коёт: «Бул окуя эмне үчүн болгон?», «Кандай далил бар?», «Башкача чечмелөөгө болобу?».</p>`,task:'Практикалык тапшырма: бир тема үчүн окуучулар ойлонуп жооп бере турган эки суроо түзүңүз.',questions:[['Тарыхый ой жүгүртүүнүн негизги белгиси кайсы?',['Даталарды гана жаттоо','Далилге таянып, себеп-натыйжаны түшүндүрүү','Китептеги текстти көчүрүү'],1,'Тарыхый ой жүгүртүү булакты талдоо жана аргумент түзүү менен байланыштуу.'],['Мугалимдин изилдөөчү суроосу кайсы?',['Окуя эмнеге алып келди?','Окуянын атын көчүр','Текстти кайра жаз'],0,'Себеп-натыйжаны талдоо тарыхты терең түшүнүүгө жардам берет.'],['Тарых сабагындагы далил деген эмне?',['Божомол','Текшерүүгө мүмкүн болгон булактагы маалымат','Жеке жактыруулар'],1,'Далил булактан алынат жана анын ишенимдүүлүгү каралат.']]},
 {id:'sources',title:'Тарыхый булактар менен иштөө',time:'12 мүн',desc:'Жазма, заттык, оозеки жана сүрөттөлүш булактарды сынчыл талдоо.',content:`<h3>Тарыхый булак деген эмне?</h3><p>Тарыхый булак — өткөн доор тууралуу маалымат сактаган материал. Ал жазма документ, буюм, архитектуралык эстелик, оозеки эскерүү же сүрөт болушу мүмкүн.</p><h3>Сынчыл талдоонун 5 кадамы</h3><p><b>1.</b> Булактын түрүн аныктоо. <b>2.</b> Аны ким жана качан түзгөнүн суроо. <b>3.</b> Негизги маалыматты бөлүп алуу. <b>4.</b> Автордун көз карашын жана чектөөлөрүн аныктоо. <b>5.</b> Башка булактар менен салыштыруу.</p><h3>Сабактагы ыкма</h3><p>Эки кыска булакты берип, окуучуларга дал келген жана айырмаланган маалыматтарды таблицага жаздыруу пайдалуу.</p>`,task:'Практикалык тапшырма: каалаган тарыхый сүрөт үчүн «Ким? Качан? Эмне? Эмне үчүн?» суроолорун түзүңүз.',questions:[['Археологиялык идиш кайсы булакка кирет?',['Заттык','Жазма','Оозеки'],0,'Археологиялык буюм — заттык булак.'],['Булактын ишенимдүүлүгүн кантип текшеребиз?',['Бирөөнүн оюн гана кабыл алуу','Авторун, убактысын жана башка маалыматтарды салыштыруу','Сыртынан жакканына карап'],1,'Булакты контекстте жана салыштырмалуу кароо керек.'],['Бир мезгилдеги күбөнүн эскерүүсү эмнени талап кылат?',['Сөзсүз туура деп алуу','Эч качан колдонбоо','Автордун мүмкүн болгон бир жактуулугун текшерүү'],2,'Эскерүүлөр баалуу, бирок көз карашы субъективдүү болушу мүмкүн.']]},
@@ -692,7 +801,7 @@ const getJson=(store,key,fallback)=>{try{return JSON.parse(store.getItem(key))??
 const users=()=>getJson(localStorage,KEYS.users,{});const saveUsers=o=>localStorage.setItem(KEYS.users,JSON.stringify(o));const dataKey=email=>KEYS.data+email;const defaultData=()=>({modules:{},history:[],settings:{dark:false,font:0,speed:'0.95'},updated:null});
 const showToast=s=>{const el=$('toast');el.textContent=s;el.hidden=false;clearTimeout(showToast._t);showToast._t=setTimeout(()=>el.hidden=true,3500)};
 function setTheme(isDark){document.body.classList.toggle('dark',!!isDark);$('authTheme').textContent=$('appTheme').textContent=isDark?'☀':'☾'}
-function tab(mode){let reg=mode==='register';$('loginForm').hidden=reg;$('registerForm').hidden=!reg;$('loginTab').setAttribute('aria-selected',String(!reg));$('registerTab').setAttribute('aria-selected',String(reg));$('authTitle').textContent=reg?'Жаңы мугалимди каттоо':'Жеке кабинетке кирүү';$('authIntro').textContent=reg?'Өзүңүз жөнүндө маалымат толтуруп, окуу модулдарын ачыңыз.':'Катталган электрондук почтаңыз жана сыр сөзүңүз менен кириңиз.';$('loginError').textContent='';$('regError').textContent='';$('loginTab').tabIndex=reg?-1:0;$('registerTab').tabIndex=reg?0:-1}
+function tab(mode){let reg=mode==='register';$('loginForm').hidden=reg;$('registerForm').hidden=!reg;$('loginTab').setAttribute('aria-selected',String(!reg));$('registerTab').setAttribute('aria-selected',String(reg));$('authTitle').textContent=reg?'Жаңы мугалимди каттоо':'Жеке кабинетке кирүү';$('authIntro').textContent=reg?'Өзүңүз жөнүндө маалымат толтуруп, окуу модулдарын ачыңыз.':'Аты-жөнүңүз же электрондук почтаңыз жана сыр сөзүңүз менен кириңиз.';$('loginError').textContent='';$('regError').textContent='';$('loginTab').tabIndex=reg?-1:0;$('registerTab').tabIndex=reg?0:-1}
 $('loginTab').onclick = () => tab('login');
 $('registerTab').onclick = () => tab('register');
 for (const id of ['loginTab', 'registerTab']) {
@@ -710,7 +819,9 @@ const uiCopy = {
   connectionFailed: ['Сервер менен байланыш үзүлдү. Кайра аракет кылыңыз.', 'Связь с сервером прервалась. Попробуйте ещё раз.'],
   serverError: ['Серверде ката кетти. Кайра аракет кылыңыз.', 'Произошла ошибка сервера. Попробуйте ещё раз.'],
   signedOut: ['Кирүү мөөнөтү аяктады. Өзгөртүүлөрдү экспорттоп, кайра кириңиз.', 'Сеанс завершился. Экспортируйте изменения и войдите снова.'],
-  badLogin: ['Электрондук почта же сыр сөз туура эмес.', 'Неверная электронная почта или пароль.'],
+  badLogin: ['Логин же сыр сөз туура эмес. Атыңыз менен кире албасаңыз, электрондук почтаңызды жазыңыз.', 'Неверный логин или пароль. Если вход по имени не получается, введите электронную почту.'],
+  recoveryInvalid: ['Код жараксыз же мөөнөтү өтүп кеткен.', 'Код недействителен или срок его действия истёк.'],
+  adminOnly: ['Бул бөлүм администрация үчүн.', 'Этот раздел доступен администратору.'],
   accountExists: ['Бул электрондук почта менен аккаунт мурда түзүлгөн.', 'Учётная запись с этим адресом уже существует.'],
   invalidData: ['Берилген маалыматты текшериңиз.', 'Проверьте введённые данные.'],
   tooMany: ['Аракет өтө көп болду. 15 мүнөттөн кийин кайра байкап көрүңүз.', 'Слишком много попыток. Попробуйте через 15 минут.'],
@@ -745,6 +856,28 @@ let authPending = false;
 
 function normalizeEmail(value) {
   return value.trim().toLowerCase();
+}
+
+function normalizeLoginName(value) {
+  return value.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase();
+}
+
+function findLocalAccount(accounts, identifier) {
+  const email = normalizeEmail(identifier);
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/u.test(email)) {
+    return Object.hasOwn(accounts, email) ? accounts[email] : null;
+  }
+  const name = normalizeLoginName(identifier);
+  const matches = Object.values(accounts).filter(account => normalizeLoginName(account.name) === name);
+  return matches.length === 1 ? matches[0] : null;
+}
+
+function readLocalSession(value) {
+  try {
+    return JSON.parse(value);
+  } catch {
+    return {email:value, epoch:''};
+  }
 }
 
 async function request(path, method = 'GET', body) {
@@ -796,7 +929,8 @@ async function submitAuth(event, registering) {
   const form = event.currentTarget;
   const error = $(registering ? 'regError' : 'loginError');
   const prefix = registering ? 'reg' : 'login';
-  const email = normalizeEmail($(prefix + 'Email').value);
+  const identifier = $(prefix + 'Email').value.trim();
+  const email = normalizeEmail(identifier);
   const password = $(prefix + 'Pass').value;
   const name = $('regName').value.trim();
   const school = $('regSchool').value.trim();
@@ -819,7 +953,7 @@ async function submitAuth(event, registering) {
   try {
     if (serverMode) {
       const result = await request(registering ? 'register' : 'login', 'POST',
-        registering ? {email, password, name, school} : {email, password});
+        registering ? {email, password, name, school} : {identifier, password});
       openApp(result.user, result.progress, result.revision);
     } else if (registering) {
       const salt = randomSalt();
@@ -831,9 +965,11 @@ async function submitAuth(event, registering) {
       openApp(accounts[email]);
     } else {
       const accounts = users();
-      const account = Object.hasOwn(accounts, email) && accounts[email];
+      const account = findLocalAccount(accounts, identifier);
       if (!account || await passwordHash(password, account.salt) !== account.hash) throw Error('badLogin');
-      openApp(account);
+      const latest = users()[account.email];
+      if (!latest || latest.hash !== account.hash) throw Error('badLogin');
+      openApp(latest);
     }
     if (registering) showToast('Каттоо ийгиликтүү бүттү!');
   } catch (failure) {
@@ -938,7 +1074,9 @@ function openApp(account, serverProgress, startRevision = 0) {
   syncError = '';
   dirty = false;
   if (!serverMode) {
-    try { sessionStorage.setItem(KEYS.session, account.email); } catch { /* This page session can continue. */ }
+    try {
+      sessionStorage.setItem(KEYS.session, JSON.stringify({email:account.email, epoch:account.sessionEpoch ?? ''}));
+    } catch { /* This page session can continue. */ }
   }
   $('loginForm').reset();
   $('registerForm').reset();
@@ -1008,8 +1146,8 @@ window.addEventListener('beforeunload', event => {
 });
 
 $('headerLogout').onclick=logout;$('profileLogout').onclick=logout;$('topProfile').onclick=()=>go('profile');$('appTheme').onclick=()=>{const dark=!document.body.classList.contains('dark');setTheme(dark);progressData.settings.dark=dark;saveData()};
-function setupNav(){for(const nodeId of ['mobileNav','desktopNav']){$(nodeId).replaceChildren();navItems.forEach(([id,ico,title])=>{const btn=document.createElement('button');btn.type='button';btn.className='nav-item';btn.dataset.target=id;btn.innerHTML='<span class="nav-icon" aria-hidden="true">'+ico+'</span><span></span>';btn.lastChild.textContent=title;btn.onclick=()=>id==='guide'?openTeachingGuide(btn):go(id);$(nodeId).appendChild(btn)})}}
-function go(id){if(!user)return;if(screen==='reading' && id!=='reading') stopVoice();screen=id;document.querySelectorAll('.screen').forEach(x=>x.hidden=x.id!=='screen-'+id);document.querySelectorAll('[data-target]').forEach(x=>{if(x.dataset.target===id)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});const titles={home:'Жеке кабинет',modules:'Окуу модулдары',lesson:activeModule?.title||'Сабак',reading:'Окуу көнүгүүсү',resources:'Методикалык банк',path:'Курстун программасы',workshop:'Сабак конструктору',portfolio:'Портфолио',stats:'Статистика жана прогресс',settings:'Орнотуулар',profile:'Менин профилим'};$('screenTitle').textContent=titles[id]||'Жеке кабинет';$('crumb').textContent=titles[id].toUpperCase();if(id==='home'||id==='modules')renderModules();if(id==='stats')renderStats();if(id==='settings')renderSettings();if(id==='profile')renderProfile();document.dispatchEvent(new Event('history:screen'));window.scrollTo({top:0,behavior:'instant'})}
+function setupNav(){for(const nodeId of ['mobileNav','desktopNav']){$(nodeId).replaceChildren();navItems.forEach(([id,ico,title])=>{if(id==='admin'&&(!serverMode||!user.admin))return;const btn=document.createElement('button');btn.type='button';btn.className='nav-item';btn.dataset.target=id;btn.innerHTML='<span class="nav-icon" aria-hidden="true">'+ico+'</span><span></span>';btn.lastChild.textContent=title;btn.onclick=()=>id==='guide'?openTeachingGuide(btn):go(id);$(nodeId).appendChild(btn)})}}
+function go(id){if(!user||(id==='admin'&&(!serverMode||!user.admin)))return;if(screen==='reading' && id!=='reading') stopVoice();screen=id;document.querySelectorAll('.screen').forEach(x=>x.hidden=x.id!=='screen-'+id);document.querySelectorAll('[data-target]').forEach(x=>{if(x.dataset.target===id)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});const titles={home:'Жеке кабинет',modules:'Окуу модулдары',lesson:activeModule?.title||'Сабак',reading:'Окуу көнүгүүсү',resources:'Методикалык банк',path:'Курстун программасы',workshop:'Сабак конструктору',portfolio:'Портфолио',stats:'Статистика жана прогресс',settings:'Орнотуулар',profile:'Менин профилим',admin:'Админ панели'};$('screenTitle').textContent=titles[id]||'Жеке кабинет';$('crumb').textContent=titles[id].toUpperCase();if(id==='home'||id==='modules')renderModules();if(id==='stats')renderStats();if(id==='settings')renderSettings();if(id==='profile')renderProfile();document.dispatchEvent(new Event('history:screen'));window.scrollTo({top:0,behavior:'instant'})}
 document.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>go(el.dataset.go));document.querySelectorAll('[data-open-module]').forEach(el=>el.onclick=()=>openModule(el.dataset.openModule));
 function moduleScores(id){return progressData.modules[id]||{attempts:0,best:0,last:0}}function completeCount(){return modules.filter(m=>moduleScores(m.id).best>=2).length}
 function averageScore(){const tests=progressData.history.filter(x=>x.kind==='module');return tests.length?Math.round(tests.reduce((a,b)=>a+b.score,0)/tests.length/3*100):null}
@@ -1185,7 +1323,9 @@ $('profileForm').onsubmit = async event => {
     if (serverMode) updated = (await request('profile', 'PATCH', {email:account.email, name, school})).user;
     else {
       const accounts = users();
-      accounts[account.email] = updated = {...accounts[account.email], name, school};
+      const current = accounts[account.email];
+      if (!current || current.sessionEpoch !== account.sessionEpoch) throw Error('signedOut');
+      accounts[account.email] = updated = {...current, name, school};
       saveUsers(accounts);
     }
     if (user !== account) return;
@@ -1233,8 +1373,10 @@ async function restoreSession() {
     } else {
       const saved = sessionStorage.getItem(KEYS.session);
       if (!saved) return;
+      const session = readLocalSession(saved);
       const accounts = users();
-      if (Object.hasOwn(accounts, saved)) openApp(accounts[saved]);
+      const account = session?.email && Object.hasOwn(accounts, session.email) && accounts[session.email];
+      if (account && session.epoch === (account.sessionEpoch ?? '')) openApp(account);
       else sessionStorage.removeItem(KEYS.session);
     }
   } catch (error) {
@@ -1252,9 +1394,12 @@ $('clearProgressBtn').onclick=()=>{if(!confirm('Бардык тест жана �
 <script>
 (function(){
   'use strict';
-  const dict = {"Курстун программасы":"Программа курса","Сабак конструктору":"Конструктор урока","КУРСТУН ПРОГРАММАСЫ":"ПРОГРАММА КУРСА","САБАК КОНСТРУКТОРУ":"КОНСТРУКТОР УРОКА","Тарыхты окутуунун теориясы жана методикасы | ЧОББИ":"Теория и методика преподавания истории | ЧОИО","Чүй облустук билим берүү институту":"Чуйский областной институт образования","Тарых мугалимдери үчүн":"Для учителей истории","Мугалимдер үчүн санариптик аянтча":"Цифровая платформа для педагогов","Тарыхты окутуунун теориясы жана методикасына кош келдиңиз":"Добро пожаловать на курс «Теория и методика преподавания истории»","Курстун материалдары, интерактивдүү тапшырмалар, окуу көнүгүүлөрү жана жеке жыйынтыктарыңыз бир жерде.":"Материалы курса, интерактивные задания, упражнения по чтению и ваши результаты — в одном месте.","Катталгандан кийин ачылат:":"После регистрации доступны:","6 окуу модулу, методикалык ресурстар, тесттер, окуу көнүгүүсү жана статистика.":"6 учебных модулей, методические материалы, тесты, упражнения и статистика.","Кирүү":"Вход","Катталуу":"Регистрация","Жеке кабинетке кирүү":"Вход в личный кабинет","Катталган электрондук почтаңыз жана сыр сөзүңүз менен кириңиз.":"Введите электронную почту и пароль, указанные при регистрации.","Жаңы мугалимди каттоо":"Регистрация нового учителя","Өзүңүз жөнүндө маалымат толтуруп, окуу модулдарын ачыңыз.":"Заполните свои данные, чтобы открыть учебные модули.","Электрондук почта":"Электронная почта","Сыр сөз":"Пароль","Көрүү":"Показать","Жашыруу":"Скрыть","Кирүү жана баштоо →":"Войти и начать →","Аты-жөнүңүз":"Ваше имя и фамилия","Мектеп же аймак":"Школа или регион","Сыр сөз түзүңүз (кеминде 8 белги)":"Придумайте пароль (не менее 8 символов)","Сыр сөздү кайталаңыз":"Повторите пароль","Катталып, жеке кабинетке кирүү →":"Зарегистрироваться и войти →","Бул — браузерде иштеген демонстрация. Аккаунттар ушул түзмөктө гана сакталат; электрондук почтага кат жөнөтүлбөйт.":"Это демонстрационная версия в браузере. Аккаунты сохраняются только на этом устройстве; письма на почту не отправляются.","Тарых мугалими · Бектурганов Жылдызбек Муканбетович":"Учитель истории · Бектурганов Жылдызбек Муканбетович","Тарыхты окутуунун теориясы жана методикасы":"Теория и методика преподавания истории","Чыгуу":"Выход","Окуу модулдарынын аткарылышы":"Прогресс учебных модулей","ТАРЫХ МУГАЛИМИ /":"УЧИТЕЛЬ ИСТОРИИ /","БАШКЫ БЕТ":"ГЛАВНАЯ","Жеке кабинет":"Личный кабинет","Менин профилим":"Мой профиль","Кесиптик өнүгүү · Тарых":"Повышение квалификации · История","Саламатсызбы,":"Здравствуйте,","мугалим":"учитель","Сабакты тарыхый булактар, карта, хронология жана долбоордук изилдөө менен байытыңыз. Бүгүн бир модулду баштаңыз.":"Обогащайте уроки историческими источниками, картами, хронологией и исследовательскими проектами. Начните с одного модуля сегодня.","Модулдарды ачуу →":"Открыть модули →","Аяктаган модулдар":"Завершённые модули","Бардыгы 6 модуль":"Всего 6 модулей","Орточо тест":"Средний результат тестов","Аяктаган тесттер боюнча":"По выполненным тестам","Көнүгүүлөр":"Упражнения","Окуу тапшырмалары":"Задания по чтению","Жалпы аракет":"Всего попыток","Тест + окуу":"Тесты + чтение","Окуу модулдары":"Учебные модули","Теорияны окуп, практикалык тесттен өтүңүз.":"Изучите теорию и пройдите практический тест.","Баарын көрүү":"Посмотреть все","Долбоордук иш":"Проектная работа","Байыркы тарых менен бүгүнкү күндү салыштыруу":"Сравнение древней истории с современностью","Изилдөө кейси":"Исследовательский кейс","Баласагун: кечээ жана бүгүн":"Баласагун: вчера и сегодня","Караханийлер доору менен азыркы Бурана комплексин салыштырган окуу долбоорунун этаптарын үйрөнүңүз.":"Изучите этапы учебного проекта по сравнению эпохи Караханидов с современным комплексом Бурана.","Ачуу →":"Открыть →","Ар бир модулда кыскача теория, методикалык мисал жана 3 суроолук тест бар.":"В каждом модуле есть краткая теория, методический пример и тест из 3 вопросов.","← Модулдарга кайтуу":"← Вернуться к модулям","1-модуль":"Модуль 1","Билимди текшерүү":"Проверка знаний","3 суроолук тест":"Тест из 3 вопросов","Жоопту текшерүү":"Проверить ответ","Кайра тапшыруу":"Пройти ещё раз","Статистиканы көрүү":"Посмотреть статистику","Модулдар":"Модули","Reading Exercise / Окуу көнүгүүсү":"Reading Exercise / Упражнение по чтению","Тарыхый текст менен иштөө":"Работа с историческим текстом","Текстти окуп, түшүнгөнүңүздү 3 суроо аркылуу текшериңиз.":"Прочитайте текст и проверьте понимание с помощью 3 вопросов.","Окуу тексти":"Текст для чтения","🔊 Үн менен окуу":"🔊 Прочитать вслух","■ Токтотуу":"■ Остановить","Негизги ойду, тарыхый фактыларды жана себеп-натыйжа байланышын табууга аракет кылыңыз.":"Постарайтесь определить главную мысль, исторические факты и причинно-следственные связи.","Окуганды текшерүү":"Проверка понимания","Суроолорго жооп берсеңиз, жыйынтыгыңыз статистикага жазылат.":"Ответьте на вопросы — результат сохранится в статистике.","0 упай":"0 баллов","Кайра баштоо":"Начать заново","Тарых сабагына керектүү методикалык шаблондор жана практикалык сунуштар.":"Методические шаблоны и практические рекомендации для уроков истории.","Шаблон":"Шаблон","Тарыхый булакты талдоо барагы":"Лист анализа исторического источника","Автору, убактысы, негизги маалыматы, ишенимдүүлүгү жана корутундусу боюнча 5 суроо.":"5 вопросов об авторе, времени, основном содержании, достоверности и выводах.","Үлгүнү көчүрүү":"Скопировать шаблон","Долбоор":"Проект","Максат, изилдөө суроосу, булактар, салыштыруу таблицасы жана коргоо критерийлери.":"Цель, исследовательский вопрос, источники, сравнительная таблица и критерии защиты.","Сабак":"Урок","40 мүнөттүк практикалык сабактын планы":"План практического урока на 40 минут","Мотивация, тарыхый булак менен иш, жуптук талкуу, жыйынтык жана рефлексия.":"Мотивация, работа с источником, обсуждение в парах, выводы и рефлексия.","Баалоо":"Оценивание","Долбоорду баалоо рубрикасы":"Рубрика оценивания проекта","Тарыхый тактык, булактар, салыштыруу, презентация жана командалык иш.":"Историческая точность, источники, сравнение, презентация и командная работа.","Модуль бүткөрүлдү":"Завершено модулей","Орточо тактык":"Средняя точность","Тест тапшырылды":"Пройдено тестов","Окуу көнүгүүлөрү":"Упражнения по чтению","Модулдар боюнча эң жакшы натыйжа":"Лучший результат по модулям","Акыркы аракеттер":"Последние результаты","Жыйынтыктар ушул браузерде, ушул аккаунт үчүн гана сакталат. Башка түзмөктөн кирсеңиз автоматтык түрдө көчпөйт.":"Результаты сохраняются только в этом браузере и для этого аккаунта. На другие устройства они автоматически не переносятся.","Орнотуулар жана жекелештирүү":"Настройки и персонализация","Түнкү режим":"Тёмная тема","Караңгы интерфейсти колдонуу":"Использовать тёмный интерфейс","Окуу текстинин өлчөмү":"Размер текста для чтения","Үн чыгарып окуунун ылдамдыгы":"Скорость озвучивания","Түзмөктө кыргыз тилинин үнү бар болсо иштейт":"Работает при наличии голоса выбранного языка на устройстве","Жай":"Медленно","Кадимки":"Обычно","Тез":"Быстро","Жыйынтыктарды сактоо":"Сохранение результатов","Өзүңүздүн статистикаңызды JSON файлына көчүрүңүз":"Скачайте свою статистику в файле JSON","Экспорт":"Экспорт","Бардык аракеттердин тарыхы":"История всех действий","Окуу жана тест жыйынтыктарын өчүрүү":"Удалить результаты чтения и тестов","Тазалоо":"Очистить","Жеке маалымат":"Личные данные","Аты-жөнү":"Имя и фамилия","Өзгөртүүлөрдү сактоо":"Сохранить изменения","Аккаунттан чыгуу":"Выйти из аккаунта","ЧОББИ · Тарыхты окутуунун теориясы жана методикасы · Бектурганов Жылдызбек Муканбетович":"ЧОИО · Теория и методика преподавания истории · Бектурганов Жылдызбек Муканбетович","Башкы бет":"Главная","Окуу көнүгүүсү":"Упражнение по чтению","Методикалык банк":"Методическая библиотека","Статистика":"Статистика","Орнотуулар":"Настройки","Профиль":"Профиль","Статистика жана прогресс":"Статистика и прогресс","Эң жакшы тест":"Лучший тест","✓ Аяктады":"✓ Завершено","Кайра улантуу":"Продолжить","Жаңы модуль":"Новый модуль","Жаңы":"Новый","Кийинки суроо":"Следующий вопрос","Жыйынтыкты көрүү":"Посмотреть результат","Туура!":"Верно!","Туура эмес.":"Неверно.","Модуль өздөштүрүлдү. Натыйжаңыз сакталды.":"Модуль освоен. Ваш результат сохранён.","Натыйжа сакталды. Жакшыраак өздөштүрүү үчүн теманы кайра окуңуз.":"Результат сохранён. Чтобы улучшить его, повторите тему.","Окуу көнүгүүсүнүн жыйынтыгы сакталды.":"Результат упражнения по чтению сохранён.","Жыйынтык сакталды":"Результат сохранён","Азырынча жыйынтык жок. Модул же окуу көнүгүүсүн аяктаңыз.":"Пока нет результатов. Завершите модуль или упражнение по чтению.","Модуль":"Модуль","Бардык тест жана окуу жыйынтыктарын тазалайсызбы? Бул аракетти артка кайтарууга болбойт.":"Удалить все результаты тестов и чтения? Это действие нельзя отменить.","Жыйынтыктар тазаланды":"Результаты очищены","Аты-жөнүңүздү жана мектепти толтуруңуз.":"Укажите имя, фамилию и школу.","Профиль сакталды.":"Профиль сохранён.","Профиль жаңыртылды":"Профиль обновлён","Үлгү көчүрүлдү":"Шаблон скопирован","Көчүрүү жеткиликсиз":"Копирование недоступно","Бул браузер үн чыгарып окууну колдобойт.":"Этот браузер не поддерживает озвучивание.","Түзмөктө кыргызча үн орнотулган эмес болушу мүмкүн.":"Возможно, на устройстве не установлен голос выбранного языка.","Үн чыгарып окуу башталды.":"Озвучивание началось.","Окуу токтотулду.":"Озвучивание остановлено.","Бардык талааларды туура толтуруңуз.":"Пожалуйста, правильно заполните все поля.","Сыр сөз кеминде 8 белгиден турушу керек.":"Пароль должен содержать не менее 8 символов.","Эки сыр сөз дал келген жок.":"Пароли не совпадают.","Бул электрондук почта менен аккаунт мурда түзүлгөн.":"Аккаунт с такой электронной почтой уже существует.","Каттоо ийгиликтүү бүттү!":"Регистрация прошла успешно!","Каттоо учурунда ката кетти.":"Ошибка при регистрации.","Бул электрондук почта менен аккаунт табылган жок.":"Аккаунт с такой электронной почтой не найден.","Сыр сөз туура эмес.":"Неверный пароль.","Кирүүдө ката кетти.":"Ошибка при входе.","Бул браузер сыр сөздү иштете алган жок. Сайтты Chrome менен ачыңыз.":"Этот браузер не может обработать пароль. Откройте сайт в Chrome.","Күндүзгү/түнкү режим":"Светлая/тёмная тема","Теманы алмаштыруу":"Сменить тему","Сыр сөзүңүз":"Ваш пароль","Кеминде 8 белги":"Не менее 8 символов","Айгүл Сатыбалдиева":"Айгуль Сатыбалдиева","Чүй облусу, №24 мектеп":"Чуйская область, школа №24","Тарыхты окутуунун максаты":"Цель преподавания истории","Тарыхый булактар менен иштөө":"Работа с историческими источниками","Хронология жана убакыт":"Хронология и время","Тарыхый карта менен иштөө":"Работа с исторической картой","Тарых сабагынын методикасы":"Методика урока истории","Долбоор: Баласагун кечээ жана бүгүн":"Проект: Баласагун вчера и сегодня","Баласагун жана Бурана":"Баласагун и Бурана","Тарыхый булактар эмнени айтат?":"О чём рассказывают исторические источники?","10 мүн":"10 мин","12 мүн":"12 мин","9 мүн":"9 мин","13 мүн":"13 мин","15 мүн":"15 мин","Тарыхый ой жүгүртүү, далилге таянуу жана компетенттүүлүк.":"Историческое мышление, опора на доказательства и компетентности.","Жазма, заттык, оозеки жана сүрөттөлүш булактарды сынчыл талдоо.":"Критический анализ письменных, вещественных, устных и изобразительных источников.","Окуяларды иреттөө, доорлорду жана өзгөрүүнүн ыргагын түшүндүрүү.":"Последовательность событий, исторические эпохи и темпы изменений.","Мейкиндик, соода жолдору, көчүүлөр жана аймактык өзгөрүүлөр.":"Пространство, торговые пути, миграции и территориальные изменения.","Изилдөөчү суроо, жуптук иш, талкуу жана калыптандыруучу баалоо.":"Исследовательский вопрос, работа в парах, обсуждение и формирующее оценивание.","Караханийлер мезгили менен азыркы Бурана комплексин салыштыруу.":"Сравнение эпохи Караханидов с современным комплексом Бурана.","Тарых сабагы эмнеге үйрөтөт?":"Чему учит история?","Тарыхты окутуу даталарды жаттатуу менен гана чектелбейт. Окуучу окуянын себебин, өнүгүшүн, натыйжасын жана ар башка адамдарга тийгизген таасирин түшүнүүгө үйрөнөт.":"Преподавание истории не ограничивается заучиванием дат. Ученик учится понимать причины, развитие и последствия событий, а также их влияние на разные группы людей.","Тарыхый ой жүгүртүү үч көндүмдү камтыйт: убакыт менен мейкиндикке жайгаштыруу, булактагы маалыматты текшерүү жана далилдүү жыйынтык чыгаруу.":"Историческое мышление включает три навыка: определение времени и места событий, проверку сведений в источниках и формулирование доказательных выводов.","Мугалимдин ролу":"Роль учителя","Даяр жоопту эле айтуунун ордуна мугалим изилдөөчү суроо коёт: «Бул окуя эмне үчүн болгон?», «Кандай далил бар?», «Башкача чечмелөөгө болобу?».":"Вместо готового ответа учитель задаёт исследовательские вопросы: «Почему произошло событие?», «Какие есть доказательства?», «Можно ли трактовать его иначе?».","Практикалык тапшырма: бир тема үчүн окуучулар ойлонуп жооп бере турган эки суроо түзүңүз.":"Практическое задание: составьте два вопроса по одной теме, которые побуждают учеников размышлять.","Тарыхый булак деген эмне?":"Что такое исторический источник?","Тарыхый булак — өткөн доор тууралуу маалымат сактаган материал. Ал жазма документ, буюм, архитектуралык эстелик, оозеки эскерүү же сүрөт болушу мүмкүн.":"Исторический источник — материал, сохраняющий сведения о прошлом. Им может быть письменный документ, предмет, памятник архитектуры, устное воспоминание или изображение.","Сынчыл талдоонун 5 кадамы":"Пять шагов критического анализа","Булактын түрүн аныктоо.":"Определите тип источника.","Аны ким жана качан түзгөнүн суроо.":"Выясните, кто и когда его создал.","Негизги маалыматты бөлүп алуу.":"Выделите основную информацию.","Автордун көз карашын жана чектөөлөрүн аныктоо.":"Определите позицию автора и ограничения источника.","Башка булактар менен салыштыруу.":"Сравните с другими источниками.","Сабактагы ыкма":"Приём на уроке","Эки кыска булакты берип, окуучуларга дал келген жана айырмаланган маалыматтарды таблицага жаздыруу пайдалуу.":"Полезно предложить два коротких источника и попросить учеников записать совпадения и различия в таблицу.","Практикалык тапшырма: каалаган тарыхый сүрөт үчүн «Ким? Качан? Эмне? Эмне үчүн?» суроолорун түзүңүз.":"Практическое задание: составьте к историческому изображению вопросы «Кто? Когда? Что? Почему?».","Хронологиянын мааниси":"Значение хронологии","Хронология окуяларды убакыт боюнча жайгаштырат. Бирок тарых сабагында «эмне мурун, эмне кийин» дегенден тышкары, узак мөөнөттүү өзгөрүүлөр жана окуялардын өз ара байланышы түшүндүрүлөт.":"Хронология располагает события во времени. Но на уроке истории важно не только знать, что произошло раньше или позже, но и понимать длительные изменения и взаимосвязь событий.","Убакыт тилкеси":"Лента времени","Окуучулар убакыт сызыгына окуяларды белгилеп, алардын аралыгын салыштыра алышат. «Ошол эле мезгилде дүйнөнүн башка бөлүгүндө эмне болгон?» деген суроо байланыштарды табууга жардам берет.":"Ученики могут отмечать события на ленте времени и сравнивать промежутки между ними. Вопрос «Что происходило тогда в других частях мира?» помогает установить связи.","Практикалык тапшырма: үч тарыхый окуяны убакыт тилкесине жайгаштырып, бирөөсүнүн себебин түшүндүрүңүз.":"Практическое задание: расположите три события на ленте времени и объясните причину одного из них.","Тарыхый карта — маалымат булагы":"Историческая карта — источник информации","Тарыхый карта белгилүү бир доордогу аймактарды, каттамдарды, чек араларды же окуялардын жайгашуусун көрсөтөт. Картадагы шарттуу белгилерди жана убакыт чегин тактоо маанилүү.":"Историческая карта показывает территории, маршруты, границы или расположение событий определённой эпохи. Важно понимать условные обозначения и временные рамки карты.","Үч суроо":"Три вопроса","«Эмне көрсөтүлгөн?», «Кайсы мезгилге тиешелүү?», «География окуяга кандай таасир эткен?» — бул суроолор картаны талдоонун негизи.":"«Что изображено?», «К какому периоду относится?», «Как география повлияла на событие?» — основа анализа карты.","Мисалы, соода жолдорунун өрөөндөр жана ашуулар аркылуу өтүшүн талдоо тарых менен географияны байланыштырат.":"Например, анализ торговых путей через долины и перевалы помогает связать историю с географией.","Практикалык тапшырма: картанын легендасын түшүндүрүп, бир соода жолун тандап, анын маанисин негиздеңиз.":"Практическое задание: объясните легенду карты, выберите один торговый путь и обоснуйте его значение.","Активдүү үйрөнүү":"Активное обучение","Сабакта окуучу окуяны изилдеп, маалыматты салыштырып жана жыйынтыгын негиздеп көрсөткөндө мазмун бекем өздөштүрүлөт.":"Материал усваивается лучше, когда ученик исследует событие, сопоставляет сведения и аргументирует свой вывод.","Практикалык сабак үлгүсү":"Пример практического урока","кызыктыруучу суроо.":"мотивационный вопрос.","булакты өз алдынча талдоо.":"самостоятельный анализ источника.","жуптук талкуу.":"обсуждение в парах.","далилдүү жооп сунуштоо.":"представление аргументированного ответа.","рефлексия.":"рефлексия.","Калыптандыруучу баалоо окуучу эмнени туура аткарганын жана кайсы кадамды жакшыртышы керек экенин көрсөтөт. Алгач так критерийлер берилет.":"Формирующее оценивание показывает, что ученик сделал правильно и что стоит улучшить. Сначала необходимо определить понятные критерии.","Практикалык тапшырма: «Эмне үчүн?» суроосу менен 40 мүнөттүк сабактын 5 этабын жазыңыз.":"Практическое задание: составьте пять этапов 40-минутного урока, начиная с исследовательского вопроса «Почему?».","Изилдөөнүн суроосу":"Исследовательский вопрос","«Байыркы Баласагундун маданий жана коомдук орду менен бүгүнкү Бурана мурасынын мааниси кандай айырмаланат?»":"«Чем отличается культурное и общественное значение древнего Баласагуна от значения нынешнего наследия Бураны?»","Изилдөө кадамдары":"Этапы исследования","Баласагун тууралуу тарыхый маалыматтарды чогултуу.":"Соберите исторические сведения о Баласагуне.","Бурана мунарасы жана археологиялык комплекстин азыркы сүрөттөрүн салыштыруу.":"Сравните современные фотографии башни Бурана и археологического комплекса.","«Өткөндө/Бүгүн» таблицасын түзүү.":"Составьте таблицу «Раньше / Сегодня».","Булактардын ишенимдүүлүгүн баалоо.":"Оцените достоверность источников.","Сүрөттүү презентация жана корутунду даярдоо.":"Подготовьте иллюстрированную презентацию и выводы.","Тарыхый тактык":"Историческая точность","Бурана комплекси Караханийлер доорундагы Баласагун менен байланыштуу археологиялык аймак катары белгилүү. Байыркы шаардын элестетилген көркөм реконструкциясын тарыхый фотосүрөт катары көрсөтпөө зарыл.":"Комплекс Бурана известен как археологическая территория, связанная с Баласагуном эпохи Караханидов. Художественную реконструкцию древнего города нельзя выдавать за историческую фотографию.","Практикалык тапшырма: «Баласагун — Бурана» деген салыштыруу таблицасына 3 сап жазыңыз: милдети, архитектурасы, бүгүнкү мааниси.":"Практическое задание: заполните три строки сравнительной таблицы «Баласагун — Бурана»: функции, архитектура, значение сегодня.","Тарыхый ой жүгүртүүнүн негизги белгиси кайсы?":"Какой главный признак исторического мышления?","Даталарды гана жаттоо":"Только заучивание дат","Далилге таянып, себеп-натыйжаны түшүндүрүү":"Объяснение причин и следствий с опорой на доказательства","Китептеги текстти көчүрүү":"Переписывание текста из учебника","Тарыхый ой жүгүртүү булакты талдоо жана аргумент түзүү менен байланыштуу.":"Историческое мышление связано с анализом источников и построением аргументов.","Мугалимдин изилдөөчү суроосу кайсы?":"Какой вопрос учителя является исследовательским?","Окуя эмнеге алып келди?":"К чему привело событие?","Окуянын атын көчүр":"Перепиши название события","Текстти кайра жаз":"Перепиши текст","Себеп-натыйжаны талдоо тарыхты терең түшүнүүгө жардам берет.":"Анализ причин и последствий помогает глубже понимать историю.","Тарых сабагындагы далил деген эмне?":"Что такое доказательство на уроке истории?","Божомол":"Предположение","Текшерүүгө мүмкүн болгон булактагы маалымат":"Проверяемые сведения из источника","Жеке жактыруулар":"Личные предпочтения","Далил булактан алынат жана анын ишенимдүүлүгү каралат.":"Доказательство берётся из источника с учётом его достоверности.","Археологиялык идиш кайсы булакка кирет?":"К какому типу источников относится археологический сосуд?","Заттык":"Вещественным","Жазма":"Письменным","Оозеки":"Устным","Археологиялык буюм — заттык булак.":"Археологический предмет — вещественный источник.","Булактын ишенимдүүлүгүн кантип текшеребиз?":"Как проверить достоверность источника?","Бирөөнүн оюн гана кабыл алуу":"Принять только одно мнение","Авторун, убактысын жана башка маалыматтарды салыштыруу":"Сопоставить автора, время и другие сведения","Сыртынан жакканына карап":"Оценить по внешнему виду","Булакты контекстте жана салыштырмалуу кароо керек.":"Источник нужно оценивать в контексте и сравнении с другими.","Бир мезгилдеги күбөнүн эскерүүсү эмнени талап кылат?":"Что необходимо при изучении воспоминаний очевидца?","Сөзсүз туура деп алуу":"Считать заведомо точными","Эч качан колдонбоо":"Никогда не использовать","Автордун мүмкүн болгон бир жактуулугун текшерүү":"Проверить возможную предвзятость автора","Эскерүүлөр баалуу, бирок көз карашы субъективдүү болушу мүмкүн.":"Воспоминания ценны, но взгляд очевидца может быть субъективным.","Хронология эмнени көрсөтөт?":"Что показывает хронология?","Окуялардын убакыттагы иретин":"Последовательность событий во времени","Картадагы масштабды":"Масштаб карты","Сүрөттүн түсүн":"Цвет изображения","Хронология убакыт иретин түшүндүрөт.":"Хронология показывает временную последовательность.","Убакыт тилкеси эмне үчүн пайдалуу?":"Чем полезна лента времени?","Убакыт байланыштарын визуалдуу көрсөтөт":"Наглядно показывает временные связи","Булактын авторун жашырат":"Скрывает автора источника","Сабакты алмаштырат":"Заменяет урок","Тилке иреттүүлүктү жана убакыт аралыгын көргөзөт.":"Лента показывает порядок и промежутки времени.","Себеп менен натыйжаны талдоо эмнени күчөтөт?":"Что развивает анализ причин и следствий?","Механикалык жаттоону":"Механическое запоминание","Тарыхый түшүнүүнү":"Понимание истории","Кокустан тандоону":"Случайный выбор","Себеп-натыйжа байланыштары тарыхый ой жүгүртүүнүн бөлүгү.":"Причинно-следственные связи — часть исторического мышления.","Карта легендасы эмнени түшүндүрөт?":"Что объясняет легенда карты?","Шарттуу белгилерди":"Условные обозначения","Автордун жашын":"Возраст автора","Китептин баасын":"Стоимость книги","Легенда картадагы белгилердин маанисин ачат.":"Легенда поясняет значение условных знаков на карте.","Тарыхый картаны окууда эмне маанилүү?":"Что важно при чтении исторической карты?","Бир гана түсү":"Только её цвет","Доору жана масштабы":"Эпоха и масштаб","Кагаздын салмагы":"Вес бумаги","Карта мезгилге жана географиялык шартка жараша чечмеленет.":"Карту интерпретируют с учётом периода и географических условий.","Соода каттамын талдоодо эмне каралат?":"Что учитывают при анализе торгового пути?","География жана алмашуу байланыштары":"География и торговые связи","Сүрөттүн өлчөмү":"Размер изображения","Тамгалар гана":"Только буквы","Каттамга табигый шарттар жана экономикалык байланыштар таасир этет.":"На маршрут влияют природные условия и экономические связи.","Калыптандыруучу баалоо эмне үчүн керек?":"Для чего нужно формирующее оценивание?","Окуу процессинде кайтарым байланыш берүү үчүн":"Для обратной связи в процессе обучения","Бир гана акыркы баа үчүн":"Только для итоговой оценки","Сабакты токтотуу үчүн":"Чтобы остановить урок","Ал окуучу кайсы багытта өнүгө аларын көрсөтөт.":"Оно показывает, как ученик может улучшить результат.","Жуптук талкуунун пайдасы эмнеде?":"В чём польза обсуждения в парах?","Бир көз карашты гана калтырат":"Оставляет только одну точку зрения","Ар башка ойду салыштырууга мүмкүнчүлүк берет":"Позволяет сравнивать разные мнения","Окуучу унчукпай калат":"Ученик остаётся молчаливым","Талкуу аргументтөөнү жана угуу көндүмүн өстүрөт.":"Обсуждение развивает аргументацию и умение слушать.","Изилдөөчү сабакта мугалим эмнени камсыздайт?":"Что обеспечивает учитель на исследовательском уроке?","Тек гана узак монологду":"Только длинный монолог","Далил менен иштөөгө шартты":"Условия для работы с доказательствами","Даяр жоопторду көчүртүүнү":"Переписывание готовых ответов","Мугалим иликтөөгө багыттайт.":"Учитель направляет исследовательскую деятельность.","Байыркы Баласагун кайсы доор менен тыгыз байланышкан?":"С какой эпохой тесно связан древний Баласагун?","Караханийлер доору":"Эпоха Караханидов","Рим империясы":"Римская империя","Француз революциясы":"Французская революция","Баласагун Караханийлер доорунун маанилүү шаары болгон.":"Баласагун был важным городом эпохи Караханидов.","Азыр кайсы эстелик Баласагун аймагы менен байланышат?":"Какой памятник сегодня связан с Баласагуном?","Бурана мунарасы":"Башня Бурана","Эйфель мунарасы":"Эйфелева башня","Колизей":"Колизей","Бурана тарыхый-археологиялык комплекси Баласагун менен байланыштуу.":"Историко-археологический комплекс Бурана связан с Баласагуном.","Көркөм реконструкцияны кантип көрсөтүү керек?":"Как следует представлять художественную реконструкцию?","Тарыхый фотосүрөт катары":"Как историческую фотографию","Реконструкция экенин белгилеп":"С пометкой о том, что это реконструкция","Булаксыз факт катары":"Как факт без источников","Көркөм сүрөт менен документтик далилди айырмалоо зарыл.":"Необходимо различать художественное изображение и документальное свидетельство.","Баласагун кайсы өрөөн менен байланыштуу?":"С какой долиной связан Баласагун?","Чүй өрөөнү":"Чуйская долина","Фергана өрөөнү гана":"Только Ферганская долина","Нил өрөөнү":"Долина Нила","Баласагун Чүй өрөөнүндө жайгашкан деп эсептелет.":"Считается, что Баласагун находился в Чуйской долине.","Бурана азыр бизге эмне үчүн маанилүү?":"Почему Бурана важна сегодня?","Археологиялык жана тарыхый мурас болгондуктан":"Потому что это археологическое и историческое наследие","Жаңы завод болгондуктан":"Потому что это новый завод","Космостук станция болгондуктан":"Потому что это космическая станция","Бурана байыркы доордун издерин сактайт.":"Бурана сохраняет следы древней эпохи.","Тарыхчы далилди кантип бекемдейт?":"Как историк подкрепляет доказательство?","Булактарды салыштыруу менен":"Сопоставляя разные источники","Бир гана пикирге таянуу менен":"Опираясь лишь на одно мнение","Эч нерсени текшербей":"Ничего не проверяя","Бир нече түрдүү булак далилге негизделген корутунду берет.":"Разные источники помогают сделать обоснованный вывод.","Тарыхый булак эмнени сактайт?":"Что сохраняет исторический источник?","Өткөн турмуш тууралуу маалыматты":"Сведения о жизни в прошлом","Келечектин так жыйынтыгын":"Точные сведения о будущем","Аба ырайынын гана маалыматын":"Только сведения о погоде","Булак өткөн доордун издерин сактайт.":"Источник сохраняет следы прошлого.","Эмне үчүн авторду аныктайбыз?":"Зачем определять автора источника?","Анын көз карашын түшүнүү үчүн":"Чтобы понять его точку зрения","Анын атын гана жаттоо үчүн":"Чтобы просто запомнить его имя","Китептин сыртын баалоо үчүн":"Чтобы оценить обложку книги","Автор жана контекст маанилүү.":"Важны автор и контекст.","Эки булакты салыштыруу эмне берет?":"Что даёт сравнение двух источников?","Маалыматтын тууралыгын талдоого жардам берет":"Помогает оценить достоверность сведений","Бардык суроону жок кылат":"Устраняет все вопросы","Биринчи булакты өчүрөт":"Уничтожает первый источник","Салыштыруу — критикалык ой жүгүртүү көндүмү.":"Сравнение — навык критического мышления.","Орто кылымдарда Чүй өрөөнүндө Баласагун деген шаар болгон. Ал Караханийлер доорунда маданий жана саясий жашоодо маанилүү орун ээлеген. Бул аймак аркылуу ар кайсы элдердин ортосунда соода жана маданий байланыштар өнүккөн.\n\nБүгүнкү күндө Бурана мунарасы жана анын айланасындагы археологиялык эстеликтер ошол доорду изилдөөгө жардам берет. Тарыхчы эстеликти карап эле жыйынтык чыгарбайт: аны жазма булактар, археологиялык табылгалар жана башка изилдөөлөр менен салыштырат.\n\nБайыркы шаар азыркыдай толук сакталган эмес. Ошондуктан тарыхты түшүндүрүүдө чыныгы далилдерди көркөм элестетүүлөрдөн айырмалоо керек.":"В Средние века в Чуйской долине находился город Баласагун. В эпоху Караханидов он занимал важное место в культурной и политической жизни. Через эту территорию развивались торговые и культурные связи между разными народами.\n\nСегодня башня Бурана и окружающие её археологические памятники помогают изучать ту эпоху. Историк не делает выводы только по виду памятника: он сопоставляет его с письменными источниками, археологическими находками и другими исследованиями.\n\nДревний город не сохранился полностью в первоначальном виде. Поэтому при изучении истории важно отличать реальные свидетельства от художественных представлений.","Тарыхый булактар адамдардын өткөн жашоосу тууралуу маалымат берет. Алардын ичинде жазма документтер, эмгек шаймандары, эстеликтер, сүрөттөр жана оозеки эскерүүлөр кездешет.\n\nБирок бардык булак бирдей так жана толук эмес. Маселен, окуяны көргөн адам айрым жагдайларды эстеп калбай калышы мүмкүн. Жазма булактын автору өз мезгилинин көз карашы менен баяндашы мүмкүн. Ошондуктан тарыхчы булак ким тарабынан, качан жана эмне максатта түзүлгөнүн сурайт.\n\nТарых сабагында окуучулар бир эле окуя боюнча эки булакты салыштырып, окшоштук менен айырмачылыкты тапса, өзүнүн жыйынтыгын далил менен негиздөөгө үйрөнөт.":"Исторические источники содержат сведения о жизни людей в прошлом. К ним относятся письменные документы, орудия труда, памятники, изображения и устные воспоминания.\n\nОднако не каждый источник одинаково точен и полон. Например, очевидец может не запомнить отдельные обстоятельства события. Автор письменного источника может описывать события через взгляды своего времени. Поэтому историк выясняет, кем, когда и с какой целью создан источник.\n\nКогда на уроке истории учащиеся сравнивают два источника об одном событии, выявляют сходства и различия, они учатся обосновывать выводы доказательствами.","ТАРЫХЫЙ БУЛАКТЫ ТАЛДОО БАРАГЫ\n1. Булактын аталышы жана түрү:\n2. Автору (эгер белгилүү болсо):\n3. Качан жана кандай шартта түзүлгөн?\n4. Негизги маалымат кандай?\n5. Ишенимдүүлүгүн текшерүүчү башка булактар:\n6. Менин далилдүү корутундум:":"ЛИСТ АНАЛИЗА ИСТОРИЧЕСКОГО ИСТОЧНИКА\n1. Название и тип источника:\n2. Автор (если известен):\n3. Когда и при каких обстоятельствах создан?\n4. Какие сведения являются основными?\n5. Другие источники для проверки достоверности:\n6. Мой обоснованный вывод:","ДОЛБООР: БАЛАСАГУН — КЕЧЭЭ ЖАНА БҮГҮН\nИзилдөө суроосу: Баласагун менен азыркы Бурана комплексинин функциясы кандай өзгөрдү?\nБулактар: жазма материалдар, археологиялык маалымат, музейдик сүрөттөр.\nТаблица: Көрсөткүч | Байыркы доор | Азыркы учур\n1. Негизги милдети | ... | ...\n2. Маданий мааниси | ... | ...\n3. Сакталган эстеликтер | ... | ...\nКорутунду: ...":"ПРОЕКТ: БАЛАСАГУН — ВЧЕРА И СЕГОДНЯ\nИсследовательский вопрос: Как изменилась функция Баласагуна и современного комплекса Бурана?\nИсточники: письменные материалы, археологические данные, музейные фотографии.\nТаблица: Показатель | Древний период | Современность\n1. Основная функция | ... | ...\n2. Культурное значение | ... | ...\n3. Сохранившиеся памятники | ... | ...\nВывод: ...","САБАКТЫН ПЛАНЫ (40 МҮНӨТ)\n1. 0–5 мүн. Көйгөйлүү суроо жана мотивация.\n2. 5–15 мүн. Тарыхый булакты жеке талдоо.\n3. 15–25 мүн. Жупта талкуу жана салыштыруу.\n4. 25–35 мүн. Топтун далилдүү жообу.\n5. 35–40 мүн. Рефлексия, кайтарым байланыш.":"ПЛАН УРОКА (40 МИНУТ)\n1. 0–5 мин. Проблемный вопрос и мотивация.\n2. 5–15 мин. Индивидуальный анализ исторического источника.\n3. 15–25 мин. Обсуждение в парах и сравнение.\n4. 25–35 мин. Аргументированный ответ группы.\n5. 35–40 мин. Рефлексия и обратная связь.","ДОЛБООРДУ БААЛОО РУБРИКАСЫ (20 УПАЙ)\nТарыхый тактык — 0–4\nБулактарды туура колдонуу — 0–4\nКечээ/бүгүн салыштыруу — 0–4\nПрезентациянын түшүнүктүүлүгү — 0–4\nКомандалык иш жана коргоо — 0–4":"РУБРИКА ОЦЕНИВАНИЯ ПРОЕКТА (20 БАЛЛОВ)\nИсторическая точность — 0–4\nКорректное использование источников — 0–4\nСравнение прошлого и настоящего — 0–4\nПонятность презентации — 0–4\nКомандная работа и защита — 0–4","Эскиз: Саймалуу-Таш мотивдери; булар археологиялык сүрөттүн көчүрмөсү эмес":"Эскиз: мотивы Саймалы-Таша; это не копии археологических рисунков"};
+  const dict = {"Курстун программасы":"Программа курса","Сабак конструктору":"Конструктор урока","КУРСТУН ПРОГРАММАСЫ":"ПРОГРАММА КУРСА","САБАК КОНСТРУКТОРУ":"КОНСТРУКТОР УРОКА","Тарыхты окутуунун теориясы жана методикасы | ЧОББИ":"Теория и методика преподавания истории | ЧОИО","Чүй облустук билим берүү институту":"Чуйский областной институт образования","Тарых мугалимдери үчүн":"Для учителей истории","Мугалимдер үчүн санариптик аянтча":"Цифровая платформа для педагогов","Тарыхты окутуунун теориясы жана методикасына кош келдиңиз":"Добро пожаловать на курс «Теория и методика преподавания истории»","Курстун материалдары, интерактивдүү тапшырмалар, окуу көнүгүүлөрү жана жеке жыйынтыктарыңыз бир жерде.":"Материалы курса, интерактивные задания, упражнения по чтению и ваши результаты — в одном месте.","Катталгандан кийин ачылат:":"После регистрации доступны:","6 окуу модулу, методикалык ресурстар, тесттер, окуу көнүгүүсү жана статистика.":"6 учебных модулей, методические материалы, тесты, упражнения и статистика.","Кирүү":"Вход","Катталуу":"Регистрация","Жеке кабинетке кирүү":"Вход в личный кабинет","Аты-жөнүңүз же электрондук почтаңыз жана сыр сөзүңүз менен кириңиз.":"Войдите по имени и фамилии или электронной почте с паролем.","Жаңы мугалимди каттоо":"Регистрация нового учителя","Өзүңүз жөнүндө маалымат толтуруп, окуу модулдарын ачыңыз.":"Заполните свои данные, чтобы открыть учебные модули.","Электрондук почта":"Электронная почта","Сыр сөз":"Пароль","Көрүү":"Показать","Жашыруу":"Скрыть","Кирүү жана баштоо →":"Войти и начать →","Аты-жөнүңүз":"Ваше имя и фамилия","Мектеп же аймак":"Школа или регион","Сыр сөз түзүңүз (кеминде 8 белги)":"Придумайте пароль (не менее 8 символов)","Сыр сөздү кайталаңыз":"Повторите пароль","Катталып, жеке кабинетке кирүү →":"Зарегистрироваться и войти →","Бул — браузерде иштеген демонстрация. Аккаунттар ушул түзмөктө гана сакталат; электрондук почтага кат жөнөтүлбөйт.":"Это демонстрационная версия в браузере. Аккаунты сохраняются только на этом устройстве; письма на почту не отправляются.","Тарых мугалими · Бектурганов Жылдызбек Муканбетович":"Учитель истории · Бектурганов Жылдызбек Муканбетович","Тарыхты окутуунун теориясы жана методикасы":"Теория и методика преподавания истории","Чыгуу":"Выход","Окуу модулдарынын аткарылышы":"Прогресс учебных модулей","ТАРЫХ МУГАЛИМИ /":"УЧИТЕЛЬ ИСТОРИИ /","БАШКЫ БЕТ":"ГЛАВНАЯ","Жеке кабинет":"Личный кабинет","Менин профилим":"Мой профиль","Кесиптик өнүгүү · Тарых":"Повышение квалификации · История","Саламатсызбы,":"Здравствуйте,","мугалим":"учитель","Сабакты тарыхый булактар, карта, хронология жана долбоордук изилдөө менен байытыңыз. Бүгүн бир модулду баштаңыз.":"Обогащайте уроки историческими источниками, картами, хронологией и исследовательскими проектами. Начните с одного модуля сегодня.","Модулдарды ачуу →":"Открыть модули →","Аяктаган модулдар":"Завершённые модули","Бардыгы 6 модуль":"Всего 6 модулей","Орточо тест":"Средний результат тестов","Аяктаган тесттер боюнча":"По выполненным тестам","Көнүгүүлөр":"Упражнения","Окуу тапшырмалары":"Задания по чтению","Жалпы аракет":"Всего попыток","Тест + окуу":"Тесты + чтение","Окуу модулдары":"Учебные модули","Теорияны окуп, практикалык тесттен өтүңүз.":"Изучите теорию и пройдите практический тест.","Баарын көрүү":"Посмотреть все","Долбоордук иш":"Проектная работа","Байыркы тарых менен бүгүнкү күндү салыштыруу":"Сравнение древней истории с современностью","Изилдөө кейси":"Исследовательский кейс","Баласагун: кечээ жана бүгүн":"Баласагун: вчера и сегодня","Караханийлер доору менен азыркы Бурана комплексин салыштырган окуу долбоорунун этаптарын үйрөнүңүз.":"Изучите этапы учебного проекта по сравнению эпохи Караханидов с современным комплексом Бурана.","Ачуу →":"Открыть →","Ар бир модулда кыскача теория, методикалык мисал жана 3 суроолук тест бар.":"В каждом модуле есть краткая теория, методический пример и тест из 3 вопросов.","← Модулдарга кайтуу":"← Вернуться к модулям","1-модуль":"Модуль 1","Билимди текшерүү":"Проверка знаний","3 суроолук тест":"Тест из 3 вопросов","Жоопту текшерүү":"Проверить ответ","Кайра тапшыруу":"Пройти ещё раз","Статистиканы көрүү":"Посмотреть статистику","Модулдар":"Модули","Reading Exercise / Окуу көнүгүүсү":"Reading Exercise / Упражнение по чтению","Тарыхый текст менен иштөө":"Работа с историческим текстом","Текстти окуп, түшүнгөнүңүздү 3 суроо аркылуу текшериңиз.":"Прочитайте текст и проверьте понимание с помощью 3 вопросов.","Окуу тексти":"Текст для чтения","🔊 Үн менен окуу":"🔊 Прочитать вслух","■ Токтотуу":"■ Остановить","Негизги ойду, тарыхый фактыларды жана себеп-натыйжа байланышын табууга аракет кылыңыз.":"Постарайтесь определить главную мысль, исторические факты и причинно-следственные связи.","Окуганды текшерүү":"Проверка понимания","Суроолорго жооп берсеңиз, жыйынтыгыңыз статистикага жазылат.":"Ответьте на вопросы — результат сохранится в статистике.","0 упай":"0 баллов","Кайра баштоо":"Начать заново","Тарых сабагына керектүү методикалык шаблондор жана практикалык сунуштар.":"Методические шаблоны и практические рекомендации для уроков истории.","Шаблон":"Шаблон","Тарыхый булакты талдоо барагы":"Лист анализа исторического источника","Автору, убактысы, негизги маалыматы, ишенимдүүлүгү жана корутундусу боюнча 5 суроо.":"5 вопросов об авторе, времени, основном содержании, достоверности и выводах.","Үлгүнү көчүрүү":"Скопировать шаблон","Долбоор":"Проект","Максат, изилдөө суроосу, булактар, салыштыруу таблицасы жана коргоо критерийлери.":"Цель, исследовательский вопрос, источники, сравнительная таблица и критерии защиты.","Сабак":"Урок","40 мүнөттүк практикалык сабактын планы":"План практического урока на 40 минут","Мотивация, тарыхый булак менен иш, жуптук талкуу, жыйынтык жана рефлексия.":"Мотивация, работа с источником, обсуждение в парах, выводы и рефлексия.","Баалоо":"Оценивание","Долбоорду баалоо рубрикасы":"Рубрика оценивания проекта","Тарыхый тактык, булактар, салыштыруу, презентация жана командалык иш.":"Историческая точность, источники, сравнение, презентация и командная работа.","Модуль бүткөрүлдү":"Завершено модулей","Орточо тактык":"Средняя точность","Тест тапшырылды":"Пройдено тестов","Окуу көнүгүүлөрү":"Упражнения по чтению","Модулдар боюнча эң жакшы натыйжа":"Лучший результат по модулям","Акыркы аракеттер":"Последние результаты","Жыйынтыктар ушул браузерде, ушул аккаунт үчүн гана сакталат. Башка түзмөктөн кирсеңиз автоматтык түрдө көчпөйт.":"Результаты сохраняются только в этом браузере и для этого аккаунта. На другие устройства они автоматически не переносятся.","Орнотуулар жана жекелештирүү":"Настройки и персонализация","Түнкү режим":"Тёмная тема","Караңгы интерфейсти колдонуу":"Использовать тёмный интерфейс","Окуу текстинин өлчөмү":"Размер текста для чтения","Үн чыгарып окуунун ылдамдыгы":"Скорость озвучивания","Түзмөктө кыргыз тилинин үнү бар болсо иштейт":"Работает при наличии голоса выбранного языка на устройстве","Жай":"Медленно","Кадимки":"Обычно","Тез":"Быстро","Жыйынтыктарды сактоо":"Сохранение результатов","Өзүңүздүн статистикаңызды JSON файлына көчүрүңүз":"Скачайте свою статистику в файле JSON","Экспорт":"Экспорт","Бардык аракеттердин тарыхы":"История всех действий","Окуу жана тест жыйынтыктарын өчүрүү":"Удалить результаты чтения и тестов","Тазалоо":"Очистить","Жеке маалымат":"Личные данные","Аты-жөнү":"Имя и фамилия","Өзгөртүүлөрдү сактоо":"Сохранить изменения","Аккаунттан чыгуу":"Выйти из аккаунта","ЧОББИ · Тарыхты окутуунун теориясы жана методикасы · Бектурганов Жылдызбек Муканбетович":"ЧОИО · Теория и методика преподавания истории · Бектурганов Жылдызбек Муканбетович","Башкы бет":"Главная","Окуу көнүгүүсү":"Упражнение по чтению","Методикалык банк":"Методическая библиотека","Статистика":"Статистика","Орнотуулар":"Настройки","Профиль":"Профиль","Статистика жана прогресс":"Статистика и прогресс","Эң жакшы тест":"Лучший тест","✓ Аяктады":"✓ Завершено","Кайра улантуу":"Продолжить","Жаңы модуль":"Новый модуль","Жаңы":"Новый","Кийинки суроо":"Следующий вопрос","Жыйынтыкты көрүү":"Посмотреть результат","Туура!":"Верно!","Туура эмес.":"Неверно.","Модуль өздөштүрүлдү. Натыйжаңыз сакталды.":"Модуль освоен. Ваш результат сохранён.","Натыйжа сакталды. Жакшыраак өздөштүрүү үчүн теманы кайра окуңуз.":"Результат сохранён. Чтобы улучшить его, повторите тему.","Окуу көнүгүүсүнүн жыйынтыгы сакталды.":"Результат упражнения по чтению сохранён.","Жыйынтык сакталды":"Результат сохранён","Азырынча жыйынтык жок. Модул же окуу көнүгүүсүн аяктаңыз.":"Пока нет результатов. Завершите модуль или упражнение по чтению.","Модуль":"Модуль","Бардык тест жана окуу жыйынтыктарын тазалайсызбы? Бул аракетти артка кайтарууга болбойт.":"Удалить все результаты тестов и чтения? Это действие нельзя отменить.","Жыйынтыктар тазаланды":"Результаты очищены","Аты-жөнүңүздү жана мектепти толтуруңуз.":"Укажите имя, фамилию и школу.","Профиль сакталды.":"Профиль сохранён.","Профиль жаңыртылды":"Профиль обновлён","Үлгү көчүрүлдү":"Шаблон скопирован","Көчүрүү жеткиликсиз":"Копирование недоступно","Бул браузер үн чыгарып окууну колдобойт.":"Этот браузер не поддерживает озвучивание.","Түзмөктө кыргызча үн орнотулган эмес болушу мүмкүн.":"Возможно, на устройстве не установлен голос выбранного языка.","Үн чыгарып окуу башталды.":"Озвучивание началось.","Окуу токтотулду.":"Озвучивание остановлено.","Бардык талааларды туура толтуруңуз.":"Пожалуйста, правильно заполните все поля.","Сыр сөз кеминде 8 белгиден турушу керек.":"Пароль должен содержать не менее 8 символов.","Эки сыр сөз дал келген жок.":"Пароли не совпадают.","Бул электрондук почта менен аккаунт мурда түзүлгөн.":"Аккаунт с такой электронной почтой уже существует.","Каттоо ийгиликтүү бүттү!":"Регистрация прошла успешно!","Каттоо учурунда ката кетти.":"Ошибка при регистрации.","Бул электрондук почта менен аккаунт табылган жок.":"Аккаунт с такой электронной почтой не найден.","Сыр сөз туура эмес.":"Неверный пароль.","Кирүүдө ката кетти.":"Ошибка при входе.","Бул браузер сыр сөздү иштете алган жок. Сайтты Chrome менен ачыңыз.":"Этот браузер не может обработать пароль. Откройте сайт в Chrome.","Күндүзгү/түнкү режим":"Светлая/тёмная тема","Теманы алмаштыруу":"Сменить тему","Сыр сөзүңүз":"Ваш пароль","Кеминде 8 белги":"Не менее 8 символов","Айгүл Сатыбалдиева":"Айгуль Сатыбалдиева","Чүй облусу, №24 мектеп":"Чуйская область, школа №24","Тарыхты окутуунун максаты":"Цель преподавания истории","Тарыхый булактар менен иштөө":"Работа с историческими источниками","Хронология жана убакыт":"Хронология и время","Тарыхый карта менен иштөө":"Работа с исторической картой","Тарых сабагынын методикасы":"Методика урока истории","Долбоор: Баласагун кечээ жана бүгүн":"Проект: Баласагун вчера и сегодня","Баласагун жана Бурана":"Баласагун и Бурана","Тарыхый булактар эмнени айтат?":"О чём рассказывают исторические источники?","10 мүн":"10 мин","12 мүн":"12 мин","9 мүн":"9 мин","13 мүн":"13 мин","15 мүн":"15 мин","Тарыхый ой жүгүртүү, далилге таянуу жана компетенттүүлүк.":"Историческое мышление, опора на доказательства и компетентности.","Жазма, заттык, оозеки жана сүрөттөлүш булактарды сынчыл талдоо.":"Критический анализ письменных, вещественных, устных и изобразительных источников.","Окуяларды иреттөө, доорлорду жана өзгөрүүнүн ыргагын түшүндүрүү.":"Последовательность событий, исторические эпохи и темпы изменений.","Мейкиндик, соода жолдору, көчүүлөр жана аймактык өзгөрүүлөр.":"Пространство, торговые пути, миграции и территориальные изменения.","Изилдөөчү суроо, жуптук иш, талкуу жана калыптандыруучу баалоо.":"Исследовательский вопрос, работа в парах, обсуждение и формирующее оценивание.","Караханийлер мезгили менен азыркы Бурана комплексин салыштыруу.":"Сравнение эпохи Караханидов с современным комплексом Бурана.","Тарых сабагы эмнеге үйрөтөт?":"Чему учит история?","Тарыхты окутуу даталарды жаттатуу менен гана чектелбейт. Окуучу окуянын себебин, өнүгүшүн, натыйжасын жана ар башка адамдарга тийгизген таасирин түшүнүүгө үйрөнөт.":"Преподавание истории не ограничивается заучиванием дат. Ученик учится понимать причины, развитие и последствия событий, а также их влияние на разные группы людей.","Тарыхый ой жүгүртүү үч көндүмдү камтыйт: убакыт менен мейкиндикке жайгаштыруу, булактагы маалыматты текшерүү жана далилдүү жыйынтык чыгаруу.":"Историческое мышление включает три навыка: определение времени и места событий, проверку сведений в источниках и формулирование доказательных выводов.","Мугалимдин ролу":"Роль учителя","Даяр жоопту эле айтуунун ордуна мугалим изилдөөчү суроо коёт: «Бул окуя эмне үчүн болгон?», «Кандай далил бар?», «Башкача чечмелөөгө болобу?».":"Вместо готового ответа учитель задаёт исследовательские вопросы: «Почему произошло событие?», «Какие есть доказательства?», «Можно ли трактовать его иначе?».","Практикалык тапшырма: бир тема үчүн окуучулар ойлонуп жооп бере турган эки суроо түзүңүз.":"Практическое задание: составьте два вопроса по одной теме, которые побуждают учеников размышлять.","Тарыхый булак деген эмне?":"Что такое исторический источник?","Тарыхый булак — өткөн доор тууралуу маалымат сактаган материал. Ал жазма документ, буюм, архитектуралык эстелик, оозеки эскерүү же сүрөт болушу мүмкүн.":"Исторический источник — материал, сохраняющий сведения о прошлом. Им может быть письменный документ, предмет, памятник архитектуры, устное воспоминание или изображение.","Сынчыл талдоонун 5 кадамы":"Пять шагов критического анализа","Булактын түрүн аныктоо.":"Определите тип источника.","Аны ким жана качан түзгөнүн суроо.":"Выясните, кто и когда его создал.","Негизги маалыматты бөлүп алуу.":"Выделите основную информацию.","Автордун көз карашын жана чектөөлөрүн аныктоо.":"Определите позицию автора и ограничения источника.","Башка булактар менен салыштыруу.":"Сравните с другими источниками.","Сабактагы ыкма":"Приём на уроке","Эки кыска булакты берип, окуучуларга дал келген жана айырмаланган маалыматтарды таблицага жаздыруу пайдалуу.":"Полезно предложить два коротких источника и попросить учеников записать совпадения и различия в таблицу.","Практикалык тапшырма: каалаган тарыхый сүрөт үчүн «Ким? Качан? Эмне? Эмне үчүн?» суроолорун түзүңүз.":"Практическое задание: составьте к историческому изображению вопросы «Кто? Когда? Что? Почему?».","Хронологиянын мааниси":"Значение хронологии","Хронология окуяларды убакыт боюнча жайгаштырат. Бирок тарых сабагында «эмне мурун, эмне кийин» дегенден тышкары, узак мөөнөттүү өзгөрүүлөр жана окуялардын өз ара байланышы түшүндүрүлөт.":"Хронология располагает события во времени. Но на уроке истории важно не только знать, что произошло раньше или позже, но и понимать длительные изменения и взаимосвязь событий.","Убакыт тилкеси":"Лента времени","Окуучулар убакыт сызыгына окуяларды белгилеп, алардын аралыгын салыштыра алышат. «Ошол эле мезгилде дүйнөнүн башка бөлүгүндө эмне болгон?» деген суроо байланыштарды табууга жардам берет.":"Ученики могут отмечать события на ленте времени и сравнивать промежутки между ними. Вопрос «Что происходило тогда в других частях мира?» помогает установить связи.","Практикалык тапшырма: үч тарыхый окуяны убакыт тилкесине жайгаштырып, бирөөсүнүн себебин түшүндүрүңүз.":"Практическое задание: расположите три события на ленте времени и объясните причину одного из них.","Тарыхый карта — маалымат булагы":"Историческая карта — источник информации","Тарыхый карта белгилүү бир доордогу аймактарды, каттамдарды, чек араларды же окуялардын жайгашуусун көрсөтөт. Картадагы шарттуу белгилерди жана убакыт чегин тактоо маанилүү.":"Историческая карта показывает территории, маршруты, границы или расположение событий определённой эпохи. Важно понимать условные обозначения и временные рамки карты.","Үч суроо":"Три вопроса","«Эмне көрсөтүлгөн?», «Кайсы мезгилге тиешелүү?», «География окуяга кандай таасир эткен?» — бул суроолор картаны талдоонун негизи.":"«Что изображено?», «К какому периоду относится?», «Как география повлияла на событие?» — основа анализа карты.","Мисалы, соода жолдорунун өрөөндөр жана ашуулар аркылуу өтүшүн талдоо тарых менен географияны байланыштырат.":"Например, анализ торговых путей через долины и перевалы помогает связать историю с географией.","Практикалык тапшырма: картанын легендасын түшүндүрүп, бир соода жолун тандап, анын маанисин негиздеңиз.":"Практическое задание: объясните легенду карты, выберите один торговый путь и обоснуйте его значение.","Активдүү үйрөнүү":"Активное обучение","Сабакта окуучу окуяны изилдеп, маалыматты салыштырып жана жыйынтыгын негиздеп көрсөткөндө мазмун бекем өздөштүрүлөт.":"Материал усваивается лучше, когда ученик исследует событие, сопоставляет сведения и аргументирует свой вывод.","Практикалык сабак үлгүсү":"Пример практического урока","кызыктыруучу суроо.":"мотивационный вопрос.","булакты өз алдынча талдоо.":"самостоятельный анализ источника.","жуптук талкуу.":"обсуждение в парах.","далилдүү жооп сунуштоо.":"представление аргументированного ответа.","рефлексия.":"рефлексия.","Калыптандыруучу баалоо окуучу эмнени туура аткарганын жана кайсы кадамды жакшыртышы керек экенин көрсөтөт. Алгач так критерийлер берилет.":"Формирующее оценивание показывает, что ученик сделал правильно и что стоит улучшить. Сначала необходимо определить понятные критерии.","Практикалык тапшырма: «Эмне үчүн?» суроосу менен 40 мүнөттүк сабактын 5 этабын жазыңыз.":"Практическое задание: составьте пять этапов 40-минутного урока, начиная с исследовательского вопроса «Почему?».","Изилдөөнүн суроосу":"Исследовательский вопрос","«Байыркы Баласагундун маданий жана коомдук орду менен бүгүнкү Бурана мурасынын мааниси кандай айырмаланат?»":"«Чем отличается культурное и общественное значение древнего Баласагуна от значения нынешнего наследия Бураны?»","Изилдөө кадамдары":"Этапы исследования","Баласагун тууралуу тарыхый маалыматтарды чогултуу.":"Соберите исторические сведения о Баласагуне.","Бурана мунарасы жана археологиялык комплекстин азыркы сүрөттөрүн салыштыруу.":"Сравните современные фотографии башни Бурана и археологического комплекса.","«Өткөндө/Бүгүн» таблицасын түзүү.":"Составьте таблицу «Раньше / Сегодня».","Булактардын ишенимдүүлүгүн баалоо.":"Оцените достоверность источников.","Сүрөттүү презентация жана корутунду даярдоо.":"Подготовьте иллюстрированную презентацию и выводы.","Тарыхый тактык":"Историческая точность","Бурана комплекси Караханийлер доорундагы Баласагун менен байланыштуу археологиялык аймак катары белгилүү. Байыркы шаардын элестетилген көркөм реконструкциясын тарыхый фотосүрөт катары көрсөтпөө зарыл.":"Комплекс Бурана известен как археологическая территория, связанная с Баласагуном эпохи Караханидов. Художественную реконструкцию древнего города нельзя выдавать за историческую фотографию.","Практикалык тапшырма: «Баласагун — Бурана» деген салыштыруу таблицасына 3 сап жазыңыз: милдети, архитектурасы, бүгүнкү мааниси.":"Практическое задание: заполните три строки сравнительной таблицы «Баласагун — Бурана»: функции, архитектура, значение сегодня.","Тарыхый ой жүгүртүүнүн негизги белгиси кайсы?":"Какой главный признак исторического мышления?","Даталарды гана жаттоо":"Только заучивание дат","Далилге таянып, себеп-натыйжаны түшүндүрүү":"Объяснение причин и следствий с опорой на доказательства","Китептеги текстти көчүрүү":"Переписывание текста из учебника","Тарыхый ой жүгүртүү булакты талдоо жана аргумент түзүү менен байланыштуу.":"Историческое мышление связано с анализом источников и построением аргументов.","Мугалимдин изилдөөчү суроосу кайсы?":"Какой вопрос учителя является исследовательским?","Окуя эмнеге алып келди?":"К чему привело событие?","Окуянын атын көчүр":"Перепиши название события","Текстти кайра жаз":"Перепиши текст","Себеп-натыйжаны талдоо тарыхты терең түшүнүүгө жардам берет.":"Анализ причин и последствий помогает глубже понимать историю.","Тарых сабагындагы далил деген эмне?":"Что такое доказательство на уроке истории?","Божомол":"Предположение","Текшерүүгө мүмкүн болгон булактагы маалымат":"Проверяемые сведения из источника","Жеке жактыруулар":"Личные предпочтения","Далил булактан алынат жана анын ишенимдүүлүгү каралат.":"Доказательство берётся из источника с учётом его достоверности.","Археологиялык идиш кайсы булакка кирет?":"К какому типу источников относится археологический сосуд?","Заттык":"Вещественным","Жазма":"Письменным","Оозеки":"Устным","Археологиялык буюм — заттык булак.":"Археологический предмет — вещественный источник.","Булактын ишенимдүүлүгүн кантип текшеребиз?":"Как проверить достоверность источника?","Бирөөнүн оюн гана кабыл алуу":"Принять только одно мнение","Авторун, убактысын жана башка маалыматтарды салыштыруу":"Сопоставить автора, время и другие сведения","Сыртынан жакканына карап":"Оценить по внешнему виду","Булакты контекстте жана салыштырмалуу кароо керек.":"Источник нужно оценивать в контексте и сравнении с другими.","Бир мезгилдеги күбөнүн эскерүүсү эмнени талап кылат?":"Что необходимо при изучении воспоминаний очевидца?","Сөзсүз туура деп алуу":"Считать заведомо точными","Эч качан колдонбоо":"Никогда не использовать","Автордун мүмкүн болгон бир жактуулугун текшерүү":"Проверить возможную предвзятость автора","Эскерүүлөр баалуу, бирок көз карашы субъективдүү болушу мүмкүн.":"Воспоминания ценны, но взгляд очевидца может быть субъективным.","Хронология эмнени көрсөтөт?":"Что показывает хронология?","Окуялардын убакыттагы иретин":"Последовательность событий во времени","Картадагы масштабды":"Масштаб карты","Сүрөттүн түсүн":"Цвет изображения","Хронология убакыт иретин түшүндүрөт.":"Хронология показывает временную последовательность.","Убакыт тилкеси эмне үчүн пайдалуу?":"Чем полезна лента времени?","Убакыт байланыштарын визуалдуу көрсөтөт":"Наглядно показывает временные связи","Булактын авторун жашырат":"Скрывает автора источника","Сабакты алмаштырат":"Заменяет урок","Тилке иреттүүлүктү жана убакыт аралыгын көргөзөт.":"Лента показывает порядок и промежутки времени.","Себеп менен натыйжаны талдоо эмнени күчөтөт?":"Что развивает анализ причин и следствий?","Механикалык жаттоону":"Механическое запоминание","Тарыхый түшүнүүнү":"Понимание истории","Кокустан тандоону":"Случайный выбор","Себеп-натыйжа байланыштары тарыхый ой жүгүртүүнүн бөлүгү.":"Причинно-следственные связи — часть исторического мышления.","Карта легендасы эмнени түшүндүрөт?":"Что объясняет легенда карты?","Шарттуу белгилерди":"Условные обозначения","Автордун жашын":"Возраст автора","Китептин баасын":"Стоимость книги","Легенда картадагы белгилердин маанисин ачат.":"Легенда поясняет значение условных знаков на карте.","Тарыхый картаны окууда эмне маанилүү?":"Что важно при чтении исторической карты?","Бир гана түсү":"Только её цвет","Доору жана масштабы":"Эпоха и масштаб","Кагаздын салмагы":"Вес бумаги","Карта мезгилге жана географиялык шартка жараша чечмеленет.":"Карту интерпретируют с учётом периода и географических условий.","Соода каттамын талдоодо эмне каралат?":"Что учитывают при анализе торгового пути?","География жана алмашуу байланыштары":"География и торговые связи","Сүрөттүн өлчөмү":"Размер изображения","Тамгалар гана":"Только буквы","Каттамга табигый шарттар жана экономикалык байланыштар таасир этет.":"На маршрут влияют природные условия и экономические связи.","Калыптандыруучу баалоо эмне үчүн керек?":"Для чего нужно формирующее оценивание?","Окуу процессинде кайтарым байланыш берүү үчүн":"Для обратной связи в процессе обучения","Бир гана акыркы баа үчүн":"Только для итоговой оценки","Сабакты токтотуу үчүн":"Чтобы остановить урок","Ал окуучу кайсы багытта өнүгө аларын көрсөтөт.":"Оно показывает, как ученик может улучшить результат.","Жуптук талкуунун пайдасы эмнеде?":"В чём польза обсуждения в парах?","Бир көз карашты гана калтырат":"Оставляет только одну точку зрения","Ар башка ойду салыштырууга мүмкүнчүлүк берет":"Позволяет сравнивать разные мнения","Окуучу унчукпай калат":"Ученик остаётся молчаливым","Талкуу аргументтөөнү жана угуу көндүмүн өстүрөт.":"Обсуждение развивает аргументацию и умение слушать.","Изилдөөчү сабакта мугалим эмнени камсыздайт?":"Что обеспечивает учитель на исследовательском уроке?","Тек гана узак монологду":"Только длинный монолог","Далил менен иштөөгө шартты":"Условия для работы с доказательствами","Даяр жоопторду көчүртүүнү":"Переписывание готовых ответов","Мугалим иликтөөгө багыттайт.":"Учитель направляет исследовательскую деятельность.","Байыркы Баласагун кайсы доор менен тыгыз байланышкан?":"С какой эпохой тесно связан древний Баласагун?","Караханийлер доору":"Эпоха Караханидов","Рим империясы":"Римская империя","Француз революциясы":"Французская революция","Баласагун Караханийлер доорунун маанилүү шаары болгон.":"Баласагун был важным городом эпохи Караханидов.","Азыр кайсы эстелик Баласагун аймагы менен байланышат?":"Какой памятник сегодня связан с Баласагуном?","Бурана мунарасы":"Башня Бурана","Эйфель мунарасы":"Эйфелева башня","Колизей":"Колизей","Бурана тарыхый-археологиялык комплекси Баласагун менен байланыштуу.":"Историко-археологический комплекс Бурана связан с Баласагуном.","Көркөм реконструкцияны кантип көрсөтүү керек?":"Как следует представлять художественную реконструкцию?","Тарыхый фотосүрөт катары":"Как историческую фотографию","Реконструкция экенин белгилеп":"С пометкой о том, что это реконструкция","Булаксыз факт катары":"Как факт без источников","Көркөм сүрөт менен документтик далилди айырмалоо зарыл.":"Необходимо различать художественное изображение и документальное свидетельство.","Баласагун кайсы өрөөн менен байланыштуу?":"С какой долиной связан Баласагун?","Чүй өрөөнү":"Чуйская долина","Фергана өрөөнү гана":"Только Ферганская долина","Нил өрөөнү":"Долина Нила","Баласагун Чүй өрөөнүндө жайгашкан деп эсептелет.":"Считается, что Баласагун находился в Чуйской долине.","Бурана азыр бизге эмне үчүн маанилүү?":"Почему Бурана важна сегодня?","Археологиялык жана тарыхый мурас болгондуктан":"Потому что это археологическое и историческое наследие","Жаңы завод болгондуктан":"Потому что это новый завод","Космостук станция болгондуктан":"Потому что это космическая станция","Бурана байыркы доордун издерин сактайт.":"Бурана сохраняет следы древней эпохи.","Тарыхчы далилди кантип бекемдейт?":"Как историк подкрепляет доказательство?","Булактарды салыштыруу менен":"Сопоставляя разные источники","Бир гана пикирге таянуу менен":"Опираясь лишь на одно мнение","Эч нерсени текшербей":"Ничего не проверяя","Бир нече түрдүү булак далилге негизделген корутунду берет.":"Разные источники помогают сделать обоснованный вывод.","Тарыхый булак эмнени сактайт?":"Что сохраняет исторический источник?","Өткөн турмуш тууралуу маалыматты":"Сведения о жизни в прошлом","Келечектин так жыйынтыгын":"Точные сведения о будущем","Аба ырайынын гана маалыматын":"Только сведения о погоде","Булак өткөн доордун издерин сактайт.":"Источник сохраняет следы прошлого.","Эмне үчүн авторду аныктайбыз?":"Зачем определять автора источника?","Анын көз карашын түшүнүү үчүн":"Чтобы понять его точку зрения","Анын атын гана жаттоо үчүн":"Чтобы просто запомнить его имя","Китептин сыртын баалоо үчүн":"Чтобы оценить обложку книги","Автор жана контекст маанилүү.":"Важны автор и контекст.","Эки булакты салыштыруу эмне берет?":"Что даёт сравнение двух источников?","Маалыматтын тууралыгын талдоого жардам берет":"Помогает оценить достоверность сведений","Бардык суроону жок кылат":"Устраняет все вопросы","Биринчи булакты өчүрөт":"Уничтожает первый источник","Салыштыруу — критикалык ой жүгүртүү көндүмү.":"Сравнение — навык критического мышления.","Орто кылымдарда Чүй өрөөнүндө Баласагун деген шаар болгон. Ал Караханийлер доорунда маданий жана саясий жашоодо маанилүү орун ээлеген. Бул аймак аркылуу ар кайсы элдердин ортосунда соода жана маданий байланыштар өнүккөн.\n\nБүгүнкү күндө Бурана мунарасы жана анын айланасындагы археологиялык эстеликтер ошол доорду изилдөөгө жардам берет. Тарыхчы эстеликти карап эле жыйынтык чыгарбайт: аны жазма булактар, археологиялык табылгалар жана башка изилдөөлөр менен салыштырат.\n\nБайыркы шаар азыркыдай толук сакталган эмес. Ошондуктан тарыхты түшүндүрүүдө чыныгы далилдерди көркөм элестетүүлөрдөн айырмалоо керек.":"В Средние века в Чуйской долине находился город Баласагун. В эпоху Караханидов он занимал важное место в культурной и политической жизни. Через эту территорию развивались торговые и культурные связи между разными народами.\n\nСегодня башня Бурана и окружающие её археологические памятники помогают изучать ту эпоху. Историк не делает выводы только по виду памятника: он сопоставляет его с письменными источниками, археологическими находками и другими исследованиями.\n\nДревний город не сохранился полностью в первоначальном виде. Поэтому при изучении истории важно отличать реальные свидетельства от художественных представлений.","Тарыхый булактар адамдардын өткөн жашоосу тууралуу маалымат берет. Алардын ичинде жазма документтер, эмгек шаймандары, эстеликтер, сүрөттөр жана оозеки эскерүүлөр кездешет.\n\nБирок бардык булак бирдей так жана толук эмес. Маселен, окуяны көргөн адам айрым жагдайларды эстеп калбай калышы мүмкүн. Жазма булактын автору өз мезгилинин көз карашы менен баяндашы мүмкүн. Ошондуктан тарыхчы булак ким тарабынан, качан жана эмне максатта түзүлгөнүн сурайт.\n\nТарых сабагында окуучулар бир эле окуя боюнча эки булакты салыштырып, окшоштук менен айырмачылыкты тапса, өзүнүн жыйынтыгын далил менен негиздөөгө үйрөнөт.":"Исторические источники содержат сведения о жизни людей в прошлом. К ним относятся письменные документы, орудия труда, памятники, изображения и устные воспоминания.\n\nОднако не каждый источник одинаково точен и полон. Например, очевидец может не запомнить отдельные обстоятельства события. Автор письменного источника может описывать события через взгляды своего времени. Поэтому историк выясняет, кем, когда и с какой целью создан источник.\n\nКогда на уроке истории учащиеся сравнивают два источника об одном событии, выявляют сходства и различия, они учатся обосновывать выводы доказательствами.","ТАРЫХЫЙ БУЛАКТЫ ТАЛДОО БАРАГЫ\n1. Булактын аталышы жана түрү:\n2. Автору (эгер белгилүү болсо):\n3. Качан жана кандай шартта түзүлгөн?\n4. Негизги маалымат кандай?\n5. Ишенимдүүлүгүн текшерүүчү башка булактар:\n6. Менин далилдүү корутундум:":"ЛИСТ АНАЛИЗА ИСТОРИЧЕСКОГО ИСТОЧНИКА\n1. Название и тип источника:\n2. Автор (если известен):\n3. Когда и при каких обстоятельствах создан?\n4. Какие сведения являются основными?\n5. Другие источники для проверки достоверности:\n6. Мой обоснованный вывод:","ДОЛБООР: БАЛАСАГУН — КЕЧЭЭ ЖАНА БҮГҮН\nИзилдөө суроосу: Баласагун менен азыркы Бурана комплексинин функциясы кандай өзгөрдү?\nБулактар: жазма материалдар, археологиялык маалымат, музейдик сүрөттөр.\nТаблица: Көрсөткүч | Байыркы доор | Азыркы учур\n1. Негизги милдети | ... | ...\n2. Маданий мааниси | ... | ...\n3. Сакталган эстеликтер | ... | ...\nКорутунду: ...":"ПРОЕКТ: БАЛАСАГУН — ВЧЕРА И СЕГОДНЯ\nИсследовательский вопрос: Как изменилась функция Баласагуна и современного комплекса Бурана?\nИсточники: письменные материалы, археологические данные, музейные фотографии.\nТаблица: Показатель | Древний период | Современность\n1. Основная функция | ... | ...\n2. Культурное значение | ... | ...\n3. Сохранившиеся памятники | ... | ...\nВывод: ...","САБАКТЫН ПЛАНЫ (40 МҮНӨТ)\n1. 0–5 мүн. Көйгөйлүү суроо жана мотивация.\n2. 5–15 мүн. Тарыхый булакты жеке талдоо.\n3. 15–25 мүн. Жупта талкуу жана салыштыруу.\n4. 25–35 мүн. Топтун далилдүү жообу.\n5. 35–40 мүн. Рефлексия, кайтарым байланыш.":"ПЛАН УРОКА (40 МИНУТ)\n1. 0–5 мин. Проблемный вопрос и мотивация.\n2. 5–15 мин. Индивидуальный анализ исторического источника.\n3. 15–25 мин. Обсуждение в парах и сравнение.\n4. 25–35 мин. Аргументированный ответ группы.\n5. 35–40 мин. Рефлексия и обратная связь.","ДОЛБООРДУ БААЛОО РУБРИКАСЫ (20 УПАЙ)\nТарыхый тактык — 0–4\nБулактарды туура колдонуу — 0–4\nКечээ/бүгүн салыштыруу — 0–4\nПрезентациянын түшүнүктүүлүгү — 0–4\nКомандалык иш жана коргоо — 0–4":"РУБРИКА ОЦЕНИВАНИЯ ПРОЕКТА (20 БАЛЛОВ)\nИсторическая точность — 0–4\nКорректное использование источников — 0–4\nСравнение прошлого и настоящего — 0–4\nПонятность презентации — 0–4\nКомандная работа и защита — 0–4","Эскиз: Саймалуу-Таш мотивдери; булар археологиялык сүрөттүн көчүрмөсү эмес":"Эскиз: мотивы Саймалы-Таша; это не копии археологических рисунков"};
   window.historySamplesRu = {"source":"ЛИСТ АНАЛИЗА ИСТОРИЧЕСКОГО ИСТОЧНИКА\n1. Название и тип источника:\n2. Автор (если известен):\n3. Когда и при каких обстоятельствах создан?\n4. Какие сведения являются основными?\n5. Другие источники для проверки достоверности:\n6. Мой обоснованный вывод:","balasagun":"ПРОЕКТ: БАЛАСАГУН — ВЧЕРА И СЕГОДНЯ\nИсследовательский вопрос: Как изменилась функция Баласагуна и современного комплекса Бурана?\nИсточники: письменные материалы, археологические данные, музейные фотографии.\nТаблица: Показатель | Древний период | Современность\n1. Основная функция | ... | ...\n2. Культурное значение | ... | ...\n3. Сохранившиеся памятники | ... | ...\nВывод: ...","lesson":"ПЛАН УРОКА (40 МИНУТ)\n1. 0–5 мин. Проблемный вопрос и мотивация.\n2. 5–15 мин. Индивидуальный анализ исторического источника.\n3. 15–25 мин. Обсуждение в парах и сравнение.\n4. 25–35 мин. Аргументированный ответ группы.\n5. 35–40 мин. Рефлексия и обратная связь.","rubric":"РУБРИКА ОЦЕНИВАНИЯ ПРОЕКТА (20 БАЛЛОВ)\nИсторическая точность — 0–4\nКорректное использование источников — 0–4\nСравнение прошлого и настоящего — 0–4\nПонятность презентации — 0–4\nКомандная работа и защита — 0–4"};
   Object.assign(dict, {
+    'Аты-жөнүңүз же электрондук почта':'Имя и фамилия или электронная почта',
+    'Админ панели':'Панель администратора',
+    'АДМИН ПАНЕЛИ':'ПАНЕЛЬ АДМИНИСТРАТОРА',
     'Стандарттар жана методдор':'Стандарты и методы',
     'Мугалим үчүн бөлүмдөр':'Разделы для учителя',
     'Жабуу':'Закрыть',
@@ -2114,6 +2259,384 @@ function openTeachingGuide(trigger) {
   });
   document.addEventListener('history:language', updateLanguage);
   updateLanguage();
+})();
+</script>
+<script id="account-recovery-script">
+(() => {
+  const text = {
+    ky: {
+      open: 'Логинди же сыр сөздү унуттуңузбу?',
+      title: 'Аккаунтту калыбына келтирүү',
+      close: 'Жабуу',
+      localHelp: 'Профилден алдын ала сактаган кодуңуз болсо, аны ушул браузерден колдонуңуз. Жардам керек болсо, администрацияга жазыңыз.',
+      serverHelp: 'Администрацияга кат жазыңыз. Аккаунт текшерилгенден кийин берилген бир жолку код менен жаңы сыр сөз коюңуз.',
+      mail: 'Администрацияга кат жазуу',
+      subject: 'Тарых курсуна кирүүнү калыбына келтирүү',
+      body: 'Саламатсызбы! Тарых мугалимдеринин курсундагы аккаунтума кирүүгө жардам бериңиз.\n\nАты-жөнүм: \nМектебим же аймагым: \nКаттоодо колдонгон электрондук почтам (эсимде болсо): \nКөйгөйдүн сүрөттөлүшү: ',
+      code: 'Калыбына келтирүү коду',
+      newPassword: 'Жаңы сыр сөз (кеминде 8 белги)',
+      repeat: 'Жаңы сыр сөздү кайталаңыз',
+      save: 'Сыр сөздү жаңыртуу',
+      mismatch: 'Эки сыр сөз дал келген жок.',
+      done: 'Сыр сөз жаңырды. Жаңы сыр сөз менен кириңиз.',
+      setupTitle: 'Калыбына келтирүү коду',
+      setupHelp: 'Кодду коопсуз жерге сактаңыз. Логин же сыр сөз унутулса, ошол эле браузерде жаңы сыр сөз коё аласыз. Жаңы код мурункусун алмаштырат.',
+      currentPassword: 'Учурдагы сыр сөз',
+      generate: 'Жаңы код түзүү',
+      keepCode: 'Кодду сактап коюңуз',
+      copy: 'Көчүрүү',
+      copied: 'Код көчүрүлдү.',
+      choose: 'Кодду белгилеп, көчүрүп алыңыз.',
+      passwordError: 'Учурдагы сыр сөз туура эмес.',
+    },
+    ru: {
+      open: 'Забыли логин или пароль?',
+      title: 'Восстановление доступа',
+      close: 'Закрыть',
+      localHelp: 'Если вы заранее сохранили код в профиле, используйте его в этом браузере. За помощью можно обратиться к администратору.',
+      serverHelp: 'Напишите администратору. После проверки учётной записи используйте выданный одноразовый код и задайте новый пароль.',
+      mail: 'Написать администратору',
+      subject: 'Восстановление доступа к курсу по истории',
+      body: 'Здравствуйте! Помогите восстановить доступ к моей учётной записи на курсе для учителей истории.\n\nИмя и фамилия: \nШкола или район: \nПочта при регистрации (если помню): \nОписание проблемы: ',
+      code: 'Код восстановления',
+      newPassword: 'Новый пароль (не менее 8 символов)',
+      repeat: 'Повторите новый пароль',
+      save: 'Обновить пароль',
+      mismatch: 'Пароли не совпадают.',
+      done: 'Пароль обновлён. Войдите с новым паролем.',
+      setupTitle: 'Код восстановления',
+      setupHelp: 'Сохраните код в безопасном месте. С его помощью можно задать новый пароль в этом браузере, если вы забудете логин или пароль. Новый код заменяет предыдущий.',
+      currentPassword: 'Текущий пароль',
+      generate: 'Создать новый код',
+      keepCode: 'Сохраните этот код',
+      copy: 'Скопировать',
+      copied: 'Код скопирован.',
+      choose: 'Выделите и скопируйте код вручную.',
+      passwordError: 'Текущий пароль неверен.',
+    },
+  };
+
+  const dialog = $('recoveryDialog');
+  const form = $('recoveryForm');
+  const setupForm = $('localRecoveryForm');
+  const messages = () => text[document.documentElement.lang] ?? text.ky;
+  const supportEmail = $('recoveryAddress').textContent.trim();
+  let nextFocus = null;
+
+  function updateRecoveryLanguage() {
+    const copy = messages();
+    document.querySelectorAll('[data-recovery-copy]').forEach(el => {
+      el.textContent = copy[el.dataset.recoveryCopy];
+    });
+    $('recoveryClose').setAttribute('aria-label', copy.close);
+    $('recoveryHelp').textContent = serverMode ? copy.serverHelp : copy.localHelp;
+    $('recoveryMail').href = `mailto:${supportEmail}?subject=${encodeURIComponent(copy.subject)}&body=${encodeURIComponent(copy.body)}`;
+  }
+
+  function clearSetup() {
+    setupForm.reset();
+    $('localRecoveryCode').value = '';
+    $('localRecoveryOutput').hidden = true;
+    $('localRecoveryStatus').textContent = '';
+  }
+
+  async function codeDigest(code) {
+    const buffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code));
+    return Array.from(new Uint8Array(buffer), n => n.toString(16).padStart(2, '0')).join('');
+  }
+
+  function updateBrowserAccounts(action) {
+    return navigator.locks ? navigator.locks.request('historyteachers-recovery', action) : action();
+  }
+
+  async function recoverBrowserAccount(code, password) {
+    const digest = await codeDigest(code);
+    if (!Object.values(users()).some(account => account.recoveryDigest === digest)) {
+      throw Error('recoveryInvalid');
+    }
+    const salt = randomSalt();
+    const hash = await passwordHash(password, salt);
+    return updateBrowserAccounts(() => {
+      const accounts = users();
+      const account = Object.values(accounts).find(item => item.recoveryDigest === digest);
+      if (!account) throw Error('recoveryInvalid');
+      const updated = {...account, salt, hash, sessionEpoch:randomSalt()};
+      delete updated.recoveryDigest;
+      accounts[account.email] = updated;
+      saveUsers(accounts);
+      return {email:account.email};
+    });
+  }
+
+  $('recoveryOpen').onclick = () => {
+    if (user || authPending || dialog.open) return;
+    form.reset();
+    $('recoveryError').textContent = '';
+    dialog.showModal();
+    $('recoveryMail').focus();
+  };
+  $('recoveryClose').onclick = () => dialog.close();
+  dialog.addEventListener('close', () => {
+    form.reset();
+    (nextFocus ?? $('recoveryOpen')).focus();
+    nextFocus = null;
+  });
+
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const code = $('recoveryCode').value.replace(/[\s-]+/g, '').toLowerCase();
+    const password = $('recoveryPassword').value;
+    const error = $('recoveryError');
+    error.textContent = '';
+    if (password !== $('recoveryRepeat').value) {
+      error.textContent = messages().mismatch;
+      return;
+    }
+    const button = form.querySelector('[type=submit]');
+    button.disabled = true;
+    try {
+      if (!/^[a-f0-9]{32}$/.test(code)) throw Error('recoveryInvalid');
+      const result = serverMode ? await request('recover', 'POST', {code, password}) :
+        await recoverBrowserAccount(code, password);
+      $('loginEmail').value = result.email;
+      nextFocus = $('loginPass');
+      dialog.close();
+      showToast(messages().done);
+    } catch (failure) {
+      error.textContent = authError(failure);
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  $('localRecoverySetup').hidden = serverMode;
+  setupForm.onsubmit = async event => {
+    event.preventDefault();
+    if (serverMode || !user) return;
+    const email = user.email;
+    const saved = users()[email];
+    if (!saved) return;
+    const password = $('localRecoveryPassword').value;
+    clearSetup();
+    const button = setupForm.querySelector('[type=submit]');
+    const status = $('localRecoveryStatus');
+    button.disabled = true;
+    try {
+      if (await passwordHash(password, saved.salt) !== saved.hash) {
+        status.textContent = messages().passwordError;
+        return;
+      }
+      const code = randomSalt();
+      const digest = await codeDigest(code);
+      await updateBrowserAccounts(() => {
+        const accounts = users();
+        if (!user || user.email !== email || user.sessionEpoch !== saved.sessionEpoch ||
+            accounts[email]?.hash !== saved.hash || screen !== 'profile') throw Error('signedOut');
+        accounts[email].recoveryDigest = digest;
+        saveUsers(accounts);
+      });
+      $('localRecoveryCode').value = code;
+      $('localRecoveryOutput').hidden = false;
+      $('localRecoveryCode').focus();
+      $('localRecoveryCode').select();
+    } catch (failure) {
+      status.textContent = authError(failure);
+    } finally {
+      button.disabled = false;
+    }
+  };
+  $('copyRecoveryCode').onclick = async () => {
+    if (await copyText($('localRecoveryCode').value)) {
+      $('localRecoveryStatus').textContent = messages().copied;
+    } else {
+      $('localRecoveryCode').focus();
+      $('localRecoveryCode').select();
+      $('localRecoveryStatus').textContent = messages().choose;
+    }
+  };
+  window.addEventListener('storage', event => {
+    if (!serverMode && event.key === KEYS.users && user &&
+        users()[user.email]?.sessionEpoch !== user.sessionEpoch) void logout();
+  });
+  document.addEventListener('history:logout', clearSetup);
+  document.addEventListener('history:screen', () => { if (screen !== 'profile') clearSetup(); });
+  document.addEventListener('history:language', updateRecoveryLanguage);
+  updateRecoveryLanguage();
+})();
+</script>
+<script id="admin-panel-script">
+(() => {
+  const text = {
+    ky: {
+      participants:'Курстун катышуучулары', refresh:'Жаңылоо', overview:'Окуу жыйынтыктары',
+      name:'Аты-жөнү', school:'Мектеп же аймак', completed:'Бүткөн модулдар',
+      average:'Тесттин орточо упайы', attempts:'Сакталган аракеттер', updated:'Акыркы аракет',
+      previous:'Мурунку бет', next:'Кийинки бет', close:'Жабуу',
+      loading:'Маалымат жүктөлүүдө…', empty:'Катышуучулар азырынча каттала элек.',
+      total:'Жалпы катышуучулар', activity:'Акыркы окуу аракеттери',
+      noActivity:'Бул катышуучунун аракеттери азырынча сакталган жок.',
+      module:'Модулдун тести', reading:'Окуу көнүгүүсү',
+    },
+    ru: {
+      participants:'Участники курса', refresh:'Обновить', overview:'Результаты обучения',
+      name:'Имя и фамилия', school:'Школа или район', completed:'Завершённые модули',
+      average:'Средний балл за тесты', attempts:'Сохранённые попытки', updated:'Последняя попытка',
+      previous:'Предыдущая страница', next:'Следующая страница', close:'Закрыть',
+      loading:'Загрузка…', empty:'Участники ещё не зарегистрировались.',
+      total:'Всего участников', activity:'Последние учебные действия',
+      noActivity:'У этого участника пока нет сохранённых действий.',
+      module:'Тест по модулю', reading:'Упражнение по чтению',
+    },
+  };
+  const allowed = () => serverMode && user?.admin === true && screen === 'admin';
+  const messages = () => text[document.documentElement.lang] ?? text.ky;
+  const rows = $('adminRows');
+  const details = $('adminActivity');
+  const activityList = $('adminActivityList');
+  let listResponse = null;
+  let detailResponse = null;
+  let page = 1;
+  let listRequest = 0;
+  let detailRequest = 0;
+  let returnFocus = null;
+
+  function formatDate(value) {
+    const date = new Date(value);
+    if (!value || Number.isNaN(date.valueOf())) return '—';
+    return new Intl.DateTimeFormat(document.documentElement.lang === 'ru' ? 'ru-RU' : 'ky-KG',
+      {dateStyle:'short', timeStyle:'short'}).format(date);
+  }
+
+  function closeDetails(restoreFocus = false) {
+    detailRequest++;
+    detailResponse = null;
+    details.hidden = true;
+    $('adminActivityName').textContent = '';
+    $('adminActivityStatus').textContent = '';
+    activityList.replaceChildren();
+    if (restoreFocus) (returnFocus?.isConnected ? returnFocus : $('adminRefresh')).focus();
+    returnFocus = null;
+  }
+
+  function renderList() {
+    const copy = messages();
+    rows.replaceChildren();
+    for (const item of listResponse.participants) {
+      const tr = document.createElement('tr');
+      const identity = document.createElement('th');
+      identity.scope = 'row';
+      const button = document.createElement('button');
+      button.className = 'btn secondary smallbtn admin-participant';
+      button.type = 'button';
+      button.textContent = item.name;
+      button.onclick = () => void showDetails(item, button);
+      const email = document.createElement('small');
+      email.textContent = item.email;
+      identity.append(button, email);
+      tr.append(identity);
+      const columns = [
+        [copy.school, item.school], [copy.completed, `${item.completed}/${modules.length}`],
+        [copy.average, item.average === null ? '—' : `${item.average}%`],
+        [copy.attempts, item.attempts], [copy.updated, formatDate(item.updated)],
+      ];
+      for (const [label, value] of columns) {
+        const td = document.createElement('td');
+        td.dataset.label = label;
+        td.textContent = value;
+        tr.append(td);
+      }
+      rows.append(tr);
+    }
+    const pageCount = Math.max(1, Math.ceil(listResponse.total / listResponse.pageSize));
+    $('adminPrevious').disabled = page <= 1;
+    $('adminNext').disabled = page >= pageCount;
+    $('adminPage').textContent = `${page} / ${pageCount}`;
+    $('adminPagination').hidden = pageCount <= 1;
+    $('adminStatus').textContent = listResponse.total ? `${copy.total} · ${listResponse.total}` : copy.empty;
+  }
+
+  async function loadParticipants(target = 1) {
+    if (!allowed()) return;
+    const current = ++listRequest;
+    $('adminRefresh').disabled = true;
+    $('adminStatus').textContent = messages().loading;
+    try {
+      const result = await request('admin/participants?page=' + target);
+      if (current !== listRequest || !allowed()) return;
+      page = target;
+      listResponse = result;
+      renderList();
+    } catch (reason) {
+      if (current === listRequest && allowed()) $('adminStatus').textContent = authError(reason);
+    } finally {
+      if (current === listRequest) $('adminRefresh').disabled = false;
+    }
+  }
+
+  function renderDetails() {
+    const copy = messages();
+    const {participant, recent} = detailResponse;
+    $('adminActivityName').textContent = participant.name;
+    $('adminActivityStatus').textContent = recent.length ? copy.activity : copy.noActivity;
+    activityList.replaceChildren();
+    for (const item of recent) {
+      const catalog = item.kind === 'module' ? modules : readingTexts;
+      const title = catalog.find(entry => entry.id === item.id)?.title ?? copy[item.kind];
+      const row = document.createElement('li');
+      row.textContent = `${formatDate(item.date)} · ${title} · ${item.score}/3`;
+      activityList.append(row);
+    }
+  }
+
+  async function showDetails(item, trigger) {
+    const current = ++detailRequest;
+    detailResponse = null;
+    returnFocus = trigger;
+    details.hidden = false;
+    $('adminActivityName').textContent = item.name;
+    $('adminActivityName').focus();
+    activityList.replaceChildren();
+    $('adminActivityStatus').textContent = messages().loading;
+    try {
+      const result = await request('admin/participant', 'POST', {email:item.email});
+      if (current !== detailRequest || !allowed()) return;
+      detailResponse = result;
+      renderDetails();
+    } catch (reason) {
+      if (current === detailRequest && allowed()) $('adminActivityStatus').textContent = authError(reason);
+    }
+  }
+
+  function clearAdminView() {
+    listRequest++;
+    listResponse = null;
+    rows.replaceChildren();
+    $('adminStatus').textContent = '';
+    $('adminRefresh').disabled = false;
+    $('adminPagination').hidden = true;
+    closeDetails();
+  }
+
+  function updateAdminLanguage() {
+    const copy = messages();
+    document.querySelectorAll('[data-admin-copy]').forEach(el => {
+      el.textContent = copy[el.dataset.adminCopy];
+    });
+    if (listResponse) renderList();
+    if (detailResponse) renderDetails();
+  }
+
+  $('adminRefresh').onclick = () => void loadParticipants(page);
+  $('adminPrevious').onclick = () => void loadParticipants(page - 1);
+  $('adminNext').onclick = () => void loadParticipants(page + 1);
+  $('adminCloseActivity').onclick = () => closeDetails(true);
+  document.addEventListener('history:screen', () => {
+    if (allowed()) void loadParticipants();
+    else clearAdminView();
+  });
+  document.addEventListener('history:logout', clearAdminView);
+  document.addEventListener('history:language', updateAdminLanguage);
+  updateAdminLanguage();
 })();
 </script>
 </body>
