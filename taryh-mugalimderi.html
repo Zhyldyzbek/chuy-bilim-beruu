@@ -462,7 +462,6 @@ zYyNxYE9iensKYkQlQAyKpkO1iPmKgnkmpJ5AGAhJQoM5UcE8/5/GsXdqxqmk7k06CS2CMoZ4sBVI52d
   text-wrap:balance;
 }
 .course-entry.auth-copy h1::after{display:none}
-.course-entry.auth-copy p:not(.course-entry-kicker){color:#fcf2e4;font-size:17px;max-width:355px;margin:0 0 22px}
 .course-register.btn{background:#f5dbc0;color:#291e1b;border:1px solid #ffe5c8;font-weight:700;min-height:48px}
 #authGate .auth-card{border-radius:23px;justify-self:stretch;max-width:none}
 #screen-home .hero{
@@ -508,7 +507,6 @@ html:has(.course-preview[open]){overflow:hidden}
   #authGate .auth-content{padding-inline:14px}
   .course-entry.auth-copy{min-height:355px;padding:46px 22px 25px;background-position:68% center}
   .course-entry.auth-copy h1{font-size:clamp(32px,8.2vw,42px)}
-  .course-entry.auth-copy p:not(.course-entry-kicker){font-size:15px}
   .course-entry-image-caption{top:16px;right:17px}
   #screen-home .hero{background-image:linear-gradient(90deg,rgba(26,32,46,.94),rgba(35,37,46,.65)),var(--course-art)}
   .course-preview{width:calc(100vw - 22px);max-height:calc(100dvh - 22px)}
@@ -572,7 +570,6 @@ html:has(.course-preview[open]){overflow:hidden}
   <div class="course-entry-copy" data-user-content>
     <p class="course-entry-kicker" data-entry-copy="kicker">Тарых мугалимдери үчүн практикалык курс</p>
     <h1 data-entry-copy="title">Тарыхты окутуунун теориясы жана методикасы</h1>
-    <p data-entry-copy="lead">Бурана боюнча көнүгүү, окуу модулдары, стандарттар жана методикалык материалдар жеке кабинетте ачылат.</p>
     <button type="button" class="btn course-register" id="courseRegister" data-entry-copy="register">Курска катталуу</button>
   </div>
 </div>
@@ -1606,7 +1603,6 @@ Q('extPrintPlan').onclick = () => { if (plan) window.print(); };
       artCredit: 'Бурана · Көркөм иллюстрация',
       kicker: 'Тарых мугалимдери үчүн практикалык курс',
       title: 'Тарыхты окутуунун теориясы жана методикасы',
-      lead: 'Бурана боюнча көнүгүү, окуу модулдары, стандарттар жана методикалык материалдар жеке кабинетте ачылат.',
       register: 'Курска катталуу',
       burana: 'Бурана боюнча көнүгүү',
     },
@@ -1614,7 +1610,6 @@ Q('extPrintPlan').onclick = () => { if (plan) window.print(); };
       artCredit: 'Бурана · Художественная иллюстрация',
       kicker: 'Практический курс для учителей истории',
       title: 'Теория и методика преподавания истории',
-      lead: 'Упражнение о Буране, учебные модули, стандарты и методические материалы доступны в личном кабинете.',
       register: 'Записаться на курс',
       burana: 'Упражнение о Буране',
     },
