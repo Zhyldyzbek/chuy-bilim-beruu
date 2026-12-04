@@ -3111,7 +3111,7 @@ function storePortfolioEntry(type, title, content, id = crypto.randomUUID()) {
 const readingTexts=[{id:'burana',title:'Баласагун жана Бурана',text:'Орто кылымдарда Чүй өрөөнүндө Баласагун деген шаар болгон. Ал Караханийлер доорунда маданий жана саясий жашоодо маанилүү орун ээлеген. Бул аймак аркылуу ар кайсы элдердин ортосунда соода жана маданий байланыштар өнүккөн.\n\nБүгүнкү күндө Бурана мунарасы жана анын айланасындагы археологиялык эстеликтер ошол доорду изилдөөгө жардам берет. Тарыхчы эстеликти карап эле жыйынтык чыгарбайт: аны жазма булактар, археологиялык табылгалар жана башка изилдөөлөр менен салыштырат.\n\nБайыркы шаар азыркыдай толук сакталган эмес. Ошондуктан тарыхты түшүндүрүүдө чыныгы далилдерди көркөм элестетүүлөрдөн айырмалоо керек.',questions:[['Баласагун кайсы өрөөн менен байланыштуу?',['Чүй өрөөнү','Фергана өрөөнү гана','Нил өрөөнү'],0,'Баласагун Чүй өрөөнүндө жайгашкан деп эсептелет.'],['Бурана азыр бизге эмне үчүн маанилүү?',['Археологиялык жана тарыхый мурас болгондуктан','Жаңы завод болгондуктан','Космостук станция болгондуктан'],0,'Бурана байыркы доордун издерин сактайт.'],['Тарыхчы далилди кантип бекемдейт?',['Булактарды салыштыруу менен','Бир гана пикирге таянуу менен','Эч нерсени текшербей'],0,'Бир нече түрдүү булак далилге негизделген корутунду берет.']]},{id:'source',title:'Тарыхый булактар эмнени айтат?',text:'Тарыхый булактар адамдардын өткөн жашоосу тууралуу маалымат берет. Алардын ичинде жазма документтер, эмгек шаймандары, эстеликтер, сүрөттөр жана оозеки эскерүүлөр кездешет.\n\nБирок бардык булак бирдей так жана толук эмес. Маселен, окуяны көргөн адам айрым жагдайларды эстеп калбай калышы мүмкүн. Жазма булактын автору өз мезгилинин көз карашы менен баяндашы мүмкүн. Ошондуктан тарыхчы булак ким тарабынан, качан жана эмне максатта түзүлгөнүн сурайт.\n\nТарых сабагында окуучулар бир эле окуя боюнча эки булакты салыштырып, окшоштук менен айырмачылыкты тапса, өзүнүн жыйынтыгын далил менен негиздөөгө үйрөнөт.',questions:[['Тарыхый булак эмнени сактайт?',['Өткөн турмуш тууралуу маалыматты','Келечектин так жыйынтыгын','Аба ырайынын гана маалыматын'],0,'Булак өткөн доордун издерин сактайт.'],['Эмне үчүн авторду аныктайбыз?',['Анын көз карашын түшүнүү үчүн','Анын атын гана жаттоо үчүн','Китептин сыртын баалоо үчүн'],0,'Автор жана контекст маанилүү.'],['Эки булакты салыштыруу эмне берет?',['Маалыматтын тууралыгын талдоого жардам берет','Бардык суроону жок кылат','Биринчи булакты өчүрөт'],0,'Салыштыруу — критикалык ой жүгүртүү көндүмү.']]}];
 const sampleTexts={source:'ТАРЫХЫЙ БУЛАКТЫ ТАЛДОО БАРАГЫ\n1. Булактын аталышы жана түрү:\n2. Автору (эгер белгилүү болсо):\n3. Качан жана кандай шартта түзүлгөн?\n4. Негизги маалымат кандай?\n5. Ишенимдүүлүгүн текшерүүчү башка булактар:\n6. Менин далилдүү корутундум:',balasagun:"ТАРЫХЫЙ ИЗИЛДӨӨ\nТема жана суроо\n1-булак жана андагы далил\n2-булак жана андагы далил\nСалыштыруу таблицасы: Булак | Эмнени көрсөтөт? | Эмнени тактоо керек?\nСхема же убакыт тилкеси\nДалилдүү корутунду",lesson:'САБАКТЫН ПЛАНЫ (40 МҮНӨТ)\n1. 0–5 мүн. Көйгөйлүү суроо жана мотивация.\n2. 5–15 мүн. Тарыхый булакты жеке талдоо.\n3. 15–25 мүн. Жупта талкуу жана салыштыруу.\n4. 25–35 мүн. Топтун далилдүү жообу.\n5. 35–40 мүн. Рефлексия, кайтарым байланыш.',rubric:'ДОЛБООРДУ БААЛОО РУБРИКАСЫ (20 УПАЙ)\nТарыхый тактык — 0–4\nБулактарды туура колдонуу — 0–4\nКечээ/бүгүн салыштыруу — 0–4\nПрезентациянын түшүнүктүүлүгү — 0–4\nКомандалык иш жана коргоо — 0–4'};
 const getJson=(store,key,fallback)=>{try{return JSON.parse(store.getItem(key))??fallback}catch{return fallback}};
-const users=()=>getJson(localStorage,KEYS.users,{});const saveUsers=o=>localStorage.setItem(KEYS.users,JSON.stringify(o));const dataKey=email=>KEYS.data+email;const defaultData=()=>({modules:{},history:[],settings:{dark:false,font:0,speed:'0.95'},updated:null});
+const users=()=>getJson(localStorage,KEYS.users,{});const saveUsers=o=>localStorage.setItem(KEYS.users,JSON.stringify(o));const dataKey = account => KEYS.data + account.email + (account.registration ? ':' + account.registration : '');const defaultData=()=>({modules:{},history:[],settings:{dark:false,font:0,speed:'0.95'},updated:null});
 const showToast=s=>{const el=$('toast');el.textContent=s;el.hidden=false;clearTimeout(showToast._t);showToast._t=setTimeout(()=>el.hidden=true,3500)};
 function setTheme(isDark){document.body.classList.toggle('dark',!!isDark);$('authTheme').textContent=$('appTheme').textContent=isDark?'☀':'☾'}
 function tab(mode){let reg=mode==='register';$('loginForm').hidden=reg;$('registerForm').hidden=!reg;$('loginTab').setAttribute('aria-selected',String(!reg));$('registerTab').setAttribute('aria-selected',String(reg));$('authTitle').textContent=reg?'Жаңы мугалимди каттоо':'Жеке кабинетке кирүү';$('authIntro').textContent=reg?'Өзүңүз жөнүндө маалымат толтуруңуз. Кирүү администратор уруксат бергенден кийин ачылат.':'Аты-жөнүңүз же электрондук почтаңыз жана сыр сөзүңүз менен кириңиз.';$('loginError').textContent='';$('regError').textContent='';$('loginTab').tabIndex=reg?-1:0;$('registerTab').tabIndex=reg?0:-1}
@@ -3144,7 +3144,9 @@ const uiCopy = {
   adminOnly: ['Бул бөлүм администрация үчүн.', 'Этот раздел доступен администратору.'],
   accountExists: ['Бул электрондук почта менен аккаунт мурда түзүлгөн.', 'Учётная запись с этим адресом уже существует.'],
   accessPending: ['Каралууда. Администратор уруксат бергенден кийин кире аласыз.', 'Каралууда. Войти можно после разрешения администратора.'],
-  accountRemoved: ['Каттооңузду администратор өчүрдү. Бул электрондук почта менен кирүүгө жана кайра катталууга болбойт.', 'Администратор удалил вашу регистрацию. Вход и повторная регистрация с этой почтой недоступны.'],
+  accountRemoved: ['Бул каттоо жабылган. Жаңы катталуу үчүн «Катталуу» бөлүмүн ачыңыз.', 'Эта регистрация закрыта. Для новой заявки откройте раздел «Регистрация».'],
+  accountReplaced: ['Бул почтага жаңы каттоо түзүлгөн. Жаңы катталган браузерден кириңиз же администраторго кайрылыңыз.', 'Для этой почты создана новая регистрация. Войдите в браузере, где вы подали заявку, или обратитесь к администратору.'],
+  reregisterUnavailable: ['Кайра катталуу кызматы азыр жеткиликсиз. Администраторго кайрылыңыз.', 'Повторная регистрация сейчас недоступна. Обратитесь к администратору.'],
   accessUnconfirmed: ['Кирүү абалы текшерилген жок. Байланышты текшерип, кайра аракет кылыңыз.', 'Не удалось проверить статус доступа. Проверьте связь и попробуйте ещё раз.'],
   invalidData: ['Берилген маалыматты текшериңиз.', 'Проверьте введённые данные.'],
   tooMany: ['Аракет өтө көп болду. 15 мүнөттөн кийин кайра байкап көрүңүз.', 'Слишком много попыток. Попробуйте через 15 минут.'],
@@ -3268,38 +3270,41 @@ function courseAccessBlock(access) {
   return 'accessPending';
 }
 
-function readAccessCache(email) {
+function readAccessCache(email, registration) {
   try {
     const saved = JSON.parse(localStorage.getItem(ACCESS_CACHE_KEY) || '{}');
-    const value = saved && saved[email];
+    const value = saved?.[registration ? email + ':' + registration : email];
     return ACCESS_VALUES.has(value) ? value : '';
   } catch {
     return '';
   }
 }
 
-function writeAccessCache(email, access) {
+function writeAccessCache(email, access, registration) {
   if (!ACCESS_VALUES.has(access)) return;
   try {
     const saved = JSON.parse(localStorage.getItem(ACCESS_CACHE_KEY) || '{}');
     const next = saved && typeof saved === 'object' ? saved : {};
-    next[email] = access;
+    next[registration ? email + ':' + registration : email] = access;
     localStorage.setItem(ACCESS_CACHE_KEY, JSON.stringify(next));
   } catch { /* The next successful read can be remembered. */ }
 }
 
-function courseAdminUrl(action, email, callback) {
+function courseAdminUrl(action, email, callback, registration) {
   const url = new URL(String(HISTORY_ADMIN_WEB_APP_URL || '').trim());
   if (url.protocol !== 'https:') throw new Error('accessUnconfirmed');
   url.searchParams.set('action', action);
   url.searchParams.set('email', email);
+  if (registration) url.searchParams.set('registration', registration);
   if (callback) url.searchParams.set('callback', callback);
   return url.href;
 }
 
 function parseAccessPayload(data) {
   const access = data && data.access;
-  if (data && data.ok === true && ACCESS_VALUES.has(access)) return access;
+  if (data && data.ok === true && ACCESS_VALUES.has(access)) {
+    return {access, registrationGate:data.registrationGate === 1, replaced:data.replaced === true};
+  }
   throw new Error('accessUnconfirmed');
 }
 
@@ -3311,11 +3316,13 @@ function parseResetPayload(data) {
   throw new Error('accessUnconfirmed');
 }
 
-async function loadAdminByFetch(action, email, parse) {
+async function loadAdminByFetch(action, email, parse, registration) {
   let response;
   try {
-    response = await fetch(courseAdminUrl(action, email), {
+    response = await fetch(courseAdminUrl(action, email, null, registration), {
       method: 'GET',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
       redirect: 'follow',
       signal: AbortSignal.timeout(12000),
     });
@@ -3337,7 +3344,7 @@ async function loadAdminByFetch(action, email, parse) {
   }
 }
 
-function loadAdminByScript(action, email, parse, prefix) {
+function loadAdminByScript(action, email, parse, prefix, registration) {
   const callback = prefix + [...crypto.getRandomValues(new Uint8Array(16))]
     .map(n => n.toString(16).padStart(2, '0')).join('');
   return new Promise((resolve, reject) => {
@@ -3360,37 +3367,98 @@ function loadAdminByScript(action, email, parse, prefix) {
     script.onerror = () => finish(new Error('accessUnconfirmed'));
     script.async = true;
     script.referrerPolicy = 'no-referrer';
-    script.src = courseAdminUrl(action, email, callback);
+    script.src = courseAdminUrl(action, email, callback, registration);
     document.head.append(script);
   });
 }
 
-async function readAdminValue(action, email, parse, prefix) {
+async function readAdminValue(action, email, parse, prefix, registration) {
   try {
-    return await loadAdminByFetch(action, email, parse);
+    return await loadAdminByFetch(action, email, parse, registration);
   } catch (error) {
     if (!error?.transport) throw error;
-    return loadAdminByScript(action, email, parse, prefix);
+    return loadAdminByScript(action, email, parse, prefix, registration);
   }
 }
 
-function readRemoteAccess(email) {
-  return readAdminValue('access', email, parseAccessPayload, 'historyAccess_');
+function readRemoteAccess(email, registration) {
+  return readAdminValue('access', email, parseAccessPayload, 'historyAccess_', registration);
 }
 
-function readResetPermission(email) {
-  return readAdminValue('reset', email, parseResetPayload, 'historyReset_');
+function readResetPermission(email, registration) {
+  return readAdminValue('reset', email, parseResetPayload, 'historyReset_', registration);
 }
 
-async function decideCourseAccess(email) {
-  const normalized = normalizeEmail(email || '');
+async function decideCourseAccess(account) {
+  const email = normalizeEmail(account.email);
   try {
-    const access = await readRemoteAccess(normalized);
-    writeAccessCache(normalized, access);
+    const {access, registrationGate} = await readRemoteAccess(email, account.registration);
+    if (account.registration && !registrationGate) return 'unavailable';
+    writeAccessCache(email, access, account.registration);
     return access;
   } catch {
-    return readAccessCache(normalized) || 'unavailable';
+    return readAccessCache(email, account.registration) || 'unavailable';
   }
+}
+
+function withBrowserAccounts(action) {
+  return navigator.locks ? navigator.locks.request('historyteachers-recovery', action) : action();
+}
+
+function saveBrowserAccount(account) {
+  const accounts = users();
+  accounts[account.email] = account;
+  saveUsers(accounts);
+}
+
+async function registerBrowserAccount(email, name, school, password) {
+  return withBrowserAccounts(async () => {
+    const existing = users()[email];
+    const current = await readRemoteAccess(email, existing?.registration).catch(() => {
+      throw Error('accessUnconfirmed');
+    });
+    if (existing?.registration && !current.registrationGate) throw Error('reregisterUnavailable');
+    writeAccessCache(email, current.access, existing?.registration);
+    if (current.replaced) throw Error('accountReplaced');
+
+    if (existing?.reregistrationPending && ['pending', 'approved'].includes(current.access)) {
+      if (await passwordHash(password, existing.salt) !== existing.hash) throw Error('accountExists');
+      const account = {...existing};
+      delete account.reregistrationPending;
+      saveBrowserAccount(account);
+      return {account, access:current.access};
+    }
+
+    const replacing = current.access === 'removed';
+    if (replacing && !current.registrationGate) throw Error('reregisterUnavailable');
+    if (!replacing && existing) throw Error('accountExists');
+    const salt = randomSalt();
+    const hash = await passwordHash(password, salt);
+    const account = {email, name, school, salt, hash, created:new Date().toISOString()};
+    if (!replacing) {
+      saveBrowserAccount(account);
+      return {account, access:current.access};
+    }
+
+    account.registration = existing?.reregistrationPending ? existing.registration : randomSalt();
+    account.sessionEpoch = randomSalt();
+    account.reregistrationPending = true;
+    saveBrowserAccount(account);
+    const url = historyAdminWebAppUrl();
+    if (!url) throw Error('accessUnconfirmed');
+    try {
+      await submitAdminForm(url, {action:'reregister', email, name, school, registration:account.registration});
+    } catch { /* A fresh read can confirm a request whose response was interrupted. */ }
+    const result = await readRemoteAccess(email, account.registration).catch(() => {
+      throw Error('accessUnconfirmed');
+    });
+    if (result.replaced) throw Error('accountReplaced');
+    if (!result.registrationGate || !['pending', 'approved'].includes(result.access)) throw Error('accessUnconfirmed');
+    delete account.reregistrationPending;
+    saveBrowserAccount(account);
+    writeAccessCache(email, result.access, account.registration);
+    return {account, access:result.access};
+  });
 }
 
 function queueUnknownRegistration(account) {
@@ -3436,19 +3504,7 @@ async function submitAuth(event, registering) {
       openApp(result.user, result.progress, result.revision);
       if (registering) showToast('Каттоо ийгиликтүү бүттү!');
     } else if (registering) {
-      const salt = randomSalt();
-      const hash = await passwordHash(password, salt);
-      const accounts = users();
-      if (Object.hasOwn(accounts, email)) {
-        if (await decideCourseAccess(email) === 'removed') throw Error('accountRemoved');
-        throw Error('accountExists');
-      }
-      const access = await decideCourseAccess(email);
-      if (access === 'removed') throw Error('accountRemoved');
-      if (access === 'unavailable') throw Error('accessUnconfirmed');
-      const account = {email, name, school, salt, hash, created: new Date().toISOString()};
-      accounts[email] = account;
-      saveUsers(accounts);
+      const {account, access} = await registerBrowserAccount(email, name, school, password);
       if (access === 'approved') {
         openApp(account);
         showToast('Каттоо ийгиликтүү бүттү!');
@@ -3465,7 +3521,7 @@ async function submitAuth(event, registering) {
       if (!account || await passwordHash(password, account.salt) !== account.hash) throw Error('badLogin');
       const latest = users()[account.email];
       if (!latest || latest.hash !== account.hash) throw Error('badLogin');
-      const access = await decideCourseAccess(latest.email);
+      const access = await decideCourseAccess(latest);
       const block = courseAccessBlock(access);
       if (block) {
         if (access === 'unknown') queueUnknownRegistration(latest);
@@ -3533,7 +3589,7 @@ function syncProgress() {
 function flushProgress() {
   if (serverMode) return syncProgress();
   try {
-    localStorage.setItem(dataKey(user.email), JSON.stringify(progressData));
+    localStorage.setItem(dataKey(user), JSON.stringify(progressData));
     dirty = false;
     syncError = '';
   } catch {
@@ -3575,7 +3631,7 @@ function applySettings() {
 function openApp(account, serverProgress, startRevision = 0) {
   clearAccessNotice();
   user = account;
-  progressData = normalizedData(serverMode ? serverProgress : getJson(localStorage, dataKey(account.email), null));
+  progressData = normalizedData(serverMode ? serverProgress : getJson(localStorage, dataKey(account), null));
   revision = startRevision;
   syncError = '';
   dirty = false;
@@ -3638,10 +3694,10 @@ async function logout() {
 let courseAccessGeneration = 0;
 async function recheckCourseAccess() {
   if (serverMode || !user || loggingOut) return;
-  const email = user.email;
+  const account = user;
   const generation = ++courseAccessGeneration;
-  const access = await decideCourseAccess(email);
-  if (generation !== courseAccessGeneration || user?.email !== email || loggingOut) return;
+  const access = await decideCourseAccess(account);
+  if (generation !== courseAccessGeneration || user !== account || loggingOut) return;
   if (access === 'approved' || access === 'unavailable') return;
   const key = courseAccessBlock(access) || 'accessPending';
   if (access === 'removed') {
@@ -3966,7 +4022,7 @@ async function restoreSession() {
         sessionStorage.removeItem(KEYS.session);
         return;
       }
-      const access = await decideCourseAccess(account.email);
+      const access = await decideCourseAccess(account);
       if (access === 'approved') openApp(account);
       else {
         if (access === 'removed') {
@@ -5032,7 +5088,7 @@ function openTeachingGuide(trigger) {
   }
 
   function updateBrowserAccounts(action) {
-    return navigator.locks ? navigator.locks.request('historyteachers-recovery', action) : action();
+    return withBrowserAccounts(action);
   }
 
   async function recoverBrowserAccount(code, password) {
@@ -5060,8 +5116,8 @@ function openTeachingGuide(trigger) {
     return error;
   }
 
-  function clearResetPermission(email) {
-    const payload = {action: 'clear-reset', email: normalizeEmail(email)};
+  function clearResetPermission(email, registration) {
+    const payload = {registration, action: 'clear-reset', email: normalizeEmail(email)};
     if (payload.action !== 'clear-reset' || !payload.email.includes('@')) throw new Error('missing');
     if (Object.keys(payload).some(key => /pass|pwd|salt|hash|recovery|secret|token|credential|digest/i.test(key))) {
       throw new Error('sensitive');
@@ -5114,8 +5170,9 @@ function openTeachingGuide(trigger) {
   }
 
   async function resetWithAdminPermission(email, password) {
-    if (!email.includes('@') || !Object.hasOwn(users(), email)) throw recoveryFailure('noAccount');
-    const permission = await readResetPermission(email);
+    const original = users()[email];
+    if (!email.includes('@') || !original) throw recoveryFailure('noAccount');
+    const permission = await readResetPermission(email, original.registration);
     if (permission === 'removed') throw recoveryFailure('removed');
     if (permission !== 'allowed') throw recoveryFailure('notAllowed');
     const salt = randomSalt();
@@ -5124,11 +5181,12 @@ function openTeachingGuide(trigger) {
       const accounts = users();
       const account = accounts[email];
       if (!account) throw recoveryFailure('noAccount');
+      if (account.hash !== original.hash || account.registration !== original.registration) throw recoveryFailure('notAllowed');
       accounts[email] = {...account, salt, hash, sessionEpoch: randomSalt()};
       saveUsers(accounts);
       return account.email;
     });
-    try { await clearResetPermission(savedEmail); }
+    try { await clearResetPermission(savedEmail, original.registration); }
     catch { /* The new password is already stored. The sheet permission can remain. */ }
     return {email: savedEmail};
   }
@@ -5737,7 +5795,7 @@ function persistAdminState(state) {
 }
 
 function snapshotStamp(snapshot) {
-  return JSON.stringify([snapshot.name, snapshot.school, snapshot.completed, snapshot.average, snapshot.practices, snapshot.updated]);
+  return JSON.stringify([snapshot.registration || "", snapshot.name, snapshot.school, snapshot.completed, snapshot.average, snapshot.practices, snapshot.updated]);
 }
 
 function participantSnapshot() {
@@ -5746,6 +5804,7 @@ function participantSnapshot() {
   const practices = (progressData.portfolio || []).filter(item => String(item?.id || '').startsWith('course-practice-')).length;
   return {
     email: String(user.email).trim().toLowerCase(),
+    registration: user.registration,
     name: String(user.name || '').trim(),
     school: String(user.school || '').trim(),
     completed: `${completeCount()}/${modules.length}`,
@@ -5786,6 +5845,7 @@ function reportCourseRegistration(account) {
     if (!email.includes('@')) return;
     const snapshot = {
       email,
+      registration: account.registration,
       name: String(account.name || '').trim(),
       school: String(account.school || '').trim(),
       completed: '0/' + modules.length,
@@ -5842,9 +5902,10 @@ function reportCoursePractice(entry) {
 
 function liveAdminSummary(stored) {
   const current = participantSnapshot();
-  if (current && current.email === stored.email) return current;
+  if (current && current.email === stored.email && current.registration === stored.registration) return current;
   return {
     email: stored.email,
+    registration: stored.registration,
     name: stored.name || '',
     school: stored.school || '',
     completed: stored.completed,
@@ -5868,6 +5929,7 @@ function assertAdminPayload(payload) {
 function buildAdminPayload(summary, events) {
   const payload = {
     email: String(summary.email || '').trim().toLowerCase(),
+    registration: summary.registration,
     name: String(summary.name || '').trim(),
     school: String(summary.school || '').trim(),
     completed: summary.completed == null ? null : String(summary.completed),
