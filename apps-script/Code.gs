@@ -7,7 +7,8 @@
  * Админ ушул тилкеден тандайт:
  *   Каралууда — катталган, курс ачыла элек.
  *   Уруксат берилди — кире алат.
- *   Өчүрүлгөн — кире албайт жана ошол эле почта менен кайра катталбайт.
+ *   Өчүрүлгөн — эски каттоо жабылат. Ошол эле почтага жаңы арыз берсе болот.
+ *     Жаңы арыз келгенде абал «Каралууда» болуп, админ кайра уруксат берет.
  * Бул өзгөрүүдөн мурун жазылган катардын бош уячасы өчүрүлбөйт жана
  * сайтта уруксат берилген катары окулат. Жаңы катар гана «Каралууда» болуп түзүлөт.
  * Кийинки жыйынтык жазуусу админ койгон абалды алмаштырбайт.
@@ -16,8 +17,8 @@
  * катышуучу ошол браузердеги сыр сөздү бир жолу жаңырта алат.
  * Бош уяча — уруксат жок. Сыр сөз, хэш, туз жана калыбына келтирүү коду
  * бул тилкеге жазылбайт. Эски катарлардын J уячасы бош бойдон калат.
- * I тилкеси «Өчүрүлгөн» болсо, J «Уруксат» болсо да жаңыртуу жабык.
- * Окуу уруксатты өчүрбөйт. Өчүрүү — өзүнчө clear-reset жазуусу.
+ * I тилкеси «Өчүрүлгөн» болсо, J «Уруксат» болсо да эски сыр сөз жаңырбайт.
+ * K тилкесинде жаңы каттоону таанытуучу кокус маанинин дайжести сакталат.
  *
  * Жаңыртуу: бул файлды мурунку Apps Script долбооруна чаптаңыз
  * (Жаңы жайгаштыруу ачпаңыз). Deploy → Manage deployments →
@@ -38,6 +39,8 @@ const STATUS_COLUMN = 9;
 const RESET_HEADER = 'Сыр сөздү жаңыртуу';
 const RESET_ALLOWED = 'Уруксат';
 const RESET_COLUMN = 10;
+const REGISTRATION_COLUMN = 11;
+const REGISTRATION_HEADER = 'Каттоо нускасы';
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -53,11 +56,20 @@ function doPost(e) {
     const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(PARTICIPANTS);
     ensureAccessColumn(sheet);
     ensureResetColumn(sheet);
-    if (String(data.action || '') === 'clear-reset') {
-      clearResetPermission(sheet, email);
+    const participant = findParticipant(sheet, email);
+    const registration = registrationDigest(data.registration);
+    if (data.action === 'reregister') {
+      return json(renewParticipant(sheet, participant, email, name, school, registration));
+    }
+    if (participant && (participant.access === 'removed' || !matchesRegistration(participant, registration))) {
+      return json({ok: false, error: 'registrationClosed'});
+    }
+    if (data.action === 'clear-reset') {
+      if (participant) sheet.getRange(participant.row, RESET_COLUMN).setValue('');
       return json({ok: true, cleared: true});
     }
-    upsertParticipant(sheet, email, name, school, data);
+    if (registration && !participant) return json({ok: false, error: 'registrationClosed'});
+    upsertParticipant(sheet, participant, email, name, school, data);
     if (Array.isArray(data.events)) {
       data.events.forEach(function (event) {
         appendTask(email, name, event);
@@ -91,7 +103,7 @@ function doGet(e) {
   } catch (err) {
     // The health check still answers if the column cannot be prepared.
   }
-  return json({ok: true, service: 'taryh-admin', accessGate: 1, resetGate: 1});
+  return json({ok: true, service: 'taryh-admin', accessGate: 1, resetGate: 1, registrationGate: 1});
 }
 
 function onOpen() {
@@ -113,7 +125,12 @@ function readReset(params) {
     const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(PARTICIPANTS);
     ensureAccessColumn(sheet);
     ensureResetColumn(sheet);
-    return {ok: true, reset: lookupReset(sheet, email)};
+    const participant = findParticipant(sheet, email);
+    if (!participant) return {ok: true, reset: 'unknown'};
+    if (!matchesRegistration(participant, registrationDigest(params.registration))) {
+      return {ok: true, reset: 'removed'};
+    }
+    return {ok: true, reset: classifyReset(participant.values[STATUS_COLUMN - 1], participant.values[RESET_COLUMN - 1])};
   } catch (err) {
     return {ok: false, error: 'failed'};
   }
@@ -125,7 +142,10 @@ function readAccess(params) {
     if (!email || email.indexOf('@') === -1) return {ok: false, error: 'missing'};
     const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(PARTICIPANTS);
     ensureAccessColumn(sheet);
-    return {ok: true, access: lookupAccess(sheet, email)};
+    const participant = findParticipant(sheet, email);
+    if (!participant) return {ok: true, access: 'unknown', registrationGate: 1};
+    const replaced = participant.access !== 'removed' && !matchesRegistration(participant, registrationDigest(params.registration));
+    return {ok: true, access: replaced ? 'removed' : participant.access, registrationGate: 1, replaced};
   } catch (err) {
     return {ok: false, error: 'failed'};
   }
@@ -145,52 +165,76 @@ function readPayload(e) {
   return e.parameter || null;
 }
 
-function upsertParticipant(sheet, email, name, school, data) {
-  const values = sheet.getDataRange().getValues();
-  let row = -1;
-  for (let i = 1; i < values.length; i++) {
-    if (String(values[i][3] || '').trim().toLowerCase() === email) {
-      row = i + 1;
-      break;
-    }
-  }
+function upsertParticipant(sheet, participant, email, name, school, data) {
   const now = new Date();
-  const registered = row === -1 ? now : values[row - 1][0] || now;
+  const registered = participant ? participant.values[0] || now : now;
   const completed = data.completed == null ? '' : data.completed;
   const average = data.average == null ? '' : data.average;
   const practices = data.practices == null ? '' : data.practices;
   const updated = data.updated ? new Date(data.updated) : now;
   const record = [registered, name, school, email, completed, average, practices, updated];
-  if (row === -1) {
-    sheet.appendRow(record);
-    // A brand-new row waits for the admin. The client cannot choose this value.
-    sheet.getRange(sheet.getLastRow(), STATUS_COLUMN).setValue(STATUS_PENDING);
+  if (!participant) {
+    sheet.appendRow(record.concat(STATUS_PENDING));
   } else {
-    if (!name) record[1] = values[row - 1][1];
-    if (!school) record[2] = values[row - 1][2];
+    if (!name) record[1] = participant.values[1];
+    if (!school) record[2] = participant.values[2];
     // Columns A–H only. Column I stays whatever the admin set, including blank.
-    sheet.getRange(row, 1, 1, 8).setValues([record]);
+    sheet.getRange(participant.row, 1, 1, 8).setValues([record]);
   }
 }
 
-function lookupAccess(sheet, email) {
+function findParticipant(sheet, email) {
   const values = sheet.getDataRange().getValues();
+  const hasRegistrationColumn = values[0] && values[0][REGISTRATION_COLUMN - 1] === REGISTRATION_HEADER;
   for (let i = 1; i < values.length; i++) {
     if (String(values[i][3] || '').trim().toLowerCase() === email) {
-      return classifyAccess(values[i][STATUS_COLUMN - 1]);
+      return {
+        row: i + 1,
+        values: values[i],
+        access: classifyAccess(values[i][STATUS_COLUMN - 1]),
+        registration: hasRegistrationColumn ? String(values[i][REGISTRATION_COLUMN - 1] || '') : '',
+      };
     }
   }
-  return 'unknown';
+  return null;
 }
 
-function lookupReset(sheet, email) {
-  const values = sheet.getDataRange().getValues();
-  for (let i = 1; i < values.length; i++) {
-    if (String(values[i][3] || '').trim().toLowerCase() === email) {
-      return classifyReset(values[i][STATUS_COLUMN - 1], values[i][RESET_COLUMN - 1]);
-    }
+function registrationDigest(value) {
+  const id = String(value || '');
+  if (!/^[a-f0-9]{32}$/.test(id)) return '';
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, id));
+}
+
+function matchesRegistration(participant, registration) {
+  return participant.registration === registration;
+}
+
+function renewParticipant(sheet, participant, email, name, school, registration) {
+  if (!participant || !registration || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ||
+      name.length < 2 || name.length > 120 || !school || school.length > 160) {
+    return {ok: false, error: 'registrationClosed'};
   }
-  return 'unknown';
+  if (participant.access !== 'removed') {
+    return matchesRegistration(participant, registration) && ['pending', 'approved'].includes(participant.access)
+      ? {ok: true, access: participant.access}
+      : {ok: false, error: 'registrationClosed'};
+  }
+  if (matchesRegistration(participant, registration)) return {ok: false, error: 'registrationClosed'};
+  const columns = sheet.getMaxColumns();
+  if (columns < REGISTRATION_COLUMN) sheet.insertColumnsAfter(columns, REGISTRATION_COLUMN - columns);
+  const header = sheet.getRange(1, REGISTRATION_COLUMN);
+  const existingHeader = header.getValue();
+  if (existingHeader && existingHeader !== REGISTRATION_HEADER) return {ok: false, error: 'registrationColumnBusy'};
+  if (!existingHeader) header.setValue(REGISTRATION_HEADER);
+  const now = new Date();
+  sheet.getRange(participant.row, 1, 1, REGISTRATION_COLUMN).setValues([
+    [now, sheetText(name), sheetText(school), sheetText(email), '0/6', '', 0, now, STATUS_PENDING, '', registration],
+  ]);
+  return {ok: true, access: 'pending'};
+}
+
+function sheetText(value) {
+  return value.startsWith('=') ? "'" + value : value;
 }
 
 function classifyReset(statusValue, resetValue) {
@@ -198,15 +242,6 @@ function classifyReset(statusValue, resetValue) {
   if (status === STATUS_REMOVED) return 'removed';
   const reset = String(resetValue == null ? '' : resetValue).replace(/\s+/g, ' ').trim();
   return reset === RESET_ALLOWED ? 'allowed' : 'denied';
-}
-
-function clearResetPermission(sheet, email) {
-  const values = sheet.getDataRange().getValues();
-  for (let i = 1; i < values.length; i++) {
-    if (String(values[i][3] || '').trim().toLowerCase() !== email) continue;
-    sheet.getRange(i + 1, RESET_COLUMN).setValue('');
-    return;
-  }
 }
 
 function classifyAccess(value) {
