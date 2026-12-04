@@ -619,22 +619,22 @@ html:has(.course-preview[open]){overflow:hidden}
   --sand-ink: #332519;
 }
 body.dark {
-  --bg: #102228;
-  --surface: #172e33;
-  --soft: #213d42;
-  --ink: #edf6f2;
-  --muted: #b6ccc8;
-  --line: #3c5a5e;
-  --accent: #88cfc3;
-  --accent2: #b9e7de;
-  --nav: #9bdbcf;
-  --green: #8ed9b3;
+  --bg: #252d3b;
+  --surface: #30394a;
+  --soft: #3a465b;
+  --ink: #f0f2f8;
+  --muted: #c4cde0;
+  --line: #55627a;
+  --accent: #b5c6ef;
+  --accent2: #d3def7;
+  --nav: #bdcdf4;
+  --green: #a1d5b9;
   --red: #ffc0bd;
-  --shadow: 0 17px 45px rgba(0, 0, 0, .28);
-  --action-text: #132e32;
-  --control-bg: #1b3438;
-  --control-line: #789c9c;
-  --focus-ring: #9ce3d6;
+  --shadow: 0 17px 45px rgba(12, 17, 30, .24);
+  --action-text: #26334c;
+  --control-bg: #343e51;
+  --control-line: #8e9cb4;
+  --focus-ring: #c2cff7;
   --sand: #f1d6b1;
 }
 #authGate {
@@ -650,6 +650,10 @@ body.dark {
   color: #fff6e9;
   border-color: #cda778;
   box-shadow: inset 0 0 0 3px #16474e, inset 0 0 0 4px #cda778;
+}
+body.dark .brand-ic {
+  background: var(--soft);
+  box-shadow: inset 0 0 0 3px var(--soft), inset 0 0 0 4px #cda778;
 }
 .language-segment { border-color: var(--control-line); }
 .language-choice + .language-choice { border-color: var(--line); }
@@ -697,17 +701,31 @@ body.dark {
 }
 .course-entry::before { border-color: rgba(240, 209, 165, .46); }
 .course-entry-image-caption { background: rgba(15, 44, 49, .91); color: #fff0d9; }
+body.dark .course-entry.auth-copy {
+  background-color: #30394a;
+  background-image: linear-gradient(90deg, rgba(34, 43, 61, .91), rgba(39, 48, 66, .44) 64%, rgba(34, 39, 51, .04)),
+    linear-gradient(0deg, rgba(29, 35, 48, .68), transparent 55%), var(--course-art);
+  box-shadow: var(--shadow);
+}
+body.dark .course-entry-image-caption { background: rgba(35, 43, 60, .92); }
 .hero, .ext-course-hero {
   background: linear-gradient(124deg, #122f39, #174d53 69%, #285d58);
   color: #f7fcf9;
 }
 .hero p { color: #d9eae6; }
 .hero .btn, body.dark .hero .btn { background: #e9f4ef; color: #133a3e; }
+body.dark .hero, body.dark .ext-course-hero {
+  background: linear-gradient(124deg, #2e374b, #3c4960 69%, #4a5670);
+  color: var(--ink);
+}
+body.dark .hero p { color: var(--muted); }
+body.dark .hero .btn { background: var(--nav); color: var(--action-text); }
 .hero .btn.secondary, body.dark .hero .btn.secondary {
   background: transparent;
   border-color: #a2ccc1;
   color: #f4fcf8;
 }
+body.dark .hero .btn.secondary { border-color: var(--control-line); color: var(--ink); }
 .course-register.btn, body.dark .course-register.btn,
 .hero .course-register.btn, body.dark .hero .course-register.btn {
   background: var(--sand);
@@ -719,8 +737,12 @@ body.dark {
   background: radial-gradient(circle closest-side, #173c45 78%, transparent 81%),
     conic-gradient(#e8bd83 var(--pct), #ffffff35 var(--pct));
 }
+body.dark .ext-ring {
+  background: radial-gradient(circle closest-side, var(--surface) 78%, transparent 81%),
+    conic-gradient(var(--sand) var(--pct), #ffffff35 var(--pct));
+}
 .progress > i { background: linear-gradient(90deg, #226f70, #3e897c); }
-body.dark .progress > i { background: linear-gradient(90deg, #6eb9ad, #a0d9c3); }
+body.dark .progress > i { background: linear-gradient(90deg, #9caddb, var(--nav)); }
 #toast, body.dark #toast { background: var(--nav); color: var(--action-text); }
 ::selection { background: var(--sand); color: var(--sand-ink); }
 </style>
