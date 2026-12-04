@@ -834,8 +834,10 @@ html:has(.course-preview[open]){overflow:hidden}
     <a class="btn secondary" id="recoveryMail" data-recovery-copy="mail">Администрацияга кат жазуу</a>
     <p class="small muted recovery-address" id="recoveryAddress">bzhmdemir@gmail.com</p>
     <form id="recoveryForm" class="stack">
-      <label class="field"><span data-recovery-copy="code">Калыбына келтирүү коду</span>
-        <input id="recoveryCode" required minlength="32" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label class="field"><span data-recovery-copy="email">Электрондук почта</span>
+        <input id="recoveryEmail" maxlength="254" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="mugalim@mektep.kg"></label>
+      <label class="field"><span data-recovery-copy="code">Калыбына келтирүү коду (эгер бар болсо)</span>
+        <input id="recoveryCode" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
       <label class="field"><span data-recovery-copy="newPassword">Жаңы сыр сөз</span>
         <input id="recoveryPassword" required minlength="8" maxlength="256" type="password" autocomplete="new-password"></label>
       <label class="field"><span data-recovery-copy="repeat">Жаңы сыр сөздү кайталаңыз</span>
@@ -2585,10 +2587,10 @@ function writeAccessCache(email, access) {
   } catch { /* The next successful read can be remembered. */ }
 }
 
-function courseAccessUrl(email, callback) {
+function courseAdminUrl(action, email, callback) {
   const url = new URL(String(HISTORY_ADMIN_WEB_APP_URL || '').trim());
   if (url.protocol !== 'https:') throw new Error('accessUnconfirmed');
-  url.searchParams.set('action', 'access');
+  url.searchParams.set('action', action);
   url.searchParams.set('email', email);
   if (callback) url.searchParams.set('callback', callback);
   return url.href;
@@ -2600,10 +2602,18 @@ function parseAccessPayload(data) {
   throw new Error('accessUnconfirmed');
 }
 
-async function loadAccessByFetch(email) {
+const RESET_VALUES = new Set(['allowed', 'denied', 'removed', 'unknown']);
+
+function parseResetPayload(data) {
+  const reset = data && data.reset;
+  if (data && data.ok === true && RESET_VALUES.has(reset)) return reset;
+  throw new Error('accessUnconfirmed');
+}
+
+async function loadAdminByFetch(action, email, parse) {
   let response;
   try {
-    response = await fetch(courseAccessUrl(email), {
+    response = await fetch(courseAdminUrl(action, email), {
       method: 'GET',
       redirect: 'follow',
       signal: AbortSignal.timeout(12000),
@@ -2618,7 +2628,7 @@ async function loadAccessByFetch(email) {
     throw error;
   }
   try {
-    return parseAccessPayload(await response.json());
+    return parse(await response.json());
   } catch (error) {
     if (error.message === 'accessUnconfirmed') throw error;
     error.transport = true;
@@ -2626,8 +2636,8 @@ async function loadAccessByFetch(email) {
   }
 }
 
-function loadAccessByScript(email) {
-  const callback = 'historyAccess_' + [...crypto.getRandomValues(new Uint8Array(16))]
+function loadAdminByScript(action, email, parse, prefix) {
+  const callback = prefix + [...crypto.getRandomValues(new Uint8Array(16))]
     .map(n => n.toString(16).padStart(2, '0')).join('');
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
@@ -2643,24 +2653,32 @@ function loadAccessByScript(email) {
       else resolve(value);
     }
     window[callback] = data => {
-      try { finish(null, parseAccessPayload(data)); }
+      try { finish(null, parse(data)); }
       catch (error) { finish(error); }
     };
     script.onerror = () => finish(new Error('accessUnconfirmed'));
     script.async = true;
     script.referrerPolicy = 'no-referrer';
-    script.src = courseAccessUrl(email, callback);
+    script.src = courseAdminUrl(action, email, callback);
     document.head.append(script);
   });
 }
 
-async function readRemoteAccess(email) {
+async function readAdminValue(action, email, parse, prefix) {
   try {
-    return await loadAccessByFetch(email);
+    return await loadAdminByFetch(action, email, parse);
   } catch (error) {
     if (!error?.transport) throw error;
-    return loadAccessByScript(email);
+    return loadAdminByScript(action, email, parse, prefix);
   }
+}
+
+function readRemoteAccess(email) {
+  return readAdminValue('access', email, parseAccessPayload, 'historyAccess_');
+}
+
+function readResetPermission(email) {
+  return readAdminValue('reset', email, parseResetPayload, 'historyReset_');
 }
 
 async function decideCourseAccess(email) {
@@ -3901,12 +3919,17 @@ function openTeachingGuide(trigger) {
       open: 'Логинди же сыр сөздү унуттуңузбу?',
       title: 'Аккаунтту калыбына келтирүү',
       close: 'Жабуу',
-      localHelp: 'Профилден алдын ала сактаган кодуңуз болсо, аны ушул браузерден колдонуңуз. Жардам керек болсо, администрацияга жазыңыз.',
+      localHelp: 'Сактаган калыбына келтирүү кодуңуз болсо, аны жазыңыз. Код жок болсо, администратор уруксат бергенден кийин катталган браузерде почтаңызды жана жаңы сыр сөздү жазыңыз.',
+      email: 'Электрондук почта',
+      noAccount: 'Бул браузерде бул почта менен аккаунт жок. Катталган браузерди колдонуңуз же администрацияга кайрылыңыз.',
+      notAllowed: 'Администратор сыр сөздү жаңыртууга азырынча уруксат берген жок.',
+      removed: 'Каттооңузду администратор өчүрдү. Сыр сөздү жаңыртууга болбойт.',
+      shortPassword: 'Сыр сөз кеминде 8 белгиден турушу керек.',
       serverHelp: 'Администрацияга кат жазыңыз. Аккаунт текшерилгенден кийин берилген бир жолку код менен жаңы сыр сөз коюңуз.',
       mail: 'Администрацияга кат жазуу',
       subject: 'Тарых курсуна кирүүнү калыбына келтирүү',
       body: 'Саламатсызбы! Тарых мугалимдеринин курсундагы аккаунтума кирүүгө жардам бериңиз.\n\nАты-жөнүм: \nМектебим же аймагым: \nКаттоодо колдонгон электрондук почтам (эсимде болсо): \nКөйгөйдүн сүрөттөлүшү: ',
-      code: 'Калыбына келтирүү коду',
+      code: 'Калыбына келтирүү коду (эгер бар болсо)',
       newPassword: 'Жаңы сыр сөз (кеминде 8 белги)',
       repeat: 'Жаңы сыр сөздү кайталаңыз',
       save: 'Сыр сөздү жаңыртуу',
@@ -3926,12 +3949,17 @@ function openTeachingGuide(trigger) {
       open: 'Забыли логин или пароль?',
       title: 'Восстановление доступа',
       close: 'Закрыть',
-      localHelp: 'Если вы заранее сохранили код в профиле, используйте его в этом браузере. За помощью можно обратиться к администратору.',
+      localHelp: 'Если вы сохранили код восстановления, введите его. Если кода нет, после разрешения администратора введите почту и новый пароль в браузере, где вы регистрировались.',
+      email: 'Электронная почта',
+      noAccount: 'В этом браузере нет учётной записи с этой почтой. Откройте браузер, где вы регистрировались, или напишите администрации.',
+      notAllowed: 'Администратор ещё не разрешил смену пароля.',
+      removed: 'Администратор удалил вашу регистрацию. Сменить пароль нельзя.',
+      shortPassword: 'Пароль должен содержать не менее 8 символов.',
       serverHelp: 'Напишите администратору. После проверки учётной записи используйте выданный одноразовый код и задайте новый пароль.',
       mail: 'Написать администратору',
       subject: 'Восстановление доступа к курсу по истории',
       body: 'Здравствуйте! Помогите восстановить доступ к моей учётной записи на курсе для учителей истории.\n\nИмя и фамилия: \nШкола или район: \nПочта при регистрации (если помню): \nОписание проблемы: ',
-      code: 'Код восстановления',
+      code: 'Код восстановления (если есть)',
       newPassword: 'Новый пароль (не менее 8 символов)',
       repeat: 'Повторите новый пароль',
       save: 'Обновить пароль',
@@ -4001,12 +4029,93 @@ function openTeachingGuide(trigger) {
     });
   }
 
+  function recoveryFailure(key) {
+    const error = new Error(key);
+    error.recoveryMessage = messages()[key] || '';
+    return error;
+  }
+
+  function clearResetPermission(email) {
+    const payload = {action: 'clear-reset', email: normalizeEmail(email)};
+    if (payload.action !== 'clear-reset' || !payload.email.includes('@')) throw new Error('missing');
+    if (Object.keys(payload).some(key => /pass|pwd|salt|hash|recovery|secret|token|credential|digest/i.test(key))) {
+      throw new Error('sensitive');
+    }
+    const url = new URL(String(HISTORY_ADMIN_WEB_APP_URL || '').trim());
+    if (url.protocol !== 'https:') throw new Error('accessUnconfirmed');
+    return new Promise((resolve, reject) => {
+      const name = 'history-reset-clear-' + crypto.randomUUID();
+      const frame = document.createElement('iframe');
+      frame.name = name;
+      frame.setAttribute('name', name);
+      frame.setAttribute('aria-hidden', 'true');
+      frame.tabIndex = -1;
+      frame.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+      const post = document.createElement('form');
+      post.method = 'POST';
+      post.action = url.href;
+      post.target = name;
+      post.enctype = 'application/x-www-form-urlencoded';
+      post.acceptCharset = 'UTF-8';
+      post.hidden = true;
+      post.setAttribute('aria-hidden', 'true');
+      post.dataset.userContent = '';
+      post.referrerPolicy = 'no-referrer';
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'payload';
+      input.value = JSON.stringify(payload);
+      post.append(input);
+      let phase = 0;
+      let settled = false;
+      const timer = setTimeout(() => finish(false), 15000);
+      function finish(ok) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        frame.remove();
+        post.remove();
+        if (ok) resolve();
+        else reject(new Error('accessUnconfirmed'));
+      }
+      frame.addEventListener('error', () => finish(false));
+      frame.addEventListener('load', () => {
+        phase += 1;
+        if (phase === 1) post.submit();
+        else finish(true);
+      });
+      document.body.append(frame, post);
+    });
+  }
+
+  async function resetWithAdminPermission(email, password) {
+    if (!email.includes('@') || !Object.hasOwn(users(), email)) throw recoveryFailure('noAccount');
+    const permission = await readResetPermission(email);
+    if (permission === 'removed') throw recoveryFailure('removed');
+    if (permission !== 'allowed') throw recoveryFailure('notAllowed');
+    const salt = randomSalt();
+    const hash = await passwordHash(password, salt);
+    const savedEmail = await updateBrowserAccounts(() => {
+      const accounts = users();
+      const account = accounts[email];
+      if (!account) throw recoveryFailure('noAccount');
+      accounts[email] = {...account, salt, hash, sessionEpoch: randomSalt()};
+      saveUsers(accounts);
+      return account.email;
+    });
+    try { await clearResetPermission(savedEmail); }
+    catch { /* The new password is already stored. The sheet permission can remain. */ }
+    return {email: savedEmail};
+  }
+
   $('recoveryOpen').onclick = () => {
     if (user || authPending || dialog.open) return;
+    const typed = $('loginEmail').value.trim();
     form.reset();
+    if (typed.includes('@')) $('recoveryEmail').value = typed;
     $('recoveryError').textContent = '';
     dialog.showModal();
-    $('recoveryMail').focus();
+    $('recoveryEmail').focus();
   };
   $('recoveryClose').onclick = () => dialog.close();
   dialog.addEventListener('close', () => {
@@ -4018,9 +4127,14 @@ function openTeachingGuide(trigger) {
   form.onsubmit = async event => {
     event.preventDefault();
     const code = $('recoveryCode').value.replace(/[\s-]+/g, '').toLowerCase();
+    const email = normalizeEmail($('recoveryEmail').value);
     const password = $('recoveryPassword').value;
     const error = $('recoveryError');
     error.textContent = '';
+    if (password.length < 8) {
+      error.textContent = messages().shortPassword;
+      return;
+    }
     if (password !== $('recoveryRepeat').value) {
       error.textContent = messages().mismatch;
       return;
@@ -4028,15 +4142,22 @@ function openTeachingGuide(trigger) {
     const button = form.querySelector('[type=submit]');
     button.disabled = true;
     try {
-      if (!/^[a-f0-9]{32}$/.test(code)) throw Error('recoveryInvalid');
-      const result = serverMode ? await request('recover', 'POST', {code, password}) :
-        await recoverBrowserAccount(code, password);
+      let result;
+      if (code) {
+        if (!/^[a-f0-9]{32}$/.test(code)) throw Error('recoveryInvalid');
+        result = serverMode ? await request('recover', 'POST', {code, password}) :
+          await recoverBrowserAccount(code, password);
+      } else if (serverMode) {
+        throw Error('recoveryInvalid');
+      } else {
+        result = await resetWithAdminPermission(email, password);
+      }
       $('loginEmail').value = result.email;
       nextFocus = $('loginPass');
       dialog.close();
       showToast(messages().done);
     } catch (failure) {
-      error.textContent = authError(failure);
+      error.textContent = failure.recoveryMessage || authError(failure);
     } finally {
       button.disabled = false;
     }

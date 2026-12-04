@@ -12,6 +12,13 @@
  * сайтта уруксат берилген катары окулат. Жаңы катар гана «Каралууда» болуп түзүлөт.
  * Кийинки жыйынтык жазуусу админ койгон абалды алмаштырбайт.
  *
+ * J тилкеси — «Сыр сөздү жаңыртуу». Админ «Уруксат» деп тандаса,
+ * катышуучу ошол браузердеги сыр сөздү бир жолу жаңырта алат.
+ * Бош уяча — уруксат жок. Сыр сөз, хэш, туз жана калыбына келтирүү коду
+ * бул тилкеге жазылбайт. Эски катарлардын J уячасы бош бойдон калат.
+ * I тилкеси «Өчүрүлгөн» болсо, J «Уруксат» болсо да жаңыртуу жабык.
+ * Окуу уруксатты өчүрбөйт. Өчүрүү — өзүнчө clear-reset жазуусу.
+ *
  * Жаңыртуу: бул файлды мурунку Apps Script долбооруна чаптаңыз
  * (Жаңы жайгаштыруу ачпаңыз). Deploy → Manage deployments →
  * учурдагы веб-колдонмону (ушул эле /exec дареги) Edit →
@@ -28,6 +35,9 @@ const STATUS_APPROVED = 'Уруксат берилди';
 const STATUS_REMOVED = 'Өчүрүлгөн';
 const STATUS_VALUES = [STATUS_PENDING, STATUS_APPROVED, STATUS_REMOVED];
 const STATUS_COLUMN = 9;
+const RESET_HEADER = 'Сыр сөздү жаңыртуу';
+const RESET_ALLOWED = 'Уруксат';
+const RESET_COLUMN = 10;
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -42,6 +52,11 @@ function doPost(e) {
     const school = String(data.school || '').trim();
     const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(PARTICIPANTS);
     ensureAccessColumn(sheet);
+    ensureResetColumn(sheet);
+    if (String(data.action || '') === 'clear-reset') {
+      clearResetPermission(sheet, email);
+      return json({ok: true, cleared: true});
+    }
     upsertParticipant(sheet, email, name, school, data);
     if (Array.isArray(data.events)) {
       data.events.forEach(function (event) {
@@ -59,25 +74,48 @@ function doPost(e) {
 function doGet(e) {
   const params = e && e.parameter ? e.parameter : {};
   const callback = String(params.callback || '');
+  if (params.action === 'reset') {
+    const result = readReset(params);
+    return callback ? scriptCallback(callback, result) : json(result);
+  }
   if (params.action === 'access' || callback) {
     const result = readAccess(params);
     return callback ? scriptCallback(callback, result) : json(result);
   }
   try {
     const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(PARTICIPANTS);
-    if (sheet) ensureAccessColumn(sheet);
+    if (sheet) {
+      ensureAccessColumn(sheet);
+      ensureResetColumn(sheet);
+    }
   } catch (err) {
     // The health check still answers if the column cannot be prepared.
   }
-  return json({ok: true, service: 'taryh-admin', accessGate: 1});
+  return json({ok: true, service: 'taryh-admin', accessGate: 1, resetGate: 1});
 }
 
 function onOpen() {
   try {
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(PARTICIPANTS);
-    if (sheet) ensureAccessColumn(sheet);
+    if (sheet) {
+      ensureAccessColumn(sheet);
+      ensureResetColumn(sheet);
+    }
   } catch (err) {
     // The next site request prepares the column.
+  }
+}
+
+function readReset(params) {
+  try {
+    const email = String(params.email || '').trim().toLowerCase();
+    if (!email || email.indexOf('@') === -1) return {ok: false, error: 'missing'};
+    const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(PARTICIPANTS);
+    ensureAccessColumn(sheet);
+    ensureResetColumn(sheet);
+    return {ok: true, reset: lookupReset(sheet, email)};
+  } catch (err) {
+    return {ok: false, error: 'failed'};
   }
 }
 
@@ -145,6 +183,32 @@ function lookupAccess(sheet, email) {
   return 'unknown';
 }
 
+function lookupReset(sheet, email) {
+  const values = sheet.getDataRange().getValues();
+  for (let i = 1; i < values.length; i++) {
+    if (String(values[i][3] || '').trim().toLowerCase() === email) {
+      return classifyReset(values[i][STATUS_COLUMN - 1], values[i][RESET_COLUMN - 1]);
+    }
+  }
+  return 'unknown';
+}
+
+function classifyReset(statusValue, resetValue) {
+  const status = String(statusValue == null ? '' : statusValue).replace(/\s+/g, ' ').trim();
+  if (status === STATUS_REMOVED) return 'removed';
+  const reset = String(resetValue == null ? '' : resetValue).replace(/\s+/g, ' ').trim();
+  return reset === RESET_ALLOWED ? 'allowed' : 'denied';
+}
+
+function clearResetPermission(sheet, email) {
+  const values = sheet.getDataRange().getValues();
+  for (let i = 1; i < values.length; i++) {
+    if (String(values[i][3] || '').trim().toLowerCase() !== email) continue;
+    sheet.getRange(i + 1, RESET_COLUMN).setValue('');
+    return;
+  }
+}
+
 function classifyAccess(value) {
   const text = String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
   if (!text) return 'approved';
@@ -175,6 +239,42 @@ function ensureAccessColumn(sheet) {
       .setAllowInvalid(false)
       .build()
   );
+}
+
+function ensureResetColumn(sheet) {
+  const header = sheet.getRange(1, RESET_COLUMN);
+  const title = String(header.getValue() || '').trim();
+  const validation = sheet.getRange(2, RESET_COLUMN).getDataValidation();
+  if (title === RESET_HEADER && validation) return;
+  if (!title) {
+    header.setValue(RESET_HEADER);
+    header.setFontWeight('bold');
+    header.setBackground('#1f4e3d');
+    header.setFontColor('#ffffff');
+    header.setNote('Бош — сыр сөздү жаңыртууга болбойт. Уруксат — ошол браузерде бир жолу жаңыртса болот. Ийгиликтүү жаңыртуудан кийин уяча өзү бошойт. Сыр сөз бул жерге жазылбайт. I тилкеси Өчүрүлгөн болсо, бул уруксат иштебейт.');
+    sheet.setColumnWidth(RESET_COLUMN, 200);
+    applyResetFormat(sheet);
+  }
+  const height = Math.max(sheet.getMaxRows() - 1, 1);
+  sheet.getRange(2, RESET_COLUMN, height, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation()
+      .requireValueInList([RESET_ALLOWED], true)
+      .setAllowInvalid(false)
+      .build()
+  );
+}
+
+function applyResetFormat(sheet) {
+  const range = sheet.getRange('J2:J');
+  const rules = sheet.getConditionalFormatRules().filter(function (rule) {
+    return !rule.getRanges().some(function (part) { return part.getColumn() === RESET_COLUMN; });
+  });
+  rules.push(SpreadsheetApp.newConditionalFormatRule()
+    .whenTextEqualTo(RESET_ALLOWED)
+    .setBackground('#E7F0FA')
+    .setRanges([range])
+    .build());
+  sheet.setConditionalFormatRules(rules);
 }
 
 function applyStatusColors(sheet) {
@@ -218,7 +318,7 @@ function appendTask(email, name, event) {
 }
 
 function scriptCallback(callback, result) {
-  if (!/^historyAccess_[A-Za-z0-9]{8,64}$/.test(callback)) return json(result);
+  if (!/^history(?:Access|Reset)_[A-Za-z0-9]{8,64}$/.test(callback)) return json(result);
   return ContentService.createTextOutput(callback + '(' + JSON.stringify(result) + ')')
     .setMimeType(ContentService.MimeType.JAVASCRIPT);
 }
