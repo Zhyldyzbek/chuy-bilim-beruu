@@ -439,6 +439,10 @@ zYyNxYE9iensKYkQlQAyKpkO1iPmKgnkmpJ5AGAhJQoM5UcE8/5/GsXdqxqmk7k06CS2CMoZ4sBVI52d
 .course-entry.auth-copy h1::after{display:none}
 .course-register.btn{background:#f5dbc0;color:#291e1b;border:1px solid #ffe5c8;font-weight:700;min-height:48px}
 #authGate .auth-card{border-radius:23px;justify-self:stretch;max-width:none}
+.access-notice{margin:0 0 16px;padding:12px 14px;border-radius:10px;background:#fff6e8;border:1px solid #e7c99a;color:#6a4a1d;font-weight:700;line-height:1.45}
+.access-notice[data-access-key="accountRemoved"],.access-notice[data-access-key="accessUnconfirmed"]{background:#fdecea;border-color:#e7b4b0;color:var(--red)}
+body.dark .access-notice{background:#3a3428;border-color:#6d5b3e;color:#f3e2c4}
+body.dark .access-notice[data-access-key="accountRemoved"],body.dark .access-notice[data-access-key="accessUnconfirmed"]{background:#3d2a2a;border-color:#8a4e4e;color:#ffc7c4}
 #screen-home .hero{
   display:block;
   background:#2c374a;
@@ -620,9 +624,10 @@ html:has(.course-preview[open]){overflow:hidden}
   </div>
 </div>
 <article class="auth-card card"><div class="auth-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" aria-controls="loginForm" id="loginTab">Кирүү</button><button type="button" role="tab" aria-selected="false" aria-controls="registerForm" id="registerTab">Катталуу</button></div><h2 id="authTitle">Жеке кабинетке кирүү</h2><p class="intro" id="authIntro">Аты-жөнүңүз же электрондук почтаңыз жана сыр сөзүңүз менен кириңиз.</p>
+<p id="accessNotice" class="access-notice" role="alert" tabindex="-1" hidden data-user-content></p>
 <form class="auth-form" id="loginForm" role="tabpanel" aria-labelledby="loginTab"><label class="field">Аты-жөнүңүз же электрондук почта<input required id="loginEmail" maxlength="254" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="mugalim@mektep.kg"></label><label class="field">Сыр сөз<div class="input-wrap"><input required id="loginPass" maxlength="256" type="password" autocomplete="current-password" placeholder="Сыр сөзүңүз"><button class="toggle-pass" type="button" data-pass="loginPass">Көрүү</button></div></label><div id="loginError" class="form-msg" role="alert"></div><button class="btn" type="submit">Кирүү жана баштоо →</button>
 <button class="recovery-link" type="button" id="recoveryOpen" data-recovery-copy="open" data-user-content>Логинди же сыр сөздү унуттуңузбу?</button></form>
-<form class="auth-form" id="registerForm" role="tabpanel" aria-labelledby="registerTab" hidden><label class="field">Аты-жөнүңүз<input required id="regName" maxlength="120" autocomplete="name" minlength="2" placeholder="Айгүл Сатыбалдиева"></label><label class="field">Мектеп же аймак<input required id="regSchool" maxlength="160" placeholder="Чүй облусу, №24 мектеп"></label><label class="field">Электрондук почта<input required id="regEmail" maxlength="254" type="email" autocomplete="email" placeholder="mugalim@mektep.kg"></label><label class="field">Сыр сөз түзүңүз (кеминде 8 белги)<div class="input-wrap"><input required minlength="8" id="regPass" maxlength="256" type="password" autocomplete="new-password" placeholder="Кеминде 8 белги"><button class="toggle-pass" type="button" data-pass="regPass">Көрүү</button></div></label><label class="field">Сыр сөздү кайталаңыз<input required minlength="8" id="regConfirm" maxlength="256" type="password" autocomplete="new-password" placeholder="Сыр сөздү кайталаңыз"></label><div id="regError" class="form-msg" role="alert"></div><button class="btn" type="submit">Катталып, жеке кабинетке кирүү →</button></form>
+<form class="auth-form" id="registerForm" role="tabpanel" aria-labelledby="registerTab" hidden><label class="field">Аты-жөнүңүз<input required id="regName" maxlength="120" autocomplete="name" minlength="2" placeholder="Айгүл Сатыбалдиева"></label><label class="field">Мектеп же аймак<input required id="regSchool" maxlength="160" placeholder="Чүй облусу, №24 мектеп"></label><label class="field">Электрондук почта<input required id="regEmail" maxlength="254" type="email" autocomplete="email" placeholder="mugalim@mektep.kg"></label><label class="field">Сыр сөз түзүңүз (кеминде 8 белги)<div class="input-wrap"><input required minlength="8" id="regPass" maxlength="256" type="password" autocomplete="new-password" placeholder="Кеминде 8 белги"><button class="toggle-pass" type="button" data-pass="regPass">Көрүү</button></div></label><label class="field">Сыр сөздү кайталаңыз<input required minlength="8" id="regConfirm" maxlength="256" type="password" autocomplete="new-password" placeholder="Сыр сөздү кайталаңыз"></label><div id="regError" class="form-msg" role="alert"></div><button class="btn" type="submit">Каттоону жиберүү →</button></form>
 <p class="auth-hint" id="authModeHint" data-user-content></p></article></main>
 <footer class="footer"><div class="footer-inner"><span>Тарых мугалими · Бектурганов Жылдызбек Муканбетович</span></div></footer>
 </section>
@@ -2404,7 +2409,7 @@ const getJson=(store,key,fallback)=>{try{return JSON.parse(store.getItem(key))??
 const users=()=>getJson(localStorage,KEYS.users,{});const saveUsers=o=>localStorage.setItem(KEYS.users,JSON.stringify(o));const dataKey=email=>KEYS.data+email;const defaultData=()=>({modules:{},history:[],settings:{dark:false,font:0,speed:'0.95'},updated:null});
 const showToast=s=>{const el=$('toast');el.textContent=s;el.hidden=false;clearTimeout(showToast._t);showToast._t=setTimeout(()=>el.hidden=true,3500)};
 function setTheme(isDark){document.body.classList.toggle('dark',!!isDark);$('authTheme').textContent=$('appTheme').textContent=isDark?'☀':'☾'}
-function tab(mode){let reg=mode==='register';$('loginForm').hidden=reg;$('registerForm').hidden=!reg;$('loginTab').setAttribute('aria-selected',String(!reg));$('registerTab').setAttribute('aria-selected',String(reg));$('authTitle').textContent=reg?'Жаңы мугалимди каттоо':'Жеке кабинетке кирүү';$('authIntro').textContent=reg?'Өзүңүз жөнүндө маалымат толтуруп, окуу модулдарын ачыңыз.':'Аты-жөнүңүз же электрондук почтаңыз жана сыр сөзүңүз менен кириңиз.';$('loginError').textContent='';$('regError').textContent='';$('loginTab').tabIndex=reg?-1:0;$('registerTab').tabIndex=reg?0:-1}
+function tab(mode){let reg=mode==='register';$('loginForm').hidden=reg;$('registerForm').hidden=!reg;$('loginTab').setAttribute('aria-selected',String(!reg));$('registerTab').setAttribute('aria-selected',String(reg));$('authTitle').textContent=reg?'Жаңы мугалимди каттоо':'Жеке кабинетке кирүү';$('authIntro').textContent=reg?'Өзүңүз жөнүндө маалымат толтуруңуз. Кирүү администратор уруксат бергенден кийин ачылат.':'Аты-жөнүңүз же электрондук почтаңыз жана сыр сөзүңүз менен кириңиз.';$('loginError').textContent='';$('regError').textContent='';$('loginTab').tabIndex=reg?-1:0;$('registerTab').tabIndex=reg?0:-1}
 $('loginTab').onclick = () => tab('login');
 $('registerTab').onclick = () => tab('register');
 for (const id of ['loginTab', 'registerTab']) {
@@ -2418,6 +2423,13 @@ for (const id of ['loginTab', 'registerTab']) {
   });
 }
 const serverMode = document.querySelector('meta[name="history-mode"]').content === 'server';
+/**
+ * Жарыяланган Apps Script веб-колдонмосу. Кирүү абалы ушул даректен окулат,
+ * каттоо менен жыйынтык да ушул дарекке жазылат. Даректи алмаштырбаңыз.
+ */
+const HISTORY_ADMIN_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxgzXarqynQBy7EfSZrPXWdInpMJ6fxpLkDLaKStApuWia4M1UfE1PCVkSWBnoCZ7g5/exec';
+const ACCESS_CACHE_KEY = 'historyteachers_access_v1';
+const ACCESS_VALUES = new Set(['approved', 'pending', 'removed', 'unknown']);
 const uiCopy = {
   connectionFailed: ['Сервер менен байланыш үзүлдү. Кайра аракет кылыңыз.', 'Связь с сервером прервалась. Попробуйте ещё раз.'],
   serverError: ['Серверде ката кетти. Кайра аракет кылыңыз.', 'Произошла ошибка сервера. Попробуйте ещё раз.'],
@@ -2426,6 +2438,9 @@ const uiCopy = {
   recoveryInvalid: ['Код жараксыз же мөөнөтү өтүп кеткен.', 'Код недействителен или срок его действия истёк.'],
   adminOnly: ['Бул бөлүм администрация үчүн.', 'Этот раздел доступен администратору.'],
   accountExists: ['Бул электрондук почта менен аккаунт мурда түзүлгөн.', 'Учётная запись с этим адресом уже существует.'],
+  accessPending: ['Каралууда. Администратор уруксат бергенден кийин кире аласыз.', 'Каралууда. Войти можно после разрешения администратора.'],
+  accountRemoved: ['Каттооңузду администратор өчүрдү. Бул электрондук почта менен кирүүгө жана кайра катталууга болбойт.', 'Администратор удалил вашу регистрацию. Вход и повторная регистрация с этой почтой недоступны.'],
+  accessUnconfirmed: ['Кирүү абалы текшерилген жок. Байланышты текшерип, кайра аракет кылыңыз.', 'Не удалось проверить статус доступа. Проверьте связь и попробуйте ещё раз.'],
   invalidData: ['Берилген маалыматты текшериңиз.', 'Проверьте введённые данные.'],
   tooMany: ['Аракет өтө көп болду. 15 мүнөттөн кийин кайра байкап көрүңүз.', 'Слишком много попыток. Попробуйте через 15 минут.'],
   syncConflict: ['Маалымат башка терезеден же түзмөктөн өзгөрдү. Бул терезедеги өзгөртүүлөрдү экспорттоп, анан баракты жаңылаңыз.', 'Данные изменились в другом окне или на другом устройстве. Экспортируйте изменения из этого окна и обновите страницу.'],
@@ -2526,6 +2541,147 @@ function resetPasswordFields(form) {
   });
 }
 
+function showAccessNotice(key) {
+  const notice = $('accessNotice');
+  if (!notice) return;
+  notice.dataset.accessKey = key;
+  notice.textContent = uiText(key);
+  notice.hidden = false;
+  try { notice.focus({preventScroll:true}); } catch { /* The message is still announced. */ }
+}
+
+function clearAccessNotice() {
+  const notice = $('accessNotice');
+  if (!notice) return;
+  notice.hidden = true;
+  notice.textContent = '';
+  delete notice.dataset.accessKey;
+}
+
+function courseAccessBlock(access) {
+  if (access === 'approved') return '';
+  if (access === 'removed') return 'accountRemoved';
+  if (access === 'unavailable') return 'accessUnconfirmed';
+  return 'accessPending';
+}
+
+function readAccessCache(email) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ACCESS_CACHE_KEY) || '{}');
+    const value = saved && saved[email];
+    return ACCESS_VALUES.has(value) ? value : '';
+  } catch {
+    return '';
+  }
+}
+
+function writeAccessCache(email, access) {
+  if (!ACCESS_VALUES.has(access)) return;
+  try {
+    const saved = JSON.parse(localStorage.getItem(ACCESS_CACHE_KEY) || '{}');
+    const next = saved && typeof saved === 'object' ? saved : {};
+    next[email] = access;
+    localStorage.setItem(ACCESS_CACHE_KEY, JSON.stringify(next));
+  } catch { /* The next successful read can be remembered. */ }
+}
+
+function courseAccessUrl(email, callback) {
+  const url = new URL(String(HISTORY_ADMIN_WEB_APP_URL || '').trim());
+  if (url.protocol !== 'https:') throw new Error('accessUnconfirmed');
+  url.searchParams.set('action', 'access');
+  url.searchParams.set('email', email);
+  if (callback) url.searchParams.set('callback', callback);
+  return url.href;
+}
+
+function parseAccessPayload(data) {
+  const access = data && data.access;
+  if (data && data.ok === true && ACCESS_VALUES.has(access)) return access;
+  throw new Error('accessUnconfirmed');
+}
+
+async function loadAccessByFetch(email) {
+  let response;
+  try {
+    response = await fetch(courseAccessUrl(email), {
+      method: 'GET',
+      redirect: 'follow',
+      signal: AbortSignal.timeout(12000),
+    });
+  } catch (error) {
+    error.transport = true;
+    throw error;
+  }
+  if (!response.ok) {
+    const error = new Error('accessUnconfirmed');
+    error.transport = true;
+    throw error;
+  }
+  try {
+    return parseAccessPayload(await response.json());
+  } catch (error) {
+    if (error.message === 'accessUnconfirmed') throw error;
+    error.transport = true;
+    throw error;
+  }
+}
+
+function loadAccessByScript(email) {
+  const callback = 'historyAccess_' + [...crypto.getRandomValues(new Uint8Array(16))]
+    .map(n => n.toString(16).padStart(2, '0')).join('');
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    let settled = false;
+    const timer = setTimeout(() => finish(new Error('accessUnconfirmed')), 12000);
+    function finish(error, value) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try { delete window[callback]; } catch { /* The callback name is ours. */ }
+      script.remove();
+      if (error) reject(error);
+      else resolve(value);
+    }
+    window[callback] = data => {
+      try { finish(null, parseAccessPayload(data)); }
+      catch (error) { finish(error); }
+    };
+    script.onerror = () => finish(new Error('accessUnconfirmed'));
+    script.async = true;
+    script.referrerPolicy = 'no-referrer';
+    script.src = courseAccessUrl(email, callback);
+    document.head.append(script);
+  });
+}
+
+async function readRemoteAccess(email) {
+  try {
+    return await loadAccessByFetch(email);
+  } catch (error) {
+    if (!error?.transport) throw error;
+    return loadAccessByScript(email);
+  }
+}
+
+async function decideCourseAccess(email) {
+  const normalized = normalizeEmail(email || '');
+  try {
+    const access = await readRemoteAccess(normalized);
+    writeAccessCache(normalized, access);
+    return access;
+  } catch {
+    return readAccessCache(normalized) || 'unavailable';
+  }
+}
+
+function queueUnknownRegistration(account) {
+  const send = () => {
+    if (typeof reportCourseRegistration === 'function') reportCourseRegistration(account);
+  };
+  if (typeof reportCourseRegistration === 'function' || document.readyState === 'complete') send();
+  else window.addEventListener('load', send, {once: true});
+}
+
 async function submitAuth(event, registering) {
   event.preventDefault();
   if (authPending) return;
@@ -2538,6 +2694,7 @@ async function submitAuth(event, registering) {
   const name = $('regName').value.trim();
   const school = $('regSchool').value.trim();
   error.textContent = '';
+  clearAccessNotice();
   if (registering && (name.length < 2 || !school || !email)) {
     error.textContent = 'Бардык талааларды туура толтуруңуз.';
     return;
@@ -2558,25 +2715,51 @@ async function submitAuth(event, registering) {
       const result = await request(registering ? 'register' : 'login', 'POST',
         registering ? {email, password, name, school} : {identifier, password});
       openApp(result.user, result.progress, result.revision);
+      if (registering) showToast('Каттоо ийгиликтүү бүттү!');
     } else if (registering) {
       const salt = randomSalt();
       const hash = await passwordHash(password, salt);
       const accounts = users();
-      if (Object.hasOwn(accounts, email)) throw Error('accountExists');
-      accounts[email] = {email, name, school, salt, hash, created: new Date().toISOString()};
+      if (Object.hasOwn(accounts, email)) {
+        if (await decideCourseAccess(email) === 'removed') throw Error('accountRemoved');
+        throw Error('accountExists');
+      }
+      const access = await decideCourseAccess(email);
+      if (access === 'removed') throw Error('accountRemoved');
+      if (access === 'unavailable') throw Error('accessUnconfirmed');
+      const account = {email, name, school, salt, hash, created: new Date().toISOString()};
+      accounts[email] = account;
       saveUsers(accounts);
-      openApp(accounts[email]);
+      if (access === 'approved') {
+        openApp(account);
+        showToast('Каттоо ийгиликтүү бүттү!');
+      } else {
+        if (access === 'unknown') queueUnknownRegistration(account);
+        resetPasswordFields(form);
+        $('regConfirm').value = '';
+        showAccessNotice('accessPending');
+        showToast('Каттоо кабыл алынды. Абалы: Каралууда.');
+      }
     } else {
       const accounts = users();
       const account = findLocalAccount(accounts, identifier);
       if (!account || await passwordHash(password, account.salt) !== account.hash) throw Error('badLogin');
       const latest = users()[account.email];
       if (!latest || latest.hash !== account.hash) throw Error('badLogin');
+      const access = await decideCourseAccess(latest.email);
+      const block = courseAccessBlock(access);
+      if (block) {
+        if (access === 'unknown') queueUnknownRegistration(latest);
+        if (access === 'removed') {
+          try { sessionStorage.removeItem(KEYS.session); } catch { /* The notice explains the block. */ }
+        }
+        throw Error(block);
+      }
       openApp(latest);
     }
-    if (registering) showToast('Каттоо ийгиликтүү бүттү!');
   } catch (failure) {
-    error.textContent = authError(failure);
+    if (['accessPending', 'accountRemoved', 'accessUnconfirmed'].includes(failure.message)) showAccessNotice(failure.message);
+    else error.textContent = authError(failure);
   } finally {
     authPending = false;
     button.disabled = false;
@@ -2671,6 +2854,7 @@ function applySettings() {
 }
 
 function openApp(account, serverProgress, startRevision = 0) {
+  clearAccessNotice();
   user = account;
   progressData = normalizedData(serverMode ? serverProgress : getJson(localStorage, dataKey(account.email), null));
   revision = startRevision;
@@ -2700,6 +2884,7 @@ function openApp(account, serverProgress, startRevision = 0) {
 async function logout() {
   if (loggingOut) return;
   loggingOut = true;
+  clearAccessNotice();
   try {
     if (syncError === 'signedOut' || syncError === 'syncConflict') {
       if (dirty && !confirm(window.historyLanguage === 'ru'
@@ -2730,6 +2915,31 @@ async function logout() {
     loggingOut = false;
   }
 }
+
+let courseAccessGeneration = 0;
+async function recheckCourseAccess() {
+  if (serverMode || !user || loggingOut) return;
+  const email = user.email;
+  const generation = ++courseAccessGeneration;
+  const access = await decideCourseAccess(email);
+  if (generation !== courseAccessGeneration || user?.email !== email || loggingOut) return;
+  if (access === 'approved' || access === 'unavailable') return;
+  const key = courseAccessBlock(access) || 'accessPending';
+  if (access === 'removed') {
+    try { sessionStorage.removeItem(KEYS.session); } catch { /* logout clears it too */ }
+  }
+  await logout();
+  if (!user) showAccessNotice(key);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') void recheckCourseAccess();
+});
+window.addEventListener('pageshow', () => { void recheckCourseAccess(); });
+document.addEventListener('history:language', () => {
+  const notice = $('accessNotice');
+  if (notice && !notice.hidden && notice.dataset.accessKey) notice.textContent = uiText(notice.dataset.accessKey);
+});
 
 function renderModeCopy() {
   $('authModeHint').textContent = uiText(serverMode ? 'serverHint' : 'localHint');
@@ -2959,25 +3169,37 @@ for (const button of document.querySelectorAll('[data-copy]')) {
 
 async function restoreSession() {
   const authButtons = document.querySelectorAll('.auth-form [type=submit]');
-  if (serverMode) {
-    authPending = true;
-    authButtons.forEach(button => { button.disabled = true; });
+  let saved = '';
+  if (!serverMode) {
+    try { saved = sessionStorage.getItem(KEYS.session) || ''; } catch { saved = ''; }
+    if (!saved) return;
   }
+  authPending = true;
+  authButtons.forEach(button => { button.disabled = true; });
   try {
     if (serverMode) {
       const result = await request('session');
       openApp(result.user, result.progress, result.revision);
     } else {
-      const saved = sessionStorage.getItem(KEYS.session);
-      if (!saved) return;
       const session = readLocalSession(saved);
       const accounts = users();
       const account = session?.email && Object.hasOwn(accounts, session.email) && accounts[session.email];
-      if (account && session.epoch === (account.sessionEpoch ?? '')) openApp(account);
-      else sessionStorage.removeItem(KEYS.session);
+      if (!(account && session.epoch === (account.sessionEpoch ?? ''))) {
+        sessionStorage.removeItem(KEYS.session);
+        return;
+      }
+      const access = await decideCourseAccess(account.email);
+      if (access === 'approved') openApp(account);
+      else {
+        if (access === 'removed') {
+          try { sessionStorage.removeItem(KEYS.session); } catch { /* The notice explains the block. */ }
+        } else if (access === 'unknown') queueUnknownRegistration(account);
+        showAccessNotice(courseAccessBlock(access));
+      }
     }
   } catch (error) {
     if (serverMode && error.message !== 'signedOut') $('loginError').textContent = authError(error);
+    else if (!serverMode) showAccessNotice('accessUnconfirmed');
   } finally {
     authPending = false;
     authButtons.forEach(button => { button.disabled = false; });
@@ -3006,6 +3228,9 @@ $('clearProgressBtn').onclick=()=>{if(!confirm('Бардык тест жана �
     'Мугалим үчүн бөлүмдөр':'Разделы для учителя',
     'Жабуу':'Закрыть',
     'TXT жүктөө':'Скачать TXT',
+    'Каттоону жиберүү →':'Отправить заявку →',
+    'Өзүңүз жөнүндө маалымат толтуруңуз. Кирүү администратор уруксат бергенден кийин ачылат.':'Заполните данные. Вход откроется после разрешения администратора.',
+    'Каттоо кабыл алынды. Абалы: Каралууда.':'Заявка принята. Статус: Каралууда.',
     'Басып чыгаруу':'Распечатать',
     'Курстун аткарылышы':'Прогресс курса',
     'Түзмөктө тандалган тил үчүн үн орнотулган болсо иштейт':'Работает, если на устройстве установлен голос для выбранного языка',
@@ -4232,10 +4457,10 @@ updateCourseLabels();
  * Мисалы: https://script.google.com/macros/s/……/exec
  * Веб-колдонмону «Execute as: Me» жана «Who has access: Anyone» кылып жарыялаңыз.
  * Сыр сөз, хэш, туз жана калыбына келтирүү коду бул жерге кирбейт.
- * Apps Script жообу CORS менен жабылат, ошондуктан жооп окулбайт:
- * JSON `payload` талаасы менен жашыруун форма жашыруун iframeке жөнөтүлөт.
+ * Жыйынтык жазуусу жоопту окубайт: JSON `payload` талаасы жашыруун форма
+ * менен жашыруун iframeке жөнөтүлөт. Кирүү абалы башкы скриптте окулат.
+ * HISTORY_ADMIN_WEB_APP_URL ошол скриптте жарыяланган.
  */
-const HISTORY_ADMIN_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxgzXarqynQBy7EfSZrPXWdInpMJ6fxpLkDLaKStApuWia4M1UfE1PCVkSWBnoCZ7g5/exec';
 const ADMIN_REPORT_QUEUE_KEY = 'historyteachers_admin_outbox_v1';
 const ADMIN_REPORT_STATE_KEY = 'historyteachers_admin_sent_v1';
 const SENSITIVE_KEY = /pass|pwd|salt|hash|recovery|secret|token|credential|digest/i;
@@ -4340,6 +4565,25 @@ function reportCoursePresence() {
     if (!pendingTask && readAdminState().snapshots[snapshot.email] === snapshotStamp(snapshot)) return;
     rememberAdminReport({id, ...snapshot, events: []});
   } catch { /* Registration and sign-in stay local even if the report cannot be queued. */ }
+}
+
+function reportCourseRegistration(account) {
+  try {
+    const email = String(account?.email || '').trim().toLowerCase();
+    if (!email.includes('@')) return;
+    const snapshot = {
+      email,
+      name: String(account.name || '').trim(),
+      school: String(account.school || '').trim(),
+      completed: '0/' + modules.length,
+      average: null,
+      practices: 0,
+      updated: account.created || new Date().toISOString(),
+    };
+    const id = 'participant:' + email;
+    if (readAdminState().snapshots[email] === snapshotStamp(snapshot)) return;
+    rememberAdminReport({id, ...snapshot, events: []});
+  } catch { /* The access message is still shown. The queue retries on the next visit. */ }
 }
 
 function reportCourseTask(record, total) {
