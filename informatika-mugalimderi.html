@@ -957,7 +957,8 @@ function pythonSandbox(workerSource) {
     if (event.source !== parent) return;
     try {
       if (!worker) {
-        const url = URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
+        // Chromium cannot start a blob-backed module worker in an opaque sandboxed frame.
+        const url = 'data:text/javascript;charset=utf-8,' + encodeURIComponent(workerSource);
         worker = new Worker(url,{type:'module'});
         worker.onmessage = message => parent.postMessage(message.data,'*');
         worker.onerror = error => parent.postMessage({type:'error',detail:error.message},'*');
@@ -1009,7 +1010,7 @@ function runPython(code, inputs, onReady) {
     const source = JSON.stringify(worker).replaceAll('<','\\u003c');
     // The opaque frame and its worker can reach the runtime files but have no course origin or storage.
     const runtimeSources = pythonRuntimes.join(' ');
-    const policy = `default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: ${runtimeSources}; connect-src ${runtimeSources}; worker-src blob:`;
+    const policy = `default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' ${runtimeSources}; connect-src ${runtimeSources}; worker-src data:`;
     pythonFrame = node('iframe',{id:'pythonRunner',hidden:'',title:'Python',sandbox:'allow-scripts'});
     pythonFrame.srcdoc = `<!doctype html><meta http-equiv="Content-Security-Policy" content="${policy}"><script>(${pythonSandbox.toString()})(${source});<` + '/script>';
     pythonFrame.onload = () => {
