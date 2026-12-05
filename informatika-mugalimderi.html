@@ -91,6 +91,15 @@ button:disabled { cursor:wait; opacity:.65; }
 .form { display:grid; gap:13px; margin-top:19px; }
 .field { display:grid; gap:5px; font-size:.9rem; font-weight:700; }
 .field :is(input,textarea,select), .tool-input { width:100%; min-width:0; padding:9px 11px; min-height:43px; border:1px solid var(--control); border-radius:9px; background:var(--soft); color:var(--ink); }
+.password-control { position:relative; }
+.password-control input { padding-inline-end:53px; }
+.password-control input::-ms-reveal { display:none; }
+.password-toggle { position:absolute; inset-block:0; inset-inline-end:2px; display:grid; place-items:center; width:44px; padding:0; border:0; border-radius:8px; background:transparent; color:var(--muted); }
+.password-toggle:hover { color:var(--accent); }
+.password-toggle:focus-visible { outline-offset:-4px; }
+.password-eye { position:relative; width:16px; height:16px; border:1.7px solid currentColor; border-radius:75% 15%; transform:rotate(45deg); }
+.password-eye::before { content:""; position:absolute; inset:3px; border:1.7px solid currentColor; border-radius:50%; }
+.password-toggle[data-revealed="true"] .password-eye::after { content:""; position:absolute; top:50%; inset-inline:-5px; height:2px; background:currentColor; box-shadow:0 -1px var(--soft); transform:translateY(-50%); }
 textarea { resize:vertical; }
 .notice:empty { display:none; }
 .notice { margin-block:10px 0; color:var(--error); font-size:.91rem; }
@@ -253,7 +262,10 @@ pre.lesson-code { background:#142951; color:#e0f2fe; border:1px solid #5174b9; b
         <p class="notice" id="authNotice" role="status"></p>
         <form class="form" id="signInForm">
           <label class="field"><span data-copy="loginId">Аты-жөнүңүз же электрондук почта</span><input name="identifier" autocomplete="username" minlength="2" maxlength="254" required></label>
-          <label class="field"><span data-copy="password">Сыр сөз</span><input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+          <div class="field">
+            <label for="signInPassword" data-copy="password">Сыр сөз</label>
+            <div class="password-control"><input id="signInPassword" name="password" type="password" autocomplete="current-password" maxlength="256" required></div>
+          </div>
           <button type="submit" class="btn" data-copy="signInCta">Кирүү жана баштоо</button>
           <button type="button" class="link-btn" id="recoveryOpen" data-copy="forgot">Сыр сөздү унуттуңузбу?</button>
         </form>
@@ -261,8 +273,14 @@ pre.lesson-code { background:#142951; color:#e0f2fe; border:1px solid #5174b9; b
           <label class="field"><span data-copy="name">Аты-жөнү</span><input name="name" autocomplete="name" minlength="2" maxlength="120" required></label>
           <label class="field"><span data-copy="school">Мектеп / мекеме</span><input name="school" autocomplete="organization" maxlength="160" required></label>
           <label class="field"><span data-copy="email">Электрондук почта</span><input name="email" autocomplete="email" type="email" maxlength="254" required></label>
-          <label class="field"><span data-copy="newPassword">Жаңы сыр сөз</span><input name="password" autocomplete="new-password" type="password" minlength="8" maxlength="256" required></label>
-          <label class="field"><span data-copy="confirmPassword">Сыр сөздү кайталаңыз</span><input name="confirm" autocomplete="new-password" type="password" minlength="8" maxlength="256" required></label>
+          <div class="field">
+            <label for="signUpPassword" data-copy="newPassword">Жаңы сыр сөз</label>
+            <div class="password-control"><input id="signUpPassword" name="password" autocomplete="new-password" type="password" minlength="8" maxlength="256" required></div>
+          </div>
+          <div class="field">
+            <label for="confirmPassword" data-copy="confirmPassword">Сыр сөздү кайталаңыз</label>
+            <div class="password-control"><input id="confirmPassword" name="confirm" autocomplete="new-password" type="password" minlength="8" maxlength="256" required></div>
+          </div>
           <p class="muted subtle" id="authStorage"></p>
           <button type="submit" class="btn" data-copy="registerCta">Курска катталуу</button>
         </form>
@@ -293,7 +311,10 @@ pre.lesson-code { background:#142951; color:#e0f2fe; border:1px solid #5174b9; b
     <form class="form" id="recoveryForm">
       <label class="field" id="recoveryEmailField"><span data-copy="email"></span><input name="email" type="email" autocomplete="username" maxlength="254"></label>
       <label class="field"><span data-copy="recoveryCode"></span><input name="code" required maxlength="64" autocomplete="off"></label>
-      <label class="field"><span data-copy="newPassword"></span><input name="password" required type="password" maxlength="256" minlength="8" autocomplete="new-password"></label>
+      <div class="field">
+        <label for="recoveryPassword" data-copy="newPassword">Жаңы сыр сөз</label>
+        <div class="password-control"><input id="recoveryPassword" name="password" required type="password" maxlength="256" minlength="8" autocomplete="new-password"></div>
+      </div>
       <button class="btn" type="submit" data-copy="resetPassword"></button>
     </form>
     <p id="recoveryError" class="notice" role="status"></p>
@@ -458,6 +479,7 @@ const labels = {
   loginId:bi('Аты-жөнүңүз же электрондук почта','Имя или электронная почта'),
   name:bi('Аты-жөнү','Имя и фамилия'), school:bi('Мектеп / мекеме','Школа / учреждение'), email:bi('Электрондук почта','Электронная почта'),
   password:bi('Сыр сөз','Пароль'), newPassword:bi('Жаңы сыр сөз','Новый пароль'), confirmPassword:bi('Сыр сөздү кайталаңыз','Повторите пароль'),
+  showPassword:bi('Сыр сөздү көрсөтүү','Показать пароль'), hidePassword:bi('Сыр сөздү жашыруу','Скрыть пароль'),
   forgot:bi('Сыр сөздү унуттуңузбу?','Забыли пароль?'), recoverTitle:bi('Сыр сөздү калыбына келтирүү','Восстановление пароля'),
   recoveryCode:bi('Калыбына келтирүү коду','Код восстановления'), resetPassword:bi('Жаңы сыр сөздү сактоо','Сохранить новый пароль'),
   recoverLocal:bi('Орнотууларда түзүлгөн кодду ошол эле браузерде колдонуңуз.','Используйте в этом браузере код, созданный в настройках.'),
@@ -1290,6 +1312,32 @@ function button(text, action, className = 'btn') {
   return control;
 }
 
+function labelPasswordToggle(toggle) {
+  const label = t(toggle.dataset.revealed === 'true' ? 'hidePassword' : 'showPassword');
+  toggle.setAttribute('aria-label',label);
+  toggle.title = label;
+}
+
+function setPasswordVisibility(toggle, revealed) {
+  toggle.previousElementSibling.type = revealed ? 'text' : 'password';
+  toggle.dataset.revealed = String(revealed);
+  labelPasswordToggle(toggle);
+}
+
+function addPasswordToggle(wrapper) {
+  const input = wrapper.querySelector('input');
+  const toggle = button('',()=>setPasswordVisibility(toggle,input.type === 'password'),'password-toggle');
+  toggle.setAttribute('aria-controls',input.id);
+  toggle.append(node('span',{class:'password-eye','aria-hidden':'true'}));
+  wrapper.append(toggle);
+  setPasswordVisibility(toggle,false);
+  return wrapper;
+}
+
+function hideRevealedPasswords(scope) {
+  scope.querySelectorAll('.password-toggle[data-revealed="true"]').forEach(toggle=>setPasswordVisibility(toggle,false));
+}
+
 function setNotice(id, key, success = false) {
   const element = $(id);
   element.dataset.noticeKey = key || '';
@@ -1302,6 +1350,7 @@ function applyLanguage() {
   document.title = t('title');
   document.querySelectorAll('[data-copy]').forEach(el => { el.textContent = t(el.dataset.copy); });
   document.querySelectorAll('[data-language]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.language === active.lang)));
+  document.querySelectorAll('.password-toggle').forEach(labelPasswordToggle);
   document.querySelectorAll('[data-notice-key]').forEach(el => { el.textContent = el.dataset.noticeKey ? t(el.dataset.noticeKey) : ''; });
   $('theme').setAttribute('aria-label', t('theme'));
   $('courseNavigation').setAttribute('aria-label', t('chooseSection'));
@@ -1319,6 +1368,7 @@ function applyTheme() {
 }
 
 function authTab(mode, focus = false) {
+  hideRevealedPasswords($('auth'));
   active.auth = mode;
   const registering = mode === 'signUp';
   $('signUpForm').hidden = !registering;
@@ -1715,8 +1765,10 @@ function renderSettings() {
   const content = [card(t('profile'),profile),card(t('results'),button(t('export'),downloadResults,'btn secondary small'))];
   if (!serverMode) {
     const result = node('p',{class:'notice',role:'status'});
-    const current = node('input',{required:'',type:'password',autocomplete:'current-password',maxlength:256});
-    const form = node('form',{class:'form'},node('label',{class:'field'},t('password'),current),
+    const current = node('input',{id:'settingsPassword',required:'',type:'password',autocomplete:'current-password',maxlength:256});
+    const field = node('div',{class:'field'},node('label',{for:current.id},t('password')),
+      addPasswordToggle(node('div',{class:'password-control'},current)));
+    const form = node('form',{class:'form'},field,
       node('button',{type:'submit',class:'btn secondary'},t('newCode')),result);
     form.onsubmit = async event => {
       event.preventDefault();
@@ -1732,6 +1784,7 @@ function renderSettings() {
           storeAccounts(records);
         });
         current.value = '';
+        hideRevealedPasswords(form);
         result.dataset.ok = true;
         result.replaceChildren(node('code',{},code));
       } catch (error) { result.dataset.ok=false; result.textContent=t(error.message); }
@@ -1860,6 +1913,8 @@ function renderAdmin() {
     ...adminSelection.practices.map(work=>node('details',{},node('summary',{},work.title),node('p',{class:'admin-work'},work.content))),issue,code)];
 }
 
+document.querySelectorAll('.password-control').forEach(addPasswordToggle);
+document.addEventListener('reset',event=>hideRevealedPasswords(event.target));
 $('signInForm').onsubmit = event => void submitAuth(event,false);
 $('signUpForm').onsubmit = event => void submitAuth(event,true);
 $('signInTab').onclick = () => authTab('signIn');
@@ -1880,6 +1935,7 @@ $('logout').onclick = () => void leaveCourse();
 $('mobileNavigation').onchange = event => go(event.currentTarget.value);
 $('brandHome').onclick = event => { if (active.user) {event.preventDefault();go('home');} };
 $('recoveryOpen').onclick = () => {
+  hideRevealedPasswords($('auth'));
   $('recoveryEmailField').hidden = serverMode;
   $('recoveryForm').elements.email.required = !serverMode;
   $('recoveryForm').reset();
@@ -1887,6 +1943,7 @@ $('recoveryOpen').onclick = () => {
   $('recoveryDialog').showModal();
 };
 $('recoveryClose').onclick = () => $('recoveryDialog').close();
+$('recoveryDialog').addEventListener('close',()=>hideRevealedPasswords($('recoveryDialog')));
 $('recoveryForm').onsubmit = async event => {
   event.preventDefault();
   const values = Object.fromEntries(new FormData(event.currentTarget));
