@@ -31,8 +31,27 @@
  * катышуучунун жыйынтыгы (упай, аракет саны, жыйынтык баа) «Прогресс» барагына
  * автоматтык жазылат. Баанын эрежелери төмөндөгү CONFIG блокунда өзгөртүлөт.
  * Мурунку бардык аракеттер (каттоо, кирүү абалы, сыр сөз, «Тапшырмалар») мурдагыдай иштейт.
+ *
+ * ЖАҢЫ (v3): ИНФОРМАТИКА КУРСУ ушул эле система менен иштейт. Сайт `?course=informatika` деп жөнөтөт,
+ * ошондо бардык жазуулар информатиканын өз таблицасына (INFORMATIKA_SHEET_ID) ушул эле барактар
+ * түзүлүшү менен түшөт: «Катышуучулар» (Кирүү абалы, Сыр сөздү жаңыртуу), «Тапшырмалар», «Аракеттер»,
+ * «Прогресс», «Практика баалары». Тарых таблицасына эч нерсе тийбейт.
+ * Биринчи жолу редактордон `setupInformatika` функциясын бир жолу иштетиңиз.
  */
 const SHEET_ID = '1Ywe8FDHKR3jfQvFGmanNsIoZIUonkrZ-C4nuT0eIiOg';
+// Информатика мугалимдеринин курсунун таблицасы (ошол эле түзүлүш, өз барактары).
+const INFORMATIKA_SHEET_ID = '1vMu4QjqwCzKNAf4_FMJtOB68xXb2Ri4NOOLRgbUL19A';
+// Ушул суроо кайсы курска тиешелүү: тарых (демейки) же информатика.
+let ACTIVE_SHEET_ID = SHEET_ID;
+let ACTIVE_COURSE = 'taryh';
+
+/** `course=informatika` болсо информатика таблицасына жана модулдарына өтөт, болбосо тарых. */
+function useCourse(params) {
+  const informatika = !!(params && params.course === 'informatika');
+  ACTIVE_COURSE = informatika ? 'informatika' : 'taryh';
+  ACTIVE_SHEET_ID = informatika ? INFORMATIKA_SHEET_ID : SHEET_ID;
+  MODULES = informatika ? INFORMATIKA_MODULES : HISTORY_MODULES;
+}
 const PARTICIPANTS = 'Катышуучулар';
 const TASKS = 'Тапшырмалар';
 const STATUS_HEADER = 'Кирүү абалы';
@@ -48,7 +67,10 @@ const REGISTRATION_COLUMN = 11;
 const REGISTRATION_HEADER = 'Каттоо нускасы';
 
 function doPost(e) {
-  if (e && e.parameter && e.parameter.course === 'informatics') return recordInformaticsActivity(e);
+  // Эски информатика барагынын (localStorage версиясы) жазуулары мындан ары кабыл алынбайт:
+  // ал барак жаңы системага алмашты, эски форматтагы катар жаңы барактарды бузбашы керек.
+  if (e && e.parameter && e.parameter.course === 'informatics') return json({ok: false, error: 'moved'});
+  useCourse(e && e.parameter);
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -59,7 +81,7 @@ function doPost(e) {
     const email = String(data.email).trim().toLowerCase();
     const name = String(data.name || '').trim();
     const school = String(data.school || '').trim();
-    const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(PARTICIPANTS);
+    const sheet = SpreadsheetApp.openById(ACTIVE_SHEET_ID).getSheetByName(PARTICIPANTS);
     ensureAccessColumn(sheet);
     ensureResetColumn(sheet);
     const participant = findParticipant(sheet, email);
@@ -98,6 +120,7 @@ function doPost(e) {
 function doGet(e) {
   const params = e && e.parameter ? e.parameter : {};
   if (params.course === 'informatics') return readInformaticsReceipt(params);
+  useCourse(params);
   const callback = String(params.callback || '');
   if (params.action === 'reset') {
     const result = readReset(params);
@@ -112,7 +135,7 @@ function doGet(e) {
     return callback ? scriptCallback(callback, result) : json(result);
   }
   try {
-    const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(PARTICIPANTS);
+    const sheet = SpreadsheetApp.openById(ACTIVE_SHEET_ID).getSheetByName(PARTICIPANTS);
     if (sheet) {
       ensureAccessColumn(sheet);
       ensureResetColumn(sheet);
@@ -120,7 +143,7 @@ function doGet(e) {
   } catch (err) {
     // The health check still answers if the column cannot be prepared.
   }
-  return json({ok: true, service: 'taryh-admin', accessGate: 1, resetGate: 1, registrationGate: 1, progressGate: 1});
+  return json({ok: true, service: 'taryh-admin', course: ACTIVE_COURSE, accessGate: 1, resetGate: 1, registrationGate: 1, progressGate: 1});
 }
 
 function onOpen() {
@@ -140,7 +163,7 @@ function readReset(params) {
   try {
     const email = String(params.email || '').trim().toLowerCase();
     if (!email || email.indexOf('@') === -1) return {ok: false, error: 'missing'};
-    const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(PARTICIPANTS);
+    const sheet = SpreadsheetApp.openById(ACTIVE_SHEET_ID).getSheetByName(PARTICIPANTS);
     ensureAccessColumn(sheet);
     ensureResetColumn(sheet);
     const participant = findParticipant(sheet, email);
@@ -158,7 +181,7 @@ function readAccess(params) {
   try {
     const email = String(params.email || '').trim().toLowerCase();
     if (!email || email.indexOf('@') === -1) return {ok: false, error: 'missing'};
-    const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(PARTICIPANTS);
+    const sheet = SpreadsheetApp.openById(ACTIVE_SHEET_ID).getSheetByName(PARTICIPANTS);
     ensureAccessColumn(sheet);
     const participant = findParticipant(sheet, email);
     if (!participant) return {ok: true, access: 'unknown', registrationGate: 1};
@@ -363,7 +386,7 @@ function applyStatusColors(sheet) {
 
 function appendTask(email, name, event) {
   if (!event) return;
-  const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(TASKS);
+  const sheet = SpreadsheetApp.openById(ACTIVE_SHEET_ID).getSheetByName(TASKS);
   const eventId = String(event.id || '');
   if (eventId) {
     const values = sheet.getDataRange().getValues();
@@ -428,7 +451,7 @@ const CONFIG = {
 };
 
 // Модулдар: id — сайттагы идентификатор, title — сайттагы кыргызча аталыш (эски «Тапшырмалар» жазуулары үчүн).
-const MODULES = [
+const HISTORY_MODULES = [
   {id: 'goals', roman: 'I', title: 'Тарых сабагынын максаты жана стандарты'},
   {id: 'sources', roman: 'II', title: 'Тарыхый булактар жана далилдер'},
   {id: 'chronology', roman: 'III', title: 'Хронология жана тарыхый өзгөрүү'},
@@ -436,6 +459,19 @@ const MODULES = [
   {id: 'methods', roman: 'V', title: 'Окутуунун ыкмалары жана калыптандыруучу баалоо'},
   {id: 'balasagun', roman: 'VI', title: 'Жыйынтык долбоор · Тарыхый изилдөө', project: true},
 ];
+
+// Информатика курсунун модулдары (сайттагы id жана кыргызча аталыш).
+const INFORMATIKA_MODULES = [
+  {id: 'planning', roman: 'I', title: 'Стандарт жана сабакты пландоо'},
+  {id: 'algorithms', roman: 'II', title: 'Алгоритмдер жана Scratch'},
+  {id: 'python', roman: 'III', title: 'Python менен программалоо'},
+  {id: 'data', roman: 'IV', title: 'Таблицалар жана маалымат талдоо'},
+  {id: 'safety', roman: 'V', title: 'Санариптик коопсуздук жана ЖИ'},
+  {id: 'project', roman: 'VI', title: 'Веб жана жыйынтык долбоор', project: true},
+];
+
+// Учурдагы суроонун модулдары (useCourse алмаштырат).
+let MODULES = HISTORY_MODULES;
 
 const ACTIVITY = 'Аракеттер';
 const PROGRESS = 'Прогресс';
@@ -460,6 +496,7 @@ const ACTIVITY_TYPES = {
   module: 'Модуль бүттү',
   certificate: 'Сертификат берилди',
   reading: 'Окуу көнүгүүсү',
+  python: 'Python көнүгүүсү',
   rereg: 'Кайра каттоо',
 };
 
@@ -468,7 +505,7 @@ function safely(fn) {
 }
 
 function book() {
-  return SpreadsheetApp.openById(SHEET_ID);
+  return SpreadsheetApp.openById(ACTIVE_SHEET_ID);
 }
 
 // ---------------------------------------------------------------------
@@ -779,6 +816,9 @@ function activityToRow(email, name, event) {
   } else if (type === 'practice') {
     row[A_LENGTH - 1] = number(event.length);
     row[A_ATTEMPT - 1] = number(event.attempt);
+  } else if (type === 'python') {
+    row[A_MTITLE - 1] = safeCell(String(event.title || (module ? module.title : '')).slice(0, 160));
+    row[A_SCORE - 1] = 1; row[A_TOTAL - 1] = 1; row[A_PERCENT - 1] = 100;
   } else if (type === 'certificate') {
     row[A_MTITLE - 1] = safeCell(String(event.certId || '').slice(0, 60));
     row[A_PERCENT - 1] = number(event.percent);
@@ -1113,4 +1153,64 @@ function repairMisroutedInformatics_() {
   }
   Logger.log('Жаңылыш информатика жазуулары (' + lines.length + '):\n' + (lines.join('\n') || 'жок'));
   return lines;
+}
+
+
+/* =====================================================================
+ *  ИНФОРМАТИКА КУРСУ (v3): таблицаны даярдоо жана кайра эсептөө.
+ *  Экөө тең редактордон иштетилет (информатика таблицасында меню жок).
+ * ===================================================================== */
+const PARTICIPANT_HEADERS = ['Катталган убактысы', 'Аты-жөнү', 'Мектеп же аймак', 'Электрондук почта', 'Бүткөн модулдар',
+  'Тесттин орточо упайы', 'Практикалык иштер', 'Акыркы аракет', STATUS_HEADER, RESET_HEADER, REGISTRATION_HEADER];
+const TASK_HEADERS = ['Убакыт', 'Аты-жөнү', 'Электрондук почта', 'Модуль', 'Түрү', 'Упай', 'Иштин тексти', 'Жазуунун номери'];
+
+/** Эски (localStorage) информатика барагынын «Катышуучулар» түзүлүшүн таанып, аны архив катары атын өзгөртүп калтырат. */
+function archiveOldInformatikaSheet_(ss, name) {
+  const sheet = ss.getSheetByName(name);
+  if (!sheet) return;
+  const width = Math.max(sheet.getLastColumn(), 1);
+  const head = sheet.getRange(1, 1, 1, width).getValues()[0].map(function (v) { return String(v || '').trim(); });
+  const isOld = head.indexOf('Туташуу идентификатору') !== -1 || head[8] === 'Акыркы кирүү';
+  if (!isOld) return;
+  let target = name + ' (эски)';
+  for (let i = 2; ss.getSheetByName(target); i++) target = name + ' (эски ' + i + ')';
+  sheet.setName(target);
+}
+
+function prepareSheet_(ss, name, headers, widths) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold').setBackground('#1D3557')
+      .setFontColor('#FFFFFF').setWrap(true).setVerticalAlignment('middle');
+    sheet.setFrozenRows(1);
+    widths.forEach(function (w, i) { sheet.setColumnWidth(i + 1, w); });
+  } else if (!String(sheet.getRange(1, 1).getValue() || '').trim()) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+  }
+  return sheet;
+}
+
+/** Биринчи жолу: информатика таблицасына тарыхтыкындай барактарды түзөт жана прогрессти эсептейт. */
+function setupInformatika() {
+  useCourse({course: 'informatika'});
+  const ss = book();
+  archiveOldInformatikaSheet_(ss, PARTICIPANTS);
+  const people = prepareSheet_(ss, PARTICIPANTS, PARTICIPANT_HEADERS, [150, 200, 200, 230, 110, 120, 110, 150, 160, 160, 120]);
+  people.getRange('A2:A').setNumberFormat('dd.MM.yyyy HH:mm:ss');
+  people.getRange('H2:H').setNumberFormat('dd.MM.yyyy HH:mm:ss');
+  ensureAccessColumn(people);
+  ensureResetColumn(people);
+  applyStatusColors(people);
+  applyResetFormat(people);
+  people.hideColumns(REGISTRATION_COLUMN);
+  const tasks = prepareSheet_(ss, TASKS, TASK_HEADERS, [150, 200, 230, 260, 160, 80, 380, 150]);
+  tasks.getRange('A2:A').setNumberFormat('dd.MM.yyyy HH:mm:ss');
+  setupProgress();
+}
+
+/** Информатика курсунун «Прогресс» барагын нөлдөн кайра эсептейт. */
+function rebuildInformatikaProgress() {
+  useCourse({course: 'informatika'});
+  rebuildProgress();
 }
