@@ -4,7 +4,7 @@
     ky: {
       artCredit: 'Бурана · Көркөм иллюстрация',
       eyebrow: 'Квалификацияны жогорулатуу курсу',
-      lead: 'Тарых мугалимдери үчүн квалификацияны жогорулатуу курсу.',
+      lead: 'Тарых мугалимдери үчүн онлайн курс: лекциялар, практикалык иштер, автоматтык тесттер жана сертификат.',
       title: 'Тарыхты окутуунун теориясы жана методикасы',
       register: 'Курска катталуу',
       burana: 'Бурана боюнча көнүгүү',
@@ -12,7 +12,7 @@
     ru: {
       artCredit: 'Бурана · Художественная иллюстрация',
       eyebrow: 'Курс повышения квалификации',
-      lead: 'Курс повышения квалификации для учителей истории.',
+      lead: 'Онлайн-курс для учителей истории: лекции, практические работы, автоматические тесты и сертификат.',
       title: 'Теория и методика преподавания истории',
       register: 'Записаться на курс',
       burana: 'Упражнение о Буране',
@@ -27,8 +27,10 @@
   }
 
   const courseRegister = $('courseRegister');
-if (courseRegister) courseRegister.onclick = () => {
+  if (courseRegister) courseRegister.onclick = () => {
     tab('register');
+    const card = document.querySelector('#authGate .auth-card');
+    if (card) card.scrollIntoView({behavior: 'smooth', block: 'start'});
     $('regName').focus();
   };
   $('buranaPracticeOpen').onclick = () => {
