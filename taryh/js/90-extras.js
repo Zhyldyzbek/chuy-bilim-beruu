@@ -17,12 +17,12 @@
       mistakesTitle: 'Типтүү каталар', tipsTitle: 'Кеңештер', reflectTitle: 'Рефлексия жана өзүн-өзү текшерүү', readingTitle: 'Сунушталуучу адабият',
       readingNote: 'Авторлор жана аталыштар гана көрсөтүлдү. Басылышын (жылы, котормосу) китепканадан же ишенимдүү каталогдон текшериңиз.',
       totalTime: n => `Жалпы убакыт: ${n} мүн`,
-      module: 'Модуль', bestTest: 'Эң жакшы тест', practiceCol: 'Практикалык иш', status: 'Абалы', action: '',
+      module: 'Модуль', bestTest: 'Эң жакшы жыйынтык', practiceCol: 'Практикалык иш', status: 'Абалы', action: '',
       saved: 'Сакталды', notSaved: 'Сактала элек', passed: 'Өттү', notPassed: 'Өтө элек', none: '—',
       complete: 'Аяктады', inProgress: 'Аткарылууда', notStarted: 'Башталган жок', open: 'Ачуу',
       total: 'Жалпы', average: 'Орточо',
       glossaryCount: n => `${n} термин`, glossaryEmpty: 'Термин табылган жок.',
-      gateTitle: 'Сертификатка жол', gateLead: 'Сертификат алты модулдун баары аяктаганда ачылат: ар бир модулда тесттен кеминде 8/10 упай алып, практикалык ишти сактаңыз.',
+      gateTitle: 'Сертификатка жол', gateLead: 'Сертификат алты модулдун баары аяктаганда ачылат: ар бир модулда тесттен кеминде 80% жыйынтык алып, практикалык ишти сактаңыз.',
       gateTest: 'Тест', gatePractice: 'Практика', gateDone: (d, t) => `${d} / ${t} модуль аяктады`,
       certOrg: 'Чүй облустук билим берүү институту', certTitle: 'СЕРТИФИКАТ',
       certSub: 'квалификацияны жогорулатуу курсун аяктагандыгы тууралуу',
@@ -43,12 +43,12 @@
       mistakesTitle: 'Типичные ошибки', tipsTitle: 'Советы', reflectTitle: 'Рефлексия и самопроверка', readingTitle: 'Рекомендуемая литература',
       readingNote: 'Указаны только авторы и названия. Выходные данные (год, перевод) уточните в библиотеке или надёжном каталоге.',
       totalTime: n => `Общее время: ${n} мин`,
-      module: 'Модуль', bestTest: 'Лучший тест', practiceCol: 'Практическая работа', status: 'Статус', action: '',
+      module: 'Модуль', bestTest: 'Лучший результат', practiceCol: 'Практическая работа', status: 'Статус', action: '',
       saved: 'Сохранена', notSaved: 'Не сохранена', passed: 'Пройден', notPassed: 'Не пройден', none: '—',
       complete: 'Завершён', inProgress: 'В процессе', notStarted: 'Не начат', open: 'Открыть',
       total: 'Итого', average: 'Средний',
       glossaryCount: n => `${n} терминов`, glossaryEmpty: 'Термин не найден.',
-      gateTitle: 'Путь к сертификату', gateLead: 'Сертификат откроется, когда будут завершены все шесть модулей: наберите в каждом тесте не менее 8/10 и сохраните практическую работу.',
+      gateTitle: 'Путь к сертификату', gateLead: 'Сертификат откроется, когда будут завершены все шесть модулей: наберите в каждом тесте не менее 80% и сохраните практическую работу.',
       gateTest: 'Тест', gatePractice: 'Практика', gateDone: (d, t) => `Завершено модулей: ${d} из ${t}`,
       certOrg: 'Чуйский областной институт образования', certTitle: 'СЕРТИФИКАТ',
       certSub: 'о прохождении курса повышения квалификации',
@@ -359,7 +359,7 @@
       const tr = el('tr');
       const name = el('td'); name.append(el('b', `${index + 1}. `), unit.title);
       const test = el('td');
-      test.append(el('span', s.attempts ? `${s.best}/${total}` : t('none')), ' ',
+      test.append(el('span', s.attempts ? scorePercent(s.best, total) : t('none')), ' ',
         el('span', s.attempts ? (moduleTestPassed(s) ? t('passed') : t('notPassed')) : '', 'state ' + (moduleTestPassed(s) ? 'ok' : s.attempts ? 'mid' : 'no')));
       if (!s.attempts) test.lastChild.remove();
       const pr = practiceRecord(unit.id);
@@ -405,7 +405,7 @@
         const body = el('div');
         const s = moduleScores(unit.id);
         body.append(el('b', unit.title),
-          el('small', `${t('gateTest')}: ${moduleTestPassed(s) ? '✓' : s.attempts ? s.best + '/' + (s.bestTotal ?? 3) : '—'} · ${t('gatePractice')}: ${practiceRecord(unit.id) ? '✓' : '—'}`));
+          el('small', `${t('gateTest')}: ${moduleTestPassed(s) ? '✓ ' + scorePercent(s.best, s.bestTotal ?? 3) : s.attempts ? scorePercent(s.best, s.bestTotal ?? 3) : '—'} · ${t('gatePractice')}: ${practiceRecord(unit.id) ? '✓' : '—'}`));
         const btn = el('button', t('open'), 'btn secondary smallbtn'); btn.type = 'button'; btn.onclick = () => openModule(unit.id);
         li.append(el('span', ok ? '✓' : String(index + 1), 'mark'), body, btn);
         list.append(li);
@@ -419,9 +419,13 @@
       const date = new Date().toISOString();
       progressData.certificate = {date, id: `ЧОББИ-ТАР-${date.slice(0, 4)}-${shortHash(user.email + date)}`};
       saveData();
+      try { window.historyActivity?.certificate(progressData.certificate); } catch { /* The activity log is optional. */ }
     }
     const cert = progressData.certificate;
     const ru = lang() === 'ru';
+    $id('certMinistry').textContent = lang() === 'ru'
+      ? 'Министерство просвещения Кыргызской Республики'
+      : 'Кыргыз Республикасынын Агартуу министрлиги';
     $id('certOrg').textContent = t('certOrg');
     $id('certTitle').textContent = t('certTitle');
     $id('certSub').textContent = t('certSub');

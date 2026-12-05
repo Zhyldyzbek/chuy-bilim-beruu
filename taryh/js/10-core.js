@@ -37,10 +37,10 @@ const courseLabels = {
     best:'Эң жакшы тест', complete:'Аяктады', testPassed:'Тест өтүлдү', practiceSaved:'Практикалык иш сакталды',
     inProgress:'Башталды', newModule:'Жаңы модуль', check:'Жоопту текшерүү', next:'Кийинки суроо',
     finish:'Жыйынтыкты көрүү', correct:'Туура!', wrong:'Туура эмес.',
-    rule:'Өтүү үчүн 10 суроонун кеминде 8ине туура жооп бериңиз.',
+    rule:'Өтүү үчүн тесттен кеминде 80% жыйынтык алыңыз.',
     finished:'Модуль аяктады. Жыйынтык сакталды.', passPractice:'Тесттен өттүңүз. Модулду бүтүрүү үчүн практикалык ишти сактаңыз.',
-    tryAgain:'Упай сакталды. Материалды кайра окуп, тестти кайталап көрүңүз.', savedResult:'Жыйынтык сакталды',
-    step1:'1-кадам', step2:'2-кадам', step3:'3-кадам',
+    tryAgain:'Жыйынтык сакталды. Материалды кайра окуп, тестти кайталап көрүңүз.', savedResult:'Жыйынтык сакталды',
+    step1:'1-кадам', step2:'2-кадам', step3:'3-кадам', questionN:n=>n+'-суроо',
     moduleLabel:index=>`${index}-модуль`,
   },
   ru: {
@@ -54,10 +54,10 @@ const courseLabels = {
     best:'Лучший результат теста', complete:'Завершён', testPassed:'Тест пройден', practiceSaved:'Практическая работа сохранена',
     inProgress:'Начат', newModule:'Новый модуль', check:'Проверить ответ', next:'Следующий вопрос',
     finish:'Посмотреть результат', correct:'Верно!', wrong:'Неверно.',
-    rule:'Для прохождения ответьте правильно как минимум на 8 из 10 вопросов.',
+    rule:'Для прохождения наберите в тесте не менее 80%.',
     finished:'Модуль завершён. Результат сохранён.', passPractice:'Тест пройден. Чтобы завершить модуль, сохраните практическую работу.',
-    tryAgain:'Балл сохранён. Перечитайте материал и попробуйте ещё раз.', savedResult:'Результат сохранён',
-    step1:'Шаг 1', step2:'Шаг 2', step3:'Шаг 3',
+    tryAgain:'Результат сохранён. Перечитайте материал и попробуйте ещё раз.', savedResult:'Результат сохранён',
+    step1:'Шаг 1', step2:'Шаг 2', step3:'Шаг 3', questionN:n=>'Вопрос '+n,
     moduleLabel:index=>`Модуль ${index}`,
   },
 };
@@ -71,6 +71,11 @@ function moduleScores(id) {
 function meetsTestThreshold(score, total) {
   /* Ескі 3 суроолук жазуулар 2/3 эрежеси менен калат; 5 жана 10 суроолук тесттер үчүн 80% (4/5, 8/10). */
   return total <= 3 ? score * 3 >= total * 2 : score * 5 >= total * 4;
+}
+function scorePercent(score, total) {
+  const all = Number(total);
+  if (!all) return '—';
+  return Math.round(Number(score) / all * 100) + '%';
 }
 
 function moduleTestPassed(scores) {
@@ -138,7 +143,7 @@ function createModuleCard(unit, index) {
   card.querySelector('h3').textContent = unit.title;
   card.querySelector('.description').textContent = unit.desc;
   card.querySelector('.between span').textContent = copy.best;
-  card.querySelector('.between b').textContent = scores.attempts ? `${scores.best}/${total}` : '—';
+  card.querySelector('.between b').textContent = scores.attempts ? scorePercent(scores.best, total) : '—';
   card.querySelector('.progress i').style.width = `${scores.best / total * 100}%`;
   card.querySelector('.module-footer span').textContent = courseMinutes(unit);
   const button = card.querySelector('button');
@@ -165,6 +170,7 @@ function openModule(id, {from = 'modules', heading = 'lessonTitle'} = {}) {
   back.dataset.courseCopy = from === 'assessment' ? 'backAssessment' : 'back';
   back.textContent = courseCopy()[back.dataset.courseCopy];
   go('lesson');
+  try { window.historyActivity?.lecture(unit); } catch { /* The activity log is optional. */ }
   const target = $(heading);
   target.focus({preventScroll:true});
   if (heading !== 'lessonTitle') target.scrollIntoView({block:'start', behavior:'instant'});
@@ -172,6 +178,7 @@ function openModule(id, {from = 'modules', heading = 'lessonTitle'} = {}) {
 
 function resetModuleQuiz() {
   moduleState = {index:0, score:0, choice:null, checked:false};
+  try { window.historyActivity?.testStart(activeModule?.id); } catch { /* The activity log is optional. */ }
   $('lessonQuizBox').hidden = false;
   $('lessonResult').hidden = true;
   const review = $('lessonReview');
@@ -202,9 +209,9 @@ function renderQuestion(type) {
   const feedback = $(prefix + 'Feedback');
   const answers = $(prefix + 'Answers');
   $(prefix + 'Question').textContent = question;
-  $(isModule ? 'lessonQuizProgress' : 'readingStep').textContent = `${state.index + 1} / ${items.length}`;
+  $(isModule ? 'lessonQuizProgress' : 'readingStep').textContent = courseCopy().questionN(state.index + 1);
   if (isModule) $('lessonQuestionBar').style.width = `${(state.index + Number(state.checked)) / items.length * 100}%`;
-  else $('readingPoints').textContent = state.score + ' упай';
+  else $('readingPoints').textContent = scorePercent(state.score, items.length);
 
   answers.replaceChildren();
   for (const [index, choice] of choices.entries()) {
@@ -232,10 +239,10 @@ function renderQuestion(type) {
 
 function renderModuleResult(total) {
   const copy = courseCopy();
-  $('lessonScore').textContent = `${moduleState.score}/${total}`;
+  $('lessonScore').textContent = scorePercent(moduleState.score, total);
   $('lessonResultMsg').textContent = moduleComplete(activeModule.id) ? copy.finished
     : meetsTestThreshold(moduleState.score, total) ? copy.passPractice : copy.tryAgain;
-  $('lessonQuizProgress').textContent = `${total} / ${total}`;
+  $('lessonQuizProgress').textContent = '';
 }
 
 function quizNext(type) {
@@ -275,7 +282,7 @@ function quizNext(type) {
     if (typeof window.afterLessonRender === 'function') window.afterLessonRender();
     $('lessonScore').focus();
   } else {
-    $('readingScore').textContent = `${state.score}/${items.length}`;
+    $('readingScore').textContent = scorePercent(state.score, items.length);
     $('readingResultMsg').textContent = 'Окуу көнүгүүсүнүн жыйынтыгы сакталды.';
     $('readingQuizBox').hidden = true;
     $('readingResult').hidden = false;
@@ -285,6 +292,7 @@ function quizNext(type) {
   showToast(courseCopy().savedResult);
   try { if (typeof reportCourseTask === 'function') reportCourseTask(record, items.length); }
   catch { /* The result remains on this device. */ }
+  try { window.historyActivity?.test(record, items, state); } catch { /* The activity log is optional. */ }
 }
 
 function storePortfolioEntry(type, title, content, id = crypto.randomUUID()) {
@@ -302,6 +310,7 @@ function storePortfolioEntry(type, title, content, id = crypto.randomUUID()) {
   saveData();
   try { if (typeof reportCoursePractice === 'function') reportCoursePractice(entry); }
   catch { /* The saved work remains on this device. */ }
+  try { window.historyActivity?.practice(entry); } catch { /* The activity log is optional. */ }
   return id;
 }
 const readingTexts=[{id:'burana',title:'Баласагун жана Бурана',text:'Орто кылымдарда Чүй өрөөнүндө Баласагун деген шаар болгон. Ал Караханийлер доорунда маданий жана саясий жашоодо маанилүү орун ээлеген. Бул аймак аркылуу ар кайсы элдердин ортосунда соода жана маданий байланыштар өнүккөн.\n\nБүгүнкү күндө Бурана мунарасы жана анын айланасындагы археологиялык эстеликтер ошол доорду изилдөөгө жардам берет. Тарыхчы эстеликти карап эле жыйынтык чыгарбайт: аны жазма булактар, археологиялык табылгалар жана башка изилдөөлөр менен салыштырат.\n\nБайыркы шаар азыркыдай толук сакталган эмес. Ошондуктан тарыхты түшүндүрүүдө чыныгы далилдерди көркөм элестетүүлөрдөн айырмалоо керек.',questions:[['Баласагун кайсы өрөөн менен байланыштуу?',['Чүй өрөөнү','Фергана өрөөнү гана','Нил өрөөнү'],0,'Баласагун Чүй өрөөнүндө жайгашкан деп эсептелет.'],['Бурана азыр бизге эмне үчүн маанилүү?',['Археологиялык жана тарыхый мурас болгондуктан','Жаңы завод болгондуктан','Космостук станция болгондуктан'],0,'Бурана байыркы доордун издерин сактайт.'],['Тарыхчы далилди кантип бекемдейт?',['Булактарды салыштыруу менен','Бир гана пикирге таянуу менен','Эч нерсени текшербей'],0,'Бир нече түрдүү булак далилге негизделген корутунду берет.']]},{id:'source',title:'Тарыхый булактар эмнени айтат?',text:'Тарыхый булактар адамдардын өткөн жашоосу тууралуу маалымат берет. Алардын ичинде жазма документтер, эмгек шаймандары, эстеликтер, сүрөттөр жана оозеки эскерүүлөр кездешет.\n\nБирок бардык булак бирдей так жана толук эмес. Маселен, окуяны көргөн адам айрым жагдайларды эстеп калбай калышы мүмкүн. Жазма булактын автору өз мезгилинин көз карашы менен баяндашы мүмкүн. Ошондуктан тарыхчы булак ким тарабынан, качан жана эмне максатта түзүлгөнүн сурайт.\n\nТарых сабагында окуучулар бир эле окуя боюнча эки булакты салыштырып, окшоштук менен айырмачылыкты тапса, өзүнүн жыйынтыгын далил менен негиздөөгө үйрөнөт.',questions:[['Тарыхый булак эмнени сактайт?',['Өткөн турмуш тууралуу маалыматты','Келечектин так жыйынтыгын','Аба ырайынын гана маалыматын'],0,'Булак өткөн доордун издерин сактайт.'],['Эмне үчүн авторду аныктайбыз?',['Анын көз карашын түшүнүү үчүн','Анын атын гана жаттоо үчүн','Китептин сыртын баалоо үчүн'],0,'Автор жана контекст маанилүү.'],['Эки булакты салыштыруу эмне берет?',['Маалыматтын тууралыгын талдоого жардам берет','Бардык суроону жок кылат','Биринчи булакты өчүрөт'],0,'Салыштыруу — критикалык ой жүгүртүү көндүмү.']]}];
@@ -698,11 +707,13 @@ async function submitAuth(event, registering) {
       const result = await request(registering ? 'register' : 'login', 'POST',
         registering ? {email, password, name, school} : {identifier, password});
       openApp(result.user, result.progress, result.revision);
+      try { window.historyActivity?.session('login'); } catch { /* The activity log is optional. */ }
       if (registering) showToast('Каттоо ийгиликтүү бүттү!');
     } else if (registering) {
       const {account, access} = await registerBrowserAccount(email, name, school, password);
       if (access === 'approved') {
         openApp(account);
+        try { window.historyActivity?.session('login'); } catch { /* The activity log is optional. */ }
         showToast('Каттоо ийгиликтүү бүттү!');
       } else {
         if (access === 'unknown') queueUnknownRegistration(account);
@@ -727,6 +738,7 @@ async function submitAuth(event, registering) {
         throw Error(block);
       }
       openApp(latest);
+      try { window.historyActivity?.session('login'); } catch { /* The activity log is optional. */ }
     }
   } catch (failure) {
     if (['accessPending', 'accountRemoved', 'accessUnconfirmed'].includes(failure.message)) showAccessNotice(failure.message);
@@ -1001,7 +1013,7 @@ $('speakBtn').onclick = () => {
 $('stopSpeakBtn').onclick = () => { stopVoice(); speechStatus('speechStopped'); };
 window.addEventListener('pagehide', stopVoice);
 function timeLabel(d){return new Date(d).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})}
-function renderStats(){const count=completeCount(),avg=averageScore(),rs=progressData.history.filter(x=>x.kind==='reading').length,ms=progressData.history.filter(x=>x.kind==='module').length;$('statDone').textContent=count+'/'+modules.length;$('statAverage').textContent=avg===null?'—':avg+'%';$('statQuizzes').textContent=ms;$('statReading').textContent=rs;const chart=$('statsChart'),history=$('statsHistory');chart.replaceChildren();history.replaceChildren();modules.forEach(m=>{const p=moduleScores(m.id),row=document.createElement('div');row.className='chartline';const label=document.createElement('span');label.textContent=m.title;label.title=m.title;const track=document.createElement('div');track.className='progress';const bar=document.createElement('i');bar.style.width=p.best/(p.bestTotal??3)*100+'%';track.append(bar);const val=document.createElement('b');val.textContent=p.attempts?p.best+'/'+(p.bestTotal??3):'—';row.append(label,track,val);chart.append(row)});if(!progressData.history.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='Азырынча жыйынтык жок. Модул же окуу көнүгүүсүн аяктаңыз.';history.append(empty)}else progressData.history.slice(0,9).forEach(item=>{const row=document.createElement('div'),label=document.createElement('div'),name=document.createElement('b'),date=document.createElement('div'),points=document.createElement('b');row.className='event';name.textContent=item.kind==='module'?(modules.find(m=>m.id===item.id)?.title||'Модуль'):(readingTexts.find(t=>t.id===item.id)?.title||'Окуу көнүгүүсү');date.className='muted-tag';date.textContent=timeLabel(item.date);points.textContent=item.score+'/'+(item.total??3);label.append(name,date);row.append(label,points);history.append(row)})}
+function renderStats(){const count=completeCount(),avg=averageScore(),rs=progressData.history.filter(x=>x.kind==='reading').length,ms=progressData.history.filter(x=>x.kind==='module').length;$('statDone').textContent=count+'/'+modules.length;$('statAverage').textContent=avg===null?'—':avg+'%';$('statQuizzes').textContent=ms;$('statReading').textContent=rs;const chart=$('statsChart'),history=$('statsHistory');chart.replaceChildren();history.replaceChildren();modules.forEach(m=>{const p=moduleScores(m.id),row=document.createElement('div');row.className='chartline';const label=document.createElement('span');label.textContent=m.title;label.title=m.title;const track=document.createElement('div');track.className='progress';const bar=document.createElement('i');bar.style.width=p.best/(p.bestTotal??3)*100+'%';track.append(bar);const val=document.createElement('b');val.textContent=p.attempts?scorePercent(p.best,p.bestTotal??3):'—';row.append(label,track,val);chart.append(row)});if(!progressData.history.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='Азырынча жыйынтык жок. Модул же окуу көнүгүүсүн аяктаңыз.';history.append(empty)}else progressData.history.slice(0,9).forEach(item=>{const row=document.createElement('div'),label=document.createElement('div'),name=document.createElement('b'),date=document.createElement('div'),points=document.createElement('b');row.className='event';name.textContent=item.kind==='module'?(modules.find(m=>m.id===item.id)?.title||'Модуль'):(readingTexts.find(t=>t.id===item.id)?.title||'Окуу көнүгүүсү');date.className='muted-tag';date.textContent=timeLabel(item.date);points.textContent=scorePercent(item.score,item.total??3);label.append(name,date);row.append(label,points);history.append(row)})}
 const assessmentModuleId = 'balasagun';
 
 function renderAssessment() {
@@ -1010,7 +1022,7 @@ function renderAssessment() {
   const score = moduleScores(assessmentModuleId);
   const ru = courseLanguage() === 'ru';
   $('assessmentScore').textContent = score.attempts
-    ? `${ru ? 'Лучший результат' : 'Эң жакшы жыйынтык'}: ${score.best}/${score.bestTotal ?? 3}`
+    ? `${ru ? 'Лучший результат' : 'Эң жакшы жыйынтык'}: ${scorePercent(score.best, score.bestTotal ?? 3)}`
     : (ru ? 'Тест ещё не пройден' : 'Тест тапшырыла элек');
   $('assessmentWork').textContent = practiceRecord(assessmentModuleId)
     ? courseCopy().practiceSaved
@@ -1220,8 +1232,10 @@ async function restoreSession() {
         return;
       }
       const access = await decideCourseAccess(account);
-      if (access === 'approved') openApp(account);
-      else {
+      if (access === 'approved') {
+        openApp(account);
+        try { window.historyActivity?.session('visit'); } catch { /* The activity log is optional. */ }
+      } else {
         if (access === 'removed') {
           try { sessionStorage.removeItem(KEYS.session); } catch { /* The notice explains the block. */ }
         } else if (access === 'unknown') queueUnknownRegistration(account);

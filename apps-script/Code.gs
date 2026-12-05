@@ -26,6 +26,11 @@
  * Version: New version → Deploy.
  * Дарек ошол бойдон калат:
  * https://script.google.com/macros/s/AKfycbxgzXarqynQBy7EfSZrPXWdInpMJ6fxpLkDLaKStApuWia4M1UfE1PCVkSWBnoCZ7g5/exec
+ *
+ * ЖАҢЫ (v2): катышуучунун бардык аракеттери «Аракеттер» барагына, ал эми ар бир
+ * катышуучунун жыйынтыгы (упай, аракет саны, жыйынтык баа) «Прогресс» барагына
+ * автоматтык жазылат. Баанын эрежелери төмөндөгү CONFIG блокунда өзгөртүлөт.
+ * Мурунку бардык аракеттер (каттоо, кирүү абалы, сыр сөз, «Тапшырмалар») мурдагыдай иштейт.
  */
 const SHEET_ID = '1Ywe8FDHKR3jfQvFGmanNsIoZIUonkrZ-C4nuT0eIiOg';
 const PARTICIPANTS = 'Катышуучулар';
@@ -59,7 +64,11 @@ function doPost(e) {
     const participant = findParticipant(sheet, email);
     const registration = registrationDigest(data.registration);
     if (data.action === 'reregister') {
-      return json(renewParticipant(sheet, participant, email, name, school, registration));
+      const renewed = renewParticipant(sheet, participant, email, name, school, registration);
+      if (renewed && renewed.ok && participant && participant.access === 'removed') {
+        safely(function () { markReregistered(email, name); });
+      }
+      return json(renewed);
     }
     if (participant && (participant.access === 'removed' || !matchesRegistration(participant, registration))) {
       return json({ok: false, error: 'registrationClosed'});
@@ -75,6 +84,8 @@ function doPost(e) {
         appendTask(email, name, event);
       });
     }
+    // Жаңы функция: ката кетсе да мурунку жооп өзгөрбөйт.
+    safely(function () { recordActivity(email, name, data); });
     return json({ok: true});
   } catch (err) {
     return json({ok: false, error: String(err)});
@@ -90,6 +101,10 @@ function doGet(e) {
     const result = readReset(params);
     return callback ? scriptCallback(callback, result) : json(result);
   }
+  if (params.action === 'ack') {
+    const result = readAck(params);
+    return callback ? scriptCallback(callback, result) : json(result);
+  }
   if (params.action === 'access' || callback) {
     const result = readAccess(params);
     return callback ? scriptCallback(callback, result) : json(result);
@@ -103,10 +118,11 @@ function doGet(e) {
   } catch (err) {
     // The health check still answers if the column cannot be prepared.
   }
-  return json({ok: true, service: 'taryh-admin', accessGate: 1, resetGate: 1, registrationGate: 1});
+  return json({ok: true, service: 'taryh-admin', accessGate: 1, resetGate: 1, registrationGate: 1, progressGate: 1});
 }
 
 function onOpen() {
+  safely(addProgressMenu);
   try {
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(PARTICIPANTS);
     if (sheet) {
@@ -146,6 +162,19 @@ function readAccess(params) {
     if (!participant) return {ok: true, access: 'unknown', registrationGate: 1};
     const replaced = participant.access !== 'removed' && !matchesRegistration(participant, registrationDigest(params.registration));
     return {ok: true, access: replaced ? 'removed' : participant.access, registrationGate: 1, replaced};
+  } catch (err) {
+    return {ok: false, error: 'failed'};
+  }
+}
+
+/** Сайт жөнөткөн окуялар «Аракеттер» барагына жеткенин тастыктайт (id тизмеси боюнча, башка эч нерсе кайтарылбайт). */
+function readAck(params) {
+  try {
+    const wanted = String(params.ids || '').split(',').map(cleanId).filter(Boolean).slice(0, 60);
+    if (!wanted.length) return {ok: false, error: 'missing'};
+    const sheet = book().getSheetByName(ACTIVITY);
+    const index = sheet ? activityIndex(sheet) : {};
+    return {ok: true, ack: wanted.filter(function (id) { return !!index[id]; })};
   } catch (err) {
     return {ok: false, error: 'failed'};
   }
@@ -353,7 +382,7 @@ function appendTask(email, name, event) {
 }
 
 function scriptCallback(callback, result) {
-  if (!/^history(?:Access|Reset)_[A-Za-z0-9]{8,64}$/.test(callback)) return json(result);
+  if (!/^history(?:Access|Reset|Ack)_[A-Za-z0-9]{8,64}$/.test(callback)) return json(result);
   return ContentService.createTextOutput(callback + '(' + JSON.stringify(result) + ')')
     .setMimeType(ContentService.MimeType.JAVASCRIPT);
 }
@@ -361,4 +390,646 @@ function scriptCallback(callback, result) {
 function json(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+/* =====================================================================
+ *  ЖАҢЫ БӨЛҮК (v2): аракеттер журналы жана «Прогресс» жыйынтыгы
+ * ===================================================================== */
+
+/**
+ * ЭРЕЖЕЛЕР ЖАНА БАЛЛДАР — бардыгы ушул жерден өзгөртүлөт.
+ * Өзгөртүүдөн кийин меню: «Тарых курсу → Прогрессти кайра эсептөө».
+ */
+const CONFIG = {
+  // Тест «өттү» болушу үчүн эң аз пайыз (сайттагы эреже: 8/10 = 80%).
+  PASS_PERCENT: 80,
+  // Жалпы упай схемасы (жыйынтыгы 100).
+  POINTS: {
+    TESTS: 60,       // 6 модулдун тести: ар бири 10 упай (эң жакшы аракет боюнча)
+    PRACTICES: 30,   // 1–5-модулдун практикалык иши: ар бири 6 упай
+    PROJECT: 10,     // 6-модулдун жыйынтык долбоору (практикалык иши)
+  },
+  // Практика тапшырылса канча үлүшү автоматтык берилет (1 = толук, 0 = мугалим өзү коёт).
+  // Мугалим «Практика баалары» барагына өз упайын жазса, ошол колдонулат.
+  PRACTICE_AUTO_FRACTION: 1,
+  // Жыйынтык баа: Кыргызстандын 5 баллдык шкаласы. Жалпы упайдан (100дөн) пайыз боюнча.
+  GRADES: [
+    {min: 85, grade: 5},
+    {min: 70, grade: 4},
+    {min: 50, grade: 3},
+    {min: 0, grade: 2},
+  ],
+  // Жыйынтык баа ушул модул санын бүткөндөн кийин гана коюлат (бардыгы = 6).
+  REQUIRED_MODULES: 6,
+  // Окуу көнүгүүсү, лекция ачуу сыяктуу көп жазууларды бир эле модулга ушунча мүнөткө бир жолу жазабыз.
+  MAX_ACTIVITY_PER_POST: 50,
+};
+
+// Модулдар: id — сайттагы идентификатор, title — сайттагы кыргызча аталыш (эски «Тапшырмалар» жазуулары үчүн).
+const MODULES = [
+  {id: 'goals', roman: 'I', title: 'Тарых сабагынын максаты жана стандарты'},
+  {id: 'sources', roman: 'II', title: 'Тарыхый булактар жана далилдер'},
+  {id: 'chronology', roman: 'III', title: 'Хронология жана тарыхый өзгөрүү'},
+  {id: 'maps', roman: 'IV', title: 'Тарыхый карта жана мейкиндик'},
+  {id: 'methods', roman: 'V', title: 'Окутуунун ыкмалары жана калыптандыруучу баалоо'},
+  {id: 'balasagun', roman: 'VI', title: 'Жыйынтык долбоор · Тарыхый изилдөө', project: true},
+];
+
+const ACTIVITY = 'Аракеттер';
+const PROGRESS = 'Прогресс';
+const MANUAL = 'Практика баалары';
+
+// «Аракеттер» тилкелери (1 башталат).
+const ACTIVITY_HEADERS = [
+  'Убакыт', 'Аты-жөнү', 'Электрондук почта', 'Иш-аракет', 'Модуль', 'Модулдун аталышы',
+  'Аракет №', 'Упай', 'Максимум', '%', 'Өттүбү', 'Убакыт (сек)', 'Жооптор', 'Туура / ката',
+  'Узундугу (символ)', 'Серверге келди', 'Жазуунун номери', 'Түрү (код)',
+];
+const A_TIME = 1, A_NAME = 2, A_EMAIL = 3, A_LABEL = 4, A_MROMAN = 5, A_MTITLE = 6, A_ATTEMPT = 7,
+  A_SCORE = 8, A_TOTAL = 9, A_PERCENT = 10, A_PASS = 11, A_SECONDS = 12, A_ANSWERS = 13, A_RIGHT = 14,
+  A_LENGTH = 15, A_RECEIVED = 16, A_ID = 17, A_TYPE = 18;
+
+const ACTIVITY_TYPES = {
+  login: 'Кирүү',
+  visit: 'Сайтка кайра келди',
+  lecture: 'Лекция ачылды',
+  test: 'Тест',
+  practice: 'Практикалык иш сакталды',
+  module: 'Модуль бүттү',
+  certificate: 'Сертификат берилди',
+  reading: 'Окуу көнүгүүсү',
+  rereg: 'Кайра каттоо',
+};
+
+function safely(fn) {
+  try { return fn(); } catch (err) { console.error(String(err && err.stack || err)); return null; }
+}
+
+function book() {
+  return SpreadsheetApp.openById(SHEET_ID);
+}
+
+// ---------------------------------------------------------------------
+//  Баракчаларды даярдоо
+// ---------------------------------------------------------------------
+function ensureActivitySheet() {
+  const ss = book();
+  let sheet = ss.getSheetByName(ACTIVITY);
+  if (sheet) return sheet;
+  sheet = ss.insertSheet(ACTIVITY);
+  const header = sheet.getRange(1, 1, 1, ACTIVITY_HEADERS.length);
+  header.setValues([ACTIVITY_HEADERS]).setFontWeight('bold').setBackground('#1D3557').setFontColor('#FFFFFF')
+    .setWrap(true).setVerticalAlignment('middle');
+  sheet.setFrozenRows(1);
+  sheet.setFrozenColumns(3);
+  const widths = [140, 180, 200, 190, 70, 260, 80, 70, 80, 60, 80, 90, 150, 150, 100, 140, 120, 90];
+  widths.forEach(function (w, i) { sheet.setColumnWidth(i + 1, w); });
+  sheet.getRange('A:A').setNumberFormat('dd.MM.yyyy HH:mm:ss');
+  sheet.getRange('P:P').setNumberFormat('dd.MM.yyyy HH:mm:ss');
+  sheet.getRange('J:J').setNumberFormat('0"%"');
+  sheet.hideColumns(A_TYPE);
+  sheet.setColumnWidth(A_ID, 110);
+  sheet.getRange(1, A_PASS).setNote('Ооба — тесттен өттү (эң аз пайыз CONFIG.PASS_PERCENT).');
+  sheet.getRange(1, A_ANSWERS).setNote('Катышуучу тандаган жооптордун тамгалары: 1-суроо, 2-суроо ... Белгисиз болсо бош.');
+  sheet.getRange(1, A_RIGHT).setNote('✓ — туура, ✗ — ката. Суроолордун тартиби жооптор менен бирдей.');
+  applyActivityFormat(sheet);
+  return sheet;
+}
+
+function applyActivityFormat(sheet) {
+  const pass = sheet.getRange('K2:K');
+  const label = sheet.getRange('D2:D');
+  const rules = [
+    SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Ооба').setBackground('#E5F6E8').setFontColor('#1B6B34').setRanges([pass]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Жок').setBackground('#FDE2E1').setFontColor('#9B1C1C').setRanges([pass]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(ACTIVITY_TYPES.test).setBackground('#E7F0FA').setRanges([label]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(ACTIVITY_TYPES.practice).setBackground('#FFF4CC').setRanges([label]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(ACTIVITY_TYPES.module).setBackground('#D6EFD9').setRanges([label]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(ACTIVITY_TYPES.certificate).setBackground('#F6E6B4').setRanges([label]).build(),
+  ];
+  sheet.setConditionalFormatRules(rules);
+}
+
+function ensureManualSheet() {
+  const ss = book();
+  let sheet = ss.getSheetByName(MANUAL);
+  if (sheet) return sheet;
+  sheet = ss.insertSheet(MANUAL);
+  sheet.getRange(1, 1, 1, 4).setValues([['Электрондук почта', 'Модуль (I–VI)', 'Упай', 'Эскертүү']])
+    .setFontWeight('bold').setBackground('#1D3557').setFontColor('#FFFFFF');
+  sheet.setFrozenRows(1);
+  sheet.setColumnWidth(1, 240); sheet.setColumnWidth(2, 120); sheet.setColumnWidth(3, 80); sheet.setColumnWidth(4, 320);
+  sheet.getRange('B2:B').setDataValidation(SpreadsheetApp.newDataValidation()
+    .requireValueInList(MODULES.map(function (m) { return m.roman; }), true).setAllowInvalid(false).build());
+  sheet.getRange('A1').setNote('Мугалим практикалык ишти өзү баалаганда ушул жерге жазат: почта, модуль, упай. ' +
+    '1–5-модулдун максимуму ' + practiceMax(false) + ', 6-модулдуку ' + practiceMax(true) + ' упай. ' +
+    'Бул жерде упай болсо, автоматтык упай алмашат. Жазгандан кийин меню: Тарых курсу → Прогрессти кайра эсептөө.');
+  return sheet;
+}
+
+const PROGRESS_FIXED = ['Аты-жөнү', 'Мектеп же аймак', 'Электрондук почта', 'Каттоо датасы', 'Кирүү абалы',
+  'Акыркы аракет', 'Кирүүлөр саны', 'Лекция ачуулар'];
+const PROGRESS_TAIL = ['Практикалар', 'Бүткөн модулдар', 'Орточо % (бардык тест аракеттери)', 'Тестке кеткен убакыт (мүн)',
+  'Тест упайы', 'Практика упайы', 'Долбоор упайы', 'Жалпы упай', 'Азыркы баа', 'Жыйынтык баа', 'Курстун абалы',
+  'Сертификат', 'Жаңыртылды'];
+
+function progressHeaders() {
+  const head = PROGRESS_FIXED.slice();
+  MODULES.forEach(function (m) {
+    head.push(m.roman + ' · тест (эң жакшы)', m.roman + ' · аракет', m.roman + ' · абалы');
+  });
+  return head.concat(PROGRESS_TAIL);
+}
+
+// «Прогресс» тилкелеринин номери (1 башталат).
+function pcol(name) {
+  const base = PROGRESS_FIXED.length;
+  const tail = base + MODULES.length * 3;
+  if (name === 'email') return 3;
+  if (name === 'status') return 5;
+  const i = PROGRESS_TAIL.indexOf(name);
+  return i < 0 ? -1 : tail + i + 1;
+}
+
+function ensureProgressSheet() {
+  const ss = book();
+  let sheet = ss.getSheetByName(PROGRESS);
+  if (sheet) return sheet;
+  sheet = ss.insertSheet(PROGRESS, 0);
+  const heads = progressHeaders();
+  sheet.getRange(1, 1, 1, heads.length).setValues([heads]).setFontWeight('bold').setBackground('#1D3557')
+    .setFontColor('#FFFFFF').setWrap(true).setVerticalAlignment('middle');
+  sheet.setRowHeight(1, 56);
+  sheet.setFrozenRows(1);
+  sheet.setFrozenColumns(2);
+  sheet.setColumnWidth(1, 200); sheet.setColumnWidth(2, 150); sheet.setColumnWidth(3, 210);
+  sheet.setColumnWidth(4, 110); sheet.setColumnWidth(5, 130); sheet.setColumnWidth(6, 140);
+  for (let c = 7; c <= heads.length; c++) sheet.setColumnWidth(c, 95);
+  for (let m = 0; m < MODULES.length; m++) sheet.setColumnWidth(PROGRESS_FIXED.length + m * 3 + 3, 150);
+  sheet.setColumnWidth(pcol('Курстун абалы'), 130);
+  sheet.getRange(1, 1).setNote('Бул барак автоматтык толтурулат. Колдон өзгөртпөңүз: кийинки жаңыртууда жазылганы өчөт. ' +
+    'Баанын эрежелери Apps Script ичиндеги CONFIG блогунда.');
+  sheet.getRange(1, pcol('Жалпы упай')).setNote('Тест ' + CONFIG.POINTS.TESTS + ' + практика ' + CONFIG.POINTS.PRACTICES +
+    ' + долбоор ' + CONFIG.POINTS.PROJECT + ' = ' + (CONFIG.POINTS.TESTS + CONFIG.POINTS.PRACTICES + CONFIG.POINTS.PROJECT) + ' упай.');
+  sheet.getRange(1, pcol('Азыркы баа')).setNote('Азыркы упайдын негизинде убактылуу баа. Жыйынтык баа бардык модул бүткөндө коюлат.');
+  sheet.getRange('D2:D').setNumberFormat('dd.MM.yyyy');
+  sheet.getRange('F2:F').setNumberFormat('dd.MM.yyyy HH:mm');
+  // «8/10», «2/6» сыяктуу жазуулар дата болуп кетпеши үчүн тилкелер текст форматында.
+  const textColumns = [pcol('Практикалар'), pcol('Бүткөн модулдар')];
+  MODULES.forEach(function (m, i) { textColumns.push(PROGRESS_FIXED.length + i * 3 + 1); });
+  textColumns.forEach(function (col) { sheet.getRange(2, col, sheet.getMaxRows() - 1, 1).setNumberFormat('@'); });
+  sheet.getRange(2, pcol('Сертификат'), sheet.getMaxRows() - 1, 1).setNumberFormat('dd.MM.yyyy');
+  sheet.getRange(2, pcol('Жаңыртылды'), sheet.getMaxRows() - 1, 1).setNumberFormat('dd.MM.yyyy HH:mm');
+  applyProgressFormat(sheet);
+  return sheet;
+}
+
+function applyProgressFormat(sheet) {
+  const last = Math.max(sheet.getMaxRows(), 2);
+  const rules = [];
+  function rng(col) { return sheet.getRange(2, col, last - 1, 1); }
+  function text(col, value, bg, fg) {
+    const rule = SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(value).setBackground(bg).setRanges([rng(col)]);
+    if (fg) rule.setFontColor(fg);
+    rules.push(rule.build());
+  }
+  function contains(col, value, bg) {
+    rules.push(SpreadsheetApp.newConditionalFormatRule().whenTextContains(value).setBackground(bg).setRanges([rng(col)]).build());
+  }
+  // Модулдардын абалы
+  MODULES.forEach(function (m, i) {
+    const col = PROGRESS_FIXED.length + i * 3 + 3;
+    contains(col, 'Бүттү', '#D6EFD9');
+    contains(col, 'Тест өттү', '#E7F0FA');
+    contains(col, 'Практика бар', '#FFF4CC');
+    contains(col, 'Жүрүүдө', '#FDE9D2');
+  });
+  // Баалар
+  [pcol('Азыркы баа'), pcol('Жыйынтык баа')].forEach(function (col) {
+    text(col, '5', '#CFEBD3', '#14532D');
+    text(col, '4', '#E6F4D7', '#365314');
+    text(col, '3', '#FFF1C2', '#713F12');
+    text(col, '2', '#FAD4D2', '#7F1D1D');
+  });
+  // Курстун абалы
+  text(pcol('Курстун абалы'), 'Бүттү', '#D6EFD9');
+  text(pcol('Курстун абалы'), 'Жүрүүдө', '#FDE9D2');
+  text(pcol('Курстун абалы'), 'Башталган жок', '#EEEEEE');
+  // Кирүү абалы (Катышуучулар барагынан)
+  text(5, 'Каралууда', '#FFF4CC');
+  text(5, 'Уруксат берилди', '#E5F6E8');
+  text(5, 'Өчүрүлгөн', '#FDE2E1');
+  // Жалпы упай боюнча түс шкаласы
+  rules.push(SpreadsheetApp.newConditionalFormatRule().setGradientMinpointWithValue('#FDE2E1', SpreadsheetApp.InterpolationType.NUMBER, '0')
+    .setGradientMidpointWithValue('#FFF4CC', SpreadsheetApp.InterpolationType.NUMBER, '60')
+    .setGradientMaxpointWithValue('#CFEBD3', SpreadsheetApp.InterpolationType.NUMBER, '100')
+    .setRanges([rng(pcol('Жалпы упай'))]).build());
+  sheet.setConditionalFormatRules(rules);
+}
+
+function addProgressMenu() {
+  SpreadsheetApp.getUi().createMenu('Тарых курсу')
+    .addItem('Прогрессти кайра эсептөө', 'rebuildProgress')
+    .addItem('Эски «Тапшырмалар» жазууларын «Аракеттерге» көчүрүү', 'importLegacyTasks')
+    .addItem('Баарын даярдоо (биринчи жолу)', 'setupProgress')
+    .addToUi();
+}
+
+/** Биринчи жолу: баракчаларды түзөт, эски жазууларды көчүрөт, прогрессти эсептейт. Редактордон бир жолу иштетиңиз. */
+function setupProgress() {
+  ensureActivitySheet();
+  ensureProgressSheet();
+  ensureManualSheet();
+  importLegacyTasks();
+  rebuildProgress();
+}
+
+// ---------------------------------------------------------------------
+//  Сайттан келген аракеттерди кабыл алуу
+// ---------------------------------------------------------------------
+function recordActivity(email, name, data) {
+  const incoming = Array.isArray(data.activity) ? data.activity.slice(0, CONFIG.MAX_ACTIVITY_PER_POST) : [];
+  const legacy = Array.isArray(data.events) ? data.events : [];
+  if (!incoming.length && !legacy.length) return;
+  const sheet = ensureActivitySheet();
+  ensureProgressSheet();
+  const index = activityIndex(sheet);
+  legacy.forEach(function (event) {
+    const row = legacyToRow(email, name, event);
+    if (row) upsertActivityRow(sheet, index, row, false);
+  });
+  incoming.forEach(function (event) {
+    const row = activityToRow(email, name, event);
+    if (row) upsertActivityRow(sheet, index, row, true);
+  });
+  updateProgressFor(email);
+}
+
+function markReregistered(email, name) {
+  const sheet = ensureActivitySheet();
+  const index = activityIndex(sheet);
+  const now = new Date();
+  const row = blankRow();
+  row[A_TIME - 1] = now; row[A_NAME - 1] = safeCell(name); row[A_EMAIL - 1] = email;
+  row[A_LABEL - 1] = ACTIVITY_TYPES.rereg; row[A_RECEIVED - 1] = now;
+  row[A_ID - 1] = 'rereg:' + email + ':' + now.getTime(); row[A_TYPE - 1] = 'rereg';
+  upsertActivityRow(sheet, index, row, false);
+  updateProgressFor(email);
+}
+
+function blankRow() {
+  const row = [];
+  for (let i = 0; i < ACTIVITY_HEADERS.length; i++) row.push('');
+  return row;
+}
+
+function activityIndex(sheet) {
+  const map = {};
+  const last = sheet.getLastRow();
+  if (last < 2) return map;
+  const ids = sheet.getRange(2, A_ID, last - 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) {
+    const id = String(ids[i][0] || '');
+    if (id) map[id] = i + 2;
+  }
+  return map;
+}
+
+function upsertActivityRow(sheet, index, row, richer) {
+  const id = String(row[A_ID - 1] || '');
+  if (!id) return;
+  if (index[id]) {
+    if (richer) sheet.getRange(index[id], 1, 1, row.length).setValues([row]);
+    return;
+  }
+  sheet.appendRow(row);
+  index[id] = sheet.getLastRow();
+}
+
+function moduleByKey(value) {
+  const text = String(value == null ? '' : value).trim();
+  if (!text) return null;
+  const lower = text.toLowerCase();
+  for (let i = 0; i < MODULES.length; i++) {
+    if (MODULES[i].id === text || MODULES[i].roman === text || MODULES[i].title.toLowerCase() === lower) return MODULES[i];
+  }
+  return null;
+}
+
+function moduleIndex(module) {
+  return module ? MODULES.indexOf(module) : -1;
+}
+
+function parseDate(value) {
+  const now = new Date();
+  if (!value) return now;
+  const date = value instanceof Date ? value : new Date(value);
+  if (isNaN(date.getTime())) return now;
+  // Жаңылыш сааттан келген келечектеги күндү кабыл албайбыз.
+  return date.getTime() > now.getTime() + 86400000 ? now : date;
+}
+
+/** Жазуунун номери формула болуп кетпеши үчүн: белгилүү символдор гана калат. */
+function cleanId(value) {
+  const id = String(value == null ? '' : value).replace(/[^\w:.@\-]/g, '_').slice(0, 80);
+  return /^[=+\-@]/.test(id) ? 'x' + id : id;
+}
+
+function safeCell(value) {
+  const text = String(value == null ? '' : value);
+  return /^[=+\-@]/.test(text) ? "'" + text : text;
+}
+
+function number(value) {
+  if (value === '' || value == null) return '';
+  const n = Number(value);
+  return isFinite(n) ? n : '';
+}
+
+function activityToRow(email, name, event) {
+  if (!event || typeof event !== 'object') return null;
+  const type = String(event.type || '');
+  if (!ACTIVITY_TYPES[type] || type === 'rereg') return null;
+  const id = cleanId(event.id);
+  if (!id) return null;
+  const module = moduleByKey(event.moduleId) || moduleByKey(event.module);
+  const row = blankRow();
+  const received = new Date();
+  row[A_TIME - 1] = parseDate(event.date);
+  row[A_NAME - 1] = safeCell(name);
+  row[A_EMAIL - 1] = email;
+  row[A_LABEL - 1] = ACTIVITY_TYPES[type];
+  row[A_MROMAN - 1] = module ? module.roman : '';
+  row[A_MTITLE - 1] = module ? module.title : safeCell(String(event.module || '').slice(0, 160));
+  row[A_RECEIVED - 1] = received;
+  row[A_ID - 1] = id;
+  row[A_TYPE - 1] = type;
+  if (type === 'test' || type === 'reading') {
+    const score = number(event.score), total = number(event.total);
+    row[A_ATTEMPT - 1] = number(event.attempt);
+    row[A_SCORE - 1] = score;
+    row[A_TOTAL - 1] = total;
+    row[A_PERCENT - 1] = total ? Math.round(score / total * 100) : '';
+    if (type === 'test' && total) row[A_PASS - 1] = passed(score, total) ? 'Ооба' : 'Жок';
+    row[A_SECONDS - 1] = number(event.seconds);
+    row[A_ANSWERS - 1] = safeCell(String(event.answers || '').slice(0, 40));
+    row[A_RIGHT - 1] = String(event.right || '').slice(0, 40).replace(/1/g, '✓').replace(/0/g, '✗');
+  } else if (type === 'practice') {
+    row[A_LENGTH - 1] = number(event.length);
+    row[A_ATTEMPT - 1] = number(event.attempt);
+  } else if (type === 'certificate') {
+    row[A_MTITLE - 1] = safeCell(String(event.certId || '').slice(0, 60));
+    row[A_PERCENT - 1] = number(event.percent);
+  }
+  return row;
+}
+
+/** Мурунку сайт жөнөткөн «events» жазуусун (тест, практика, окуу көнүгүүсү) «Аракеттер» форматына айландырат. */
+function legacyToRow(email, name, event) {
+  if (!event || !event.id) return null;
+  const kind = String(event.kind || '');
+  const type = kind === 'Модулдун тести' ? 'test' : kind === 'Практикалык иш' ? 'practice' : kind === 'Окуу көнүгүүсү' ? 'reading' : '';
+  if (!type) return null;
+  const module = moduleByKey(event.module);
+  const row = blankRow();
+  row[A_TIME - 1] = parseDate(event.date);
+  row[A_NAME - 1] = safeCell(name);
+  row[A_EMAIL - 1] = email;
+  row[A_LABEL - 1] = ACTIVITY_TYPES[type];
+  row[A_MROMAN - 1] = module ? module.roman : '';
+  row[A_MTITLE - 1] = module ? module.title : safeCell(String(event.module || '').slice(0, 160));
+  row[A_RECEIVED - 1] = new Date();
+  row[A_ID - 1] = cleanId(event.id);
+  row[A_TYPE - 1] = type;
+  if (type === 'practice') {
+    row[A_LENGTH - 1] = String(event.content || '').length;
+  } else {
+    const match = /(\d+)\s*\/\s*(\d+)/.exec(String(event.score == null ? '' : event.score));
+    if (match) {
+      const score = Number(match[1]), total = Number(match[2]);
+      row[A_SCORE - 1] = score; row[A_TOTAL - 1] = total;
+      row[A_PERCENT - 1] = total ? Math.round(score / total * 100) : '';
+      if (type === 'test' && total) row[A_PASS - 1] = passed(score, total) ? 'Ооба' : 'Жок';
+    }
+  }
+  return row;
+}
+
+/** Эски «Тапшырмалар» барагындагы жазууларды «Аракеттерге» бир жолу көчүрөт (кайра иштетсе болот, кайталабайт). */
+function importLegacyTasks() {
+  const tasks = book().getSheetByName(TASKS);
+  if (!tasks || tasks.getLastRow() < 2) return;
+  const sheet = ensureActivitySheet();
+  const index = activityIndex(sheet);
+  const values = tasks.getRange(2, 1, tasks.getLastRow() - 1, 8).getValues();
+  const rows = [];
+  values.forEach(function (v) {
+    const email = String(v[2] || '').trim().toLowerCase();
+    if (!email) return;
+    const row = legacyToRow(email, String(v[1] || ''), {
+      id: v[7], date: v[0], module: v[3], kind: v[4], score: v[5], content: v[6],
+    });
+    if (!row || index[String(row[A_ID - 1])]) return;
+    index[String(row[A_ID - 1])] = true;
+    rows.push(row);
+  });
+  if (rows.length) sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, ACTIVITY_HEADERS.length).setValues(rows);
+}
+
+// ---------------------------------------------------------------------
+//  Эсептөө
+// ---------------------------------------------------------------------
+/** Сайттагы эреже: 3 суроолук эски тест 2/3, калгандары CONFIG.PASS_PERCENT. */
+function passed(score, total) {
+  if (!total) return false;
+  return total <= 3 ? score * 3 >= total * 2 : score / total * 100 >= CONFIG.PASS_PERCENT - 1e-9;
+}
+
+function practiceMax(project) {
+  const normal = MODULES.filter(function (m) { return !m.project; }).length;
+  return project ? CONFIG.POINTS.PROJECT : Math.round(CONFIG.POINTS.PRACTICES / Math.max(normal, 1) * 100) / 100;
+}
+
+function gradeFor(points) {
+  const total = CONFIG.POINTS.TESTS + CONFIG.POINTS.PRACTICES + CONFIG.POINTS.PROJECT;
+  const percent = points / total * 100;
+  const list = CONFIG.GRADES.slice().sort(function (a, b) { return b.min - a.min; });
+  for (let i = 0; i < list.length; i++) if (percent >= list[i].min - 1e-9) return list[i].grade;
+  return list[list.length - 1].grade;
+}
+
+function round1(value) {
+  return Math.round(value * 10) / 10;
+}
+
+function readManual() {
+  const sheet = book().getSheetByName(MANUAL);
+  const map = {};
+  if (!sheet || sheet.getLastRow() < 2) return map;
+  sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getValues().forEach(function (v) {
+    const email = String(v[0] || '').trim().toLowerCase();
+    const module = moduleByKey(v[1]);
+    const points = v[2] === '' ? null : Number(v[2]);
+    if (email && module && points != null && isFinite(points)) map[email + '|' + module.roman] = points;
+  });
+  return map;
+}
+
+/** Бир катышуучунун «Аракеттер» катарларынан бардык көрсөткүчтөрдү эсептейт. */
+function computeProgress(rows, manual, email) {
+  // Кайра каттоодон кийинки жазуулар гана эсептелет (баракта жазуулар келген тартибинде турат).
+  let from = 0;
+  rows.forEach(function (r, i) { if (r[A_TYPE - 1] === 'rereg') from = i + 1; });
+  const mine = rows.slice(from).filter(function (r) { return r[A_TYPE - 1] !== 'rereg'; });
+  const mod = MODULES.map(function () { return {attempts: 0, bestPct: -1, bestText: '', passed: false, practice: false, opened: false}; });
+  const all = [];
+  let logins = 0, lectures = 0, seconds = 0, last = null, certificate = null;
+  mine.forEach(function (r) {
+    const type = r[A_TYPE - 1];
+    const time = new Date(r[A_TIME - 1]);
+    if (!isNaN(time.getTime()) && (!last || time > last)) last = time;
+    const m = moduleByKey(r[A_MROMAN - 1]);
+    const i = moduleIndex(m);
+    if (type === 'login') logins++;
+    else if (type === 'lecture') { lectures++; if (i >= 0) mod[i].opened = true; }
+    else if (type === 'certificate') { if (!certificate || time > certificate) certificate = time; }
+    else if (type === 'test' && i >= 0) {
+      const score = Number(r[A_SCORE - 1]), total = Number(r[A_TOTAL - 1]);
+      if (!total || !isFinite(score)) return;
+      const pct = score / total * 100;
+      mod[i].attempts++;
+      all.push(pct);
+      if (r[A_SECONDS - 1] !== '' && isFinite(Number(r[A_SECONDS - 1]))) seconds += Number(r[A_SECONDS - 1]);
+      if (pct > mod[i].bestPct) { mod[i].bestPct = pct; mod[i].bestText = score + '/' + total; }
+      if (passed(score, total)) mod[i].passed = true;
+    } else if (type === 'practice' && i >= 0) {
+      mod[i].practice = true;
+    }
+  });
+  let testPoints = 0, practicePoints = 0, projectPoints = 0, practices = 0, done = 0;
+  const testPer = CONFIG.POINTS.TESTS / MODULES.length;
+  const modCells = [];
+  MODULES.forEach(function (m, i) {
+    const s = mod[i];
+    if (s.bestPct >= 0) testPoints += s.bestPct / 100 * testPer;
+    if (s.practice) {
+      practices++;
+      const max = practiceMax(!!m.project);
+      const key = email + '|' + m.roman;
+      const given = Object.prototype.hasOwnProperty.call(manual, key)
+        ? Math.max(0, Math.min(max, manual[key])) : max * CONFIG.PRACTICE_AUTO_FRACTION;
+      if (m.project) projectPoints += given; else practicePoints += given;
+    } else {
+      // Практика жок болсо да, мугалим упай койсо эсепке алынат.
+      const key = email + '|' + m.roman;
+      if (Object.prototype.hasOwnProperty.call(manual, key)) {
+        const max = practiceMax(!!m.project);
+        const given = Math.max(0, Math.min(max, manual[key]));
+        if (m.project) projectPoints += given; else practicePoints += given;
+      }
+    }
+    const complete = s.passed && s.practice;
+    if (complete) done++;
+    let status = '—';
+    if (complete) status = '✓ Бүттү';
+    else if (s.passed) status = 'Тест өттү (практика жок)';
+    else if (s.practice) status = 'Практика бар (тест өтө элек)';
+    else if (s.attempts) status = 'Жүрүүдө';
+    modCells.push(s.bestText || '—', s.attempts, status);
+  });
+  const total = round1(testPoints + practicePoints + projectPoints);
+  const hasWork = all.length > 0 || practices > 0;
+  const finished = done >= CONFIG.REQUIRED_MODULES;
+  const average = all.length ? Math.round(all.reduce(function (a, b) { return a + b; }, 0) / all.length) : '';
+  return {
+    logins: logins, lectures: lectures, last: last, certificate: certificate, modCells: modCells,
+    practices: practices, done: done, average: average, minutes: Math.round(seconds / 60),
+    testPoints: round1(testPoints), practicePoints: round1(practicePoints), projectPoints: round1(projectPoints),
+    total: total, current: hasWork ? gradeFor(total) : '', final: finished ? gradeFor(total) : '—',
+    state: finished ? 'Бүттү' : (hasWork || logins || lectures) ? 'Жүрүүдө' : 'Башталган жок',
+  };
+}
+
+function progressRow(participantValues, result, rowNumber) {
+  const reg = participantValues[0];
+  const emailCell = 'C' + rowNumber;
+  const lookup = 'INDEX(' + PARTICIPANTS + '!I:I,MATCH(' + emailCell + ',' + PARTICIPANTS + '!D:D,0))';
+  // Бош абал — эски катар, сайтта «уруксат берилди» катары окулат.
+  const statusFormula = '=IFERROR(IF(' + lookup + '="","' + STATUS_APPROVED + '",' + lookup + '),"")';
+  const last = result.last || participantValues[7] || '';
+  const row = [
+    participantValues[1], participantValues[2], participantValues[3], reg, statusFormula,
+    last, result.logins, result.lectures,
+  ].concat(result.modCells, [
+    result.practices + '/' + MODULES.length, result.done + '/' + MODULES.length, result.average,
+    result.minutes, result.testPoints, result.practicePoints, result.projectPoints, result.total,
+    result.current, result.final, result.state, result.certificate || '', new Date(),
+  ]);
+  return row;
+}
+
+/** Катарларды бир жолу жазат (setValues формулаларды да кабыл алат). */
+function writeProgressRows(sheet, startRow, rows) {
+  if (!rows.length) return;
+  sheet.getRange(startRow, 1, rows.length, rows[0].length).setValues(rows);
+}
+
+function readActivityRows() {
+  const sheet = ensureActivitySheet();
+  if (sheet.getLastRow() < 2) return [];
+  return sheet.getRange(2, 1, sheet.getLastRow() - 1, ACTIVITY_HEADERS.length).getValues();
+}
+
+/** Бир катышуучунун «Прогресс» катарын жаңыртат (сайттан ар бир жаңы аракет келгенде чакырылат). */
+function updateProgressFor(email) {
+  email = String(email || '').trim().toLowerCase();
+  if (!email) return;
+  const progress = ensureProgressSheet();
+  const participants = book().getSheetByName(PARTICIPANTS);
+  const found = participants ? findParticipant(participants, email) : null;
+  if (!found) return;
+  const rows = readActivityRows().filter(function (r) { return String(r[A_EMAIL - 1]).toLowerCase() === email; });
+  let rowNumber = 0;
+  if (progress.getLastRow() > 1) {
+    const emails = progress.getRange(2, 3, progress.getLastRow() - 1, 1).getValues();
+    for (let i = 0; i < emails.length; i++) {
+      if (String(emails[i][0]).trim().toLowerCase() === email) { rowNumber = i + 2; break; }
+    }
+  }
+  if (!rowNumber) rowNumber = progress.getLastRow() + 1;
+  const result = computeProgress(rows, readManual(), email);
+  writeProgressRows(progress, rowNumber, [progressRow(found.values, result, rowNumber)]);
+}
+
+/** Бардык катышуучулардын «Прогресс» барагын нөлдөн кайра эсептейт. */
+function rebuildProgress() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const progress = ensureProgressSheet();
+    const participants = book().getSheetByName(PARTICIPANTS);
+    if (!participants || participants.getLastRow() < 2) return;
+    const people = participants.getRange(2, 1, participants.getLastRow() - 1, 11).getValues();
+    const rows = readActivityRows();
+    const byEmail = {};
+    rows.forEach(function (r) {
+      const e = String(r[A_EMAIL - 1]).trim().toLowerCase();
+      (byEmail[e] = byEmail[e] || []).push(r);
+    });
+    const manual = readManual();
+    if (progress.getLastRow() > 1) progress.getRange(2, 1, progress.getLastRow() - 1, progress.getMaxColumns()).clearContent();
+    const seen = {};
+    const out = [];
+    people.forEach(function (p) {
+      const email = String(p[3] || '').trim().toLowerCase();
+      if (!email || seen[email]) return;
+      seen[email] = true;
+      const result = computeProgress(byEmail[email] || [], manual, email);
+      out.push(progressRow(p, result, out.length + 2));
+    });
+    writeProgressRows(progress, 2, out);
+    applyProgressFormat(progress);
+  } finally {
+    lock.releaseLock();
+  }
 }
