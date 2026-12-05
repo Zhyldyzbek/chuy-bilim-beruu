@@ -48,6 +48,7 @@ const REGISTRATION_COLUMN = 11;
 const REGISTRATION_HEADER = 'Каттоо нускасы';
 
 function doPost(e) {
+  if (e && e.parameter && e.parameter.course === 'informatics') return recordInformaticsActivity(e);
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -96,6 +97,7 @@ function doPost(e) {
 
 function doGet(e) {
   const params = e && e.parameter ? e.parameter : {};
+  if (params.course === 'informatics') return readInformaticsReceipt(params);
   const callback = String(params.callback || '');
   if (params.action === 'reset') {
     const result = readReset(params);
@@ -952,13 +954,12 @@ function computeProgress(rows, manual, email) {
 
 function progressRow(participantValues, result, rowNumber) {
   const reg = participantValues[0];
-  const emailCell = 'C' + rowNumber;
-  const lookup = 'INDEX(' + PARTICIPANTS + '!I:I,MATCH(' + emailCell + ',' + PARTICIPANTS + '!D:D,0))';
+  // Формула эмес, даяр текст: орус/кыргыз локалында да «#ERROR!» чыкпайт.
   // Бош абал — эски катар, сайтта «уруксат берилди» катары окулат.
-  const statusFormula = '=IFERROR(IF(' + lookup + '="","' + STATUS_APPROVED + '",' + lookup + '),"")';
+  const status = String(participantValues[STATUS_COLUMN - 1] || '').trim() || STATUS_APPROVED;
   const last = result.last || participantValues[7] || '';
   const row = [
-    participantValues[1], participantValues[2], participantValues[3], reg, statusFormula,
+    participantValues[1], participantValues[2], participantValues[3], reg, status,
     last, result.logins, result.lectures,
   ].concat(result.modCells, [
     result.practices + '/' + MODULES.length, result.done + '/' + MODULES.length, result.average,
@@ -980,6 +981,27 @@ function readActivityRows() {
   return sheet.getRange(2, 1, sheet.getLastRow() - 1, ACTIVITY_HEADERS.length).getValues();
 }
 
+/**
+ * «Прогресс» барагынын E тилкесин (Кирүү абалы) «Катышуучулар» барагындагы I тилкеден жаңыртат.
+ * Администратор абалды өзгөрткөндөн кийин да бул кийинки окуяда же кайра эсептөөдө көрүнөт.
+ */
+function syncProgressStatuses() {
+  const progress = book().getSheetByName(PROGRESS);
+  const participants = book().getSheetByName(PARTICIPANTS);
+  if (!progress || !participants || progress.getLastRow() < 2 || participants.getLastRow() < 2) return;
+  const map = {};
+  participants.getRange(2, 1, participants.getLastRow() - 1, STATUS_COLUMN).getValues().forEach(function (r) {
+    const email = String(r[3] || '').trim().toLowerCase();
+    if (email && !map[email]) map[email] = String(r[STATUS_COLUMN - 1] || '').trim() || STATUS_APPROVED;
+  });
+  const count = progress.getLastRow() - 1;
+  const emails = progress.getRange(2, 3, count, 1).getValues();
+  const values = emails.map(function (r) {
+    return [map[String(r[0] || '').trim().toLowerCase()] || ''];
+  });
+  progress.getRange(2, pcol('status'), count, 1).setNumberFormat('@').setValues(values);
+}
+
 /** Бир катышуучунун «Прогресс» катарын жаңыртат (сайттан ар бир жаңы аракет келгенде чакырылат). */
 function updateProgressFor(email) {
   email = String(email || '').trim().toLowerCase();
@@ -999,6 +1021,7 @@ function updateProgressFor(email) {
   if (!rowNumber) rowNumber = progress.getLastRow() + 1;
   const result = computeProgress(rows, readManual(), email);
   writeProgressRows(progress, rowNumber, [progressRow(found.values, result, rowNumber)]);
+  safely(syncProgressStatuses);
 }
 
 /** Бардык катышуучулардын «Прогресс» барагын нөлдөн кайра эсептейт. */
@@ -1029,7 +1052,65 @@ function rebuildProgress() {
     });
     writeProgressRows(progress, 2, out);
     applyProgressFormat(progress);
+    safely(syncProgressStatuses);
   } finally {
     lock.releaseLock();
   }
+}
+
+/**
+ * Бир жолу колдонулат. Өзү иштебейт — редактордон гана чакырыңыз.
+ * 2026-12-05 23:26 (Asia/Bishkek) кийин тарых журналына жаңылыш түшкөн
+ * информатика жазууларын ТИЗМЕЛЕЙТ (логго жазат). Эч нерсени өчүрбөйт жана өзгөртпөйт.
+ */
+function repairMisroutedInformatics_() {
+  const cutoff = new Date('2026-12-05T23:26:00+06:00');
+  const idLooks = function (id) {
+    return /^(read:|quiz:|course-practice-|python:)/.test(String(id || ''));
+  };
+  const later = function (value) {
+    const d = value instanceof Date ? value : new Date(value);
+    return !isNaN(d.getTime()) && d.getTime() >= cutoff.getTime();
+  };
+  const ss = book();
+  const lines = [];
+  const emails = {};
+  function add(sheetName, row, text) {
+    lines.push(sheetName + '!' + row + ': ' + text);
+  }
+  const tasks = ss.getSheetByName(TASKS);
+  if (tasks && tasks.getLastRow() > 1) {
+    const values = tasks.getRange(2, 1, tasks.getLastRow() - 1, 8).getValues();
+    values.forEach(function (r, i) {
+      if (later(r[0]) && idLooks(r[7])) {
+        add(TASKS, i + 2, [r[0], r[1], r[2], r[3], r[4], r[7]].join(' | '));
+        emails[String(r[2] || '').trim().toLowerCase()] = true;
+      }
+    });
+  }
+  const activity = ss.getSheetByName(ACTIVITY);
+  if (activity && activity.getLastRow() > 1) {
+    const values = activity.getRange(2, 1, activity.getLastRow() - 1, ACTIVITY_HEADERS.length).getValues();
+    values.forEach(function (r, i) {
+      const id = r[A_ID - 1];
+      const when = r[A_TIME - 1] || r[A_RECEIVED - 1];
+      if (later(when) && idLooks(id)) {
+        add(ACTIVITY, i + 2, [when, r[A_NAME - 1], r[A_EMAIL - 1], id].join(' | '));
+        emails[String(r[A_EMAIL - 1] || '').trim().toLowerCase()] = true;
+      }
+    });
+  }
+  const people = ss.getSheetByName(PARTICIPANTS);
+  if (people && people.getLastRow() > 1) {
+    const values = people.getRange(2, 1, people.getLastRow() - 1, 11).getValues();
+    values.forEach(function (r, i) {
+      const email = String(r[3] || '').trim().toLowerCase();
+      const when = r[0] || r[7];
+      if (email && emails[email] && later(when)) {
+        add(PARTICIPANTS, i + 2, [r[0], r[1], email, r[7], r[8]].join(' | '));
+      }
+    });
+  }
+  Logger.log('Жаңылыш информатика жазуулары (' + lines.length + '):\n' + (lines.join('\n') || 'жок'));
+  return lines;
 }
