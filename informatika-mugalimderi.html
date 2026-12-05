@@ -37,11 +37,12 @@ button:disabled { cursor:wait; opacity:.65; }
 .global-header { background:var(--navy); color:#FFFFFF; border-bottom:1px solid #477cd0; }
 .global-header :focus-visible { outline-color:var(--sky); }
 .header-inner { min-height:72px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
-.wordmark { display:flex; align-items:center; gap:12px; text-decoration:none; color:inherit; }
+.wordmark { display:flex; align-items:center; gap:12px; min-width:0; text-decoration:none; color:inherit; }
 .mark { display:grid; place-items:center; width:41px; height:41px; flex:0 0 auto; border-radius:11px; background:var(--sky); color:#112d64; font:750 15px/1 ui-monospace,monospace; }
 .wordmark b,.wordmark small { display:block; }
 .wordmark b { font-size:16px; line-height:1.25; }
 .wordmark small { font-size:14px; color:#dbeafe; }
+.wordmark .brand-ministry { margin-bottom:3px; color:#bae6fd; font-size:.8rem; font-weight:650; line-height:1.3; }
 .head-controls,.actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
 .segmented { display:inline-flex; padding:3px; gap:3px; border:1px solid var(--line); border-radius:10px; background:var(--soft); }
 .segmented button { padding:6px 10px; border:0; border-radius:7px; background:transparent; color:var(--muted); font-size:14px; font-weight:700; }
@@ -101,9 +102,6 @@ textarea { resize:vertical; }
 .entry-meta .meta-item { border-inline-start:4px solid var(--sky); }
 .entry-meta .meta-item b { color:var(--accent); font-variant-numeric:tabular-nums; }
 .footer { padding:25px 0; border-top:1px solid #477cd0; background:var(--navy); color:#eff6ff; font-size:.875rem; }
-.footer-inner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 24px; }
-.footer a { display:inline-flex; align-items:center; min-height:44px; color:inherit; font-weight:700; text-underline-offset:3px; }
-.footer a:hover { color:var(--sky); }
 .landing-program { scroll-margin-top:12px; padding:32px 0 38px; background:var(--soft); border-block:1px solid var(--line); }
 .landing-program h2,.section-heading h2 { margin:0 0 6px; }
 .curriculum-grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr)); margin-top:16px; }
@@ -214,7 +212,11 @@ pre.lesson-code { background:#142951; color:#e0f2fe; border:1px solid #5174b9; b
     <div class="container header-inner">
       <a class="wordmark" id="brandHome" href="#top">
         <span class="mark" aria-hidden="true">&lt;/&gt;</span>
-        <span><b data-copy="institute">Чүй облустук билим берүү институту</b><small data-copy="title">Информатика мугалимдеринин курсу</small></span>
+        <span>
+          <small class="brand-ministry" data-copy="ministry">Кыргыз Республикасынын Агартуу министрлиги</small>
+          <b data-copy="institute">Чүй облустук билим берүү институту</b>
+          <small data-copy="title">Информатика мугалимдеринин курсу</small>
+        </span>
       </a>
       <div class="head-controls">
         <div class="segmented" role="group" aria-label="Тил / Язык">
@@ -265,9 +267,9 @@ pre.lesson-code { background:#142951; color:#e0f2fe; border:1px solid #5174b9; b
           <label class="field"><span data-copy="email">Электрондук почта</span><input name="email" autocomplete="email" type="email" maxlength="254" required></label>
           <label class="field"><span data-copy="newPassword">Жаңы сыр сөз</span><input name="password" autocomplete="new-password" type="password" minlength="8" maxlength="256" required></label>
           <label class="field"><span data-copy="confirmPassword">Сыр сөздү кайталаңыз</span><input name="confirm" autocomplete="new-password" type="password" minlength="8" maxlength="256" required></label>
+          <p class="muted subtle" id="authStorage"></p>
           <button type="submit" class="btn" data-copy="registerCta">Курска катталуу</button>
         </form>
-        <p class="muted subtle" id="authStorage" style="margin-top:14px"></p>
       </section>
     </div>
       <div class="entry-meta" id="landingMetrics"></div>
@@ -294,10 +296,7 @@ pre.lesson-code { background:#142951; color:#e0f2fe; border:1px solid #5174b9; b
     </div>
   </main>
   <footer class="footer">
-    <div class="container footer-inner">
-      <span data-copy="footer">ЧОББИ · Информатика мугалимдеринин кесиптик өнүгүү курсу</span>
-      <a id="feedbackLink" href="https://docs.google.com/forms/d/e/1FAIpQLSdaSwB33DPtLxRcTEe-6LnMTXIMGcX0jPTyhNa4gZiuXN-Gig/viewform" target="_blank" rel="noopener noreferrer" data-copy="feedback">Кайтарым байланыш</a>
-    </div>
+    <div class="container" data-copy="footer">ЧОББИ · Информатика мугалимдеринин кесиптик өнүгүү курсу</div>
   </footer>
   <dialog class="panel recovery-dialog" id="recoveryDialog" aria-labelledby="recoveryTitle">
     <h2 id="recoveryTitle" data-copy="recoverTitle"></h2>
@@ -451,6 +450,7 @@ const methods = [
 ];
 
 const labels = {
+  ministry:bi('Кыргыз Республикасынын Агартуу министрлиги','Министерство просвещения Кыргызской Республики'),
   institute:bi('Чүй облустук билим берүү институту','Чуйский областной институт образования'),
   title:bi('Информатика мугалимдеринин курсу','Курс для учителей информатики'),
   heroLabel:bi('Мугалимдердин кесиптик өнүгүүсү','Профессиональное развитие учителей'),
@@ -1273,6 +1273,7 @@ function readActivityReceipt(receipt) {
 const $ = id => document.getElementById(id);
 const storage = {accounts:'informatics.accounts.v1', session:'informatics.session.v1', theme:'informatics.theme.v1', language:'informatics.language.v1'};
 const courseNav = ['home','program','standards','methods','resources','modules','pythonCourse','assessment','results','feedback','settings'];
+const courseFeedbackUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSdaSwB33DPtLxRcTEe-6LnMTXIMGcX0jPTyhNa4gZiuXN-Gig/viewform';
 const serverMode = document.querySelector('meta[name="history-mode"]').content === 'server';
 const adminEntry = serverMode && /^\/admin\/?$/.test(location.pathname);
 const active = {lang:localStorage.getItem(storage.language) === 'ru' ? 'ru' : 'ky', dark:localStorage.getItem(storage.theme) === 'dark',
@@ -1773,7 +1774,7 @@ function renderContent() {
     modules.map(unit=>[copy(unit.title),t(status(unit.id)),active.progress.modules[unit.id] ? String(active.progress.modules[unit.id].best)+'/5':'—']))),
     card(t('pythonCourse'),textLine(t('pythonProgress')+' · '+pythonCount()),button(t('pythonCourse'),openPythonCourse,'btn secondary small'))];
   if (active.view === 'feedback') return node('div',{class:'panel stack'},textLine(t('feedbackIntro')),
-    node('a',{class:'btn',href:$('feedbackLink').href,target:'_blank',rel:'noopener noreferrer'},t('openFeedback')));
+    node('a',{class:'btn',href:courseFeedbackUrl,target:'_blank',rel:'noopener noreferrer'},t('openFeedback')));
   if (active.view === 'settings') return renderSettings();
   return renderAdmin();
 }
