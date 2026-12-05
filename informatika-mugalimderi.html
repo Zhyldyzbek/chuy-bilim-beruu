@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="ky">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="history-mode" content="local">
+  <meta name="theme-color" content="#f3f6fa">
+  <meta name="description" content="Информатика мугалимдеринин кесиптик өнүгүү курсу. Окуу модулдары, схемалар, практикалык иштер жана тесттер.">
+  <title>Информатика мугалимдеринин курсу</title>
+  <style>:root {
+  color-scheme: light;
+  --page:#f3f6fa; --paper:#fff; --ink:#142139; --muted:#53647d; --line:#d9e2ed;
+  --soft:#edf4fa; --accent:#0b6275; --primary:#0e6578; --on-primary:#fff;
+  --focus:#097d94; --error:#a72642; --success:#17684b; --shadow:0 16px 42px #182e4912;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --page:#212938; --paper:#2b3648; --ink:#f0f5ff; --muted:#bdcbe0; --line:#516078;
+  --soft:#37455b; --accent:#9bd9ed; --primary:#a4dfe9; --on-primary:#112c3a;
+  --focus:#b8e5f6; --error:#ffc1cd; --success:#b8efce; --shadow:0 16px 36px #0c142c42;
+}
+*, *::before, *::after { box-sizing:border-box; }
+[hidden] { display:none!important; }
+body { margin:0; color:var(--ink); background:var(--page); font-size:16px; line-height:1.55; }
+a { color:var(--accent); text-underline-offset:3px; }
+h1,h2,h3,p { margin:0; }
+h1,h2,h3 { line-height:1.16; letter-spacing:-.024em; }
+button,input,select,textarea { font:inherit; }
+button { cursor:pointer; }
+button:disabled { cursor:wait; opacity:.65; }
+:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+.container { width:min(1240px,calc(100% - 56px)); margin-inline:auto; }
+.global-header { background:var(--paper); border-bottom:1px solid var(--line); }
+.header-inner { min-height:76px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.wordmark { display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink); }
+.mark { display:grid; place-items:center; width:41px; height:41px; flex:0 0 auto; border-radius:12px; background:#123849; color:#b5eef4; font:700 15px/1 ui-monospace,monospace; }
+.wordmark b,.wordmark small { display:block; }
+.wordmark b { font-size:16px; line-height:1.25; }
+.wordmark small { font-size:13px; color:var(--muted); }
+.head-controls,.actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.segmented { display:inline-flex; padding:3px; gap:3px; border:1px solid var(--line); border-radius:10px; background:var(--soft); }
+.segmented button { padding:6px 10px; border:0; border-radius:7px; background:transparent; color:var(--muted); font-size:14px; font-weight:700; }
+.segmented button[aria-pressed=true] { background:var(--paper); color:var(--accent); box-shadow:0 1px 4px #17294317; }
+.theme { width:40px; height:40px; border:1px solid var(--line); border-radius:10px; background:var(--paper); color:var(--ink); font-size:19px; }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; border:1px solid transparent; border-radius:10px; padding:9px 16px; color:var(--on-primary); background:var(--primary); font-weight:700; text-decoration:none; }
+.btn:hover { filter:brightness(1.07); }
+.btn.secondary { color:var(--accent); background:var(--paper); border-color:var(--line); }
+.btn.small { min-height:38px; padding:7px 12px; font-size:14px; }
+.link-btn { color:var(--accent); padding:0; background:none; border:0; text-align:start; text-decoration:underline; text-underline-offset:3px; }
+.entry { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(340px, .94fr); gap:24px; padding-block:38px 28px; align-items:stretch; }
+.hero { position:relative; isolation:isolate; overflow:hidden; padding:clamp(22px,5vw,60px); border-radius:24px; background:#101e35; color:#f4f8ff; }
+.hero::before { content:""; position:absolute; inset:0; z-index:-1; background:radial-gradient(ellipse at 90% 70%,#16708566,transparent 60%),repeating-linear-gradient(0deg,transparent 0 31px,#c7e9fa12 32px 33px),repeating-linear-gradient(90deg,transparent 0 31px,#c7e9fa12 32px 33px); mask-image:linear-gradient(125deg,transparent,#000 60%); }
+.hero .eyebrow { color:#a6e7ed; }
+.eyebrow { font-size:.83rem; font-weight:750; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); }
+.hero h1 { font-size:clamp(2.15rem,4.65vw,4.15rem); letter-spacing:-.065em; max-width:18ch; margin:13px 0 16px; }
+.hero p { max-width:51ch; color:#c7d7ed; }
+.hero .actions { margin-top:23px; }
+.hero .btn { background:#b2edf0; color:#102f3e; }
+.hero .btn.secondary { background:none; border-color:#8dc9da8f; color:#f1f8ff; }
+.hero-example { margin-top:32px; width:min(100%,440px); border:1px solid #7faad060; border-radius:13px; overflow:hidden; background:#0c172bdb; transform:rotate(-2deg); box-shadow:0 18px 38px #07132470; }
+.code-head { padding:9px 15px; display:flex; justify-content:space-between; gap:10px; color:#a6c4de; border-bottom:1px solid #4c6d88; font:500 .8rem/1.3 ui-monospace,monospace; }
+.code-head .code-dots { letter-spacing:.23em; color:#8bdfde; }
+.hero-example pre { margin:0; padding:15px; overflow:auto; color:#e0f1ff; font:500 clamp(.78rem,1.35vw,.94rem)/1.55 ui-monospace,monospace; }
+.hero-example code em { font-style:normal; color:#ffc395; }
+.hero-example code strong { font-weight:500; color:#a2e4e4; }
+.auth { border-top:3px solid var(--accent); align-self:stretch; }
+.panel { padding:clamp(17px,3.2vw,28px); border:1px solid var(--line); border-radius:18px; background:var(--paper); box-shadow:var(--shadow); min-width:0; }
+.auth.panel { border-top:3px solid var(--accent); }
+.auth-tabs { display:grid; grid-template-columns:repeat(2,1fr); margin-bottom:19px; }
+.auth-tabs button { min-height:39px; }
+.auth h2 { font-size:1.67rem; margin-bottom:7px; }
+.muted { color:var(--muted); }
+.form { display:grid; gap:13px; margin-top:19px; }
+.field { display:grid; gap:5px; font-size:.9rem; font-weight:700; }
+.field :is(input,textarea,select), .tool-input { width:100%; min-width:0; padding:9px 11px; min-height:43px; border:1px solid var(--line); border-radius:9px; background:var(--soft); color:var(--ink); }
+textarea { resize:vertical; }
+.notice:empty { display:none; }
+.notice { margin-block:10px 0; color:var(--error); font-size:.91rem; }
+.notice[data-ok=true] { color:var(--success); }
+.subtle { font-size:.86rem; }
+.entry-meta { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:35px; }
+.meta-item { min-width:0; padding:16px; border:1px solid var(--line); border-radius:13px; background:var(--paper); }
+.meta-item b { display:block; color:var(--accent); font-size:1.25rem; }
+.footer { margin-top:30px; padding:24px 0; border-top:1px solid var(--line); color:var(--muted); font-size:.86rem; }
+.landing-program { scroll-margin-top:12px; }
+.landing-program h2,.section-heading h2 { margin:0 0 6px; }
+.curriculum-grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr)); margin-top:16px; }
+.course-card { padding:17px; border-radius:13px; border:1px solid var(--line); background:var(--paper); min-width:0; }
+.course-card h3 { margin:9px 0 6px; }
+.course-card p { font-size:.94rem; }
+.course-card .btn { margin-top:11px; }
+.app-layout { display:grid; grid-template-columns:250px minmax(0,1fr); gap:23px; padding-block:26px 12px; align-items:start; }
+.sidebar { min-width:0; border:1px solid var(--line); border-radius:16px; padding:12px; background:var(--paper); }
+.app-layout > div { min-width:0; }
+.sidebar nav { display:grid; gap:3px; }
+.sidebar button { border:0; text-align:start; background:transparent; color:var(--ink); font-weight:650; padding:10px; border-radius:8px; font-size:.93rem; }
+.sidebar button[aria-current=page],.sidebar button:hover { color:var(--accent); background:var(--soft); }
+.progress-aside { margin:12px 8px 3px; border-top:1px solid var(--line); padding-top:13px; }
+progress { width:100%; height:13px; accent-color:var(--primary); }
+.dashboard-head { margin-bottom:15px; display:flex; justify-content:space-between; gap:12px; align-items:center; }
+.dashboard-head h1 { font-size:clamp(1.65rem,3vw,2.35rem); }
+.view { display:grid; gap:14px; min-width:0; }
+.workspace-hero { padding:25px; border-radius:16px; color:#f2f7ff; background:linear-gradient(120deg,#14213d,#184b60); }
+.workspace-hero h2 { font-size:clamp(1.5rem,3vw,2.5rem); margin:6px 0 8px; }
+.workspace-hero p,.workspace-hero .eyebrow { color:#c0e9f3; }
+.workspace-hero .actions { margin-top:16px; }
+.workspace-hero .btn { background:#b2edf0; color:#102f3e; }
+.columns { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr)); gap:13px; }
+.tag { display:inline-block; color:var(--accent); background:var(--soft); border:1px solid var(--line); padding:2px 8px; border-radius:7px; font-weight:720; font-size:.8rem; }
+.stack > * + * { margin-top:10px; }
+.visual { margin:0; padding:16px; min-width:0; border-radius:13px; border:1px solid var(--line); background:var(--soft); }
+.visual figcaption { font-weight:760; margin-bottom:11px; }
+.flow { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)); gap:8px; counter-reset:step; }
+.flow li { border-inline-start:3px solid var(--accent); background:var(--paper); padding:10px; border-radius:8px; counter-increment:step; }
+.flow b { display:block; }
+.flow b::before { content:counter(step) ". "; color:var(--accent); }
+.flow span { color:var(--muted); font-size:.89rem; }
+.table-scroll { overflow:auto; width:100%; }
+table { width:100%; border-collapse:collapse; }
+th,td { text-align:start; vertical-align:top; padding:8px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+thead th { color:var(--accent); background:var(--paper); }
+.chart-list { margin:12px 0 0; padding:0; list-style:none; }
+.chart-list li { display:grid; grid-template-columns:minmax(70px,1fr) minmax(80px,3fr) 3ch; align-items:center; gap:8px; margin-bottom:7px; }
+.bar-track { display:block; height:11px; background:var(--paper); border-radius:8px; }
+.bar-track i { display:block; background:var(--accent); height:100%; border-radius:8px; }
+.lesson h2 { font-size:clamp(1.45rem,3vw,2rem); }
+.lesson p,.lesson ul,.lesson ol { margin-block:0; }
+.lesson section { scroll-margin-top:15px; }
+summary { cursor:pointer; font-weight:700; color:var(--accent); }
+details[open] summary { margin-bottom:8px; }
+.source-list { padding-inline-start:19px; }
+pre.lesson-code { background:#14223b; color:#d9f8fb; border-radius:10px; padding:14px; max-width:100%; overflow:auto; white-space:pre; margin:0; }
+.choices { display:grid; gap:7px; margin-top:9px; }
+.choice { text-align:start; border:1px solid var(--line); border-radius:9px; padding:9px 11px; color:var(--ink); background:var(--paper); }
+.choice[aria-pressed=true] { border-color:var(--accent); background:var(--soft); }
+.choice.correct { border-color:var(--success); color:var(--success); }
+.choice.wrong { border-color:var(--error); color:var(--error); }
+.choice:disabled { opacity:1; cursor:default; }
+.quiz-feedback { color:var(--muted); min-height:1.5em; }
+.quiz-feedback[data-result=correct] { color:var(--success); }
+.quiz-feedback[data-result=wrong] { color:var(--error); }
+.score-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr)); gap:10px; }
+.score-cards b { display:block; font-size:1.6rem; }
+.recovery-dialog { color:var(--ink); width:min(500px,calc(100% - 28px)); }
+.recovery-dialog::backdrop { background:#101b308f; }
+.profile-panel { max-width:660px; }
+.admin-table { min-width:630px; }
+.admin-row-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.admin-work { white-space:pre-wrap; overflow-wrap:anywhere; }
+@media (max-width:900px) {
+  .app-layout { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .sidebar nav { display:flex; overflow:auto; }
+  .sidebar button { flex:0 0 auto; white-space:nowrap; }
+  .progress-aside { display:none; }
+}
+@media (max-width:760px) {
+  .entry { grid-template-columns:1fr; gap:15px; padding-top:18px; }
+  .container { width:calc(100% - 28px); }
+  .header-inner { min-height:68px; }
+  .hero { border-radius:16px; }
+  .hero-example { transform:none; margin-top:20px; }
+}
+@media (max-width:425px) {
+  .header-inner { flex-wrap:wrap; padding-block:10px; }
+  .wordmark { gap:8px; }
+  .entry-meta { grid-template-columns:1fr; }
+  .entry-meta .meta-item { display:flex; justify-content:space-between; gap:10px; }
+  .dashboard-head { align-items:start; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html { scroll-behavior:smooth; }
+}
+</style>
+</head>
+<body>
+  <header class="global-header">
+    <div class="container header-inner">
+      <a class="wordmark" id="brandHome" href="#top">
+        <span class="mark" aria-hidden="true">&lt;/&gt;</span>
+        <span><b data-copy="institute">Чүй облустук билим берүү институту</b><small data-copy="title">Информатика мугалимдеринин курсу</small></span>
+      </a>
+      <div class="head-controls">
+        <div class="segmented" role="group" aria-label="Тил / Язык">
+          <button type="button" data-language="ky" aria-pressed="true" lang="ky">КЫРГ</button>
+          <button type="button" data-language="ru" aria-pressed="false" lang="ru">РУС</button>
+        </div>
+        <button type="button" class="theme" id="theme" aria-label="Теманы алмаштыруу">☾</button>
+        <button type="button" class="btn secondary small" id="logout" data-copy="logout" hidden></button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="landing">
+    <div class="entry" id="top">
+      <section class="hero" aria-labelledby="course-title">
+        <p class="eyebrow" data-copy="heroLabel">Мугалимдердин кесиптик өнүгүүсү</p>
+        <h1 id="course-title" data-copy="heroTitle">Информатиканы практикада үйрөтүү</h1>
+        <p data-copy="heroText">Алгоритмден веб-долбоорго чейин. Мектеп сабагында колдонууга даяр схемаларды карап, тапшырмаларды аткарыңыз.</p>
+        <div class="actions">
+          <button type="button" class="btn" id="heroRegister" data-copy="registerCta">Курска катталуу</button>
+          <a class="btn secondary" href="#program-preview" data-copy="program">Курстун программасы</a>
+        </div>
+        <figure class="hero-example">
+          <figcaption class="code-head"><span>Python · range()</span><span class="code-dots" aria-hidden="true">● ● ●</span></figcaption>
+          <pre><code><em>for</em> step <em>in</em> <strong>range</strong>(1, 4):
+    print(step)
+<span aria-hidden="true"># 1 · 2 · 3</span></code></pre>
+        </figure>
+      </section>
+      <section class="panel auth" aria-labelledby="authTitle" id="auth">
+        <div class="segmented auth-tabs" role="group" aria-label="Кирүү / Вход">
+          <button id="signInTab" type="button" data-copy="signIn" aria-pressed="true">Кирүү</button>
+          <button id="signUpTab" type="button" data-copy="register" aria-pressed="false">Катталуу</button>
+        </div>
+        <h2 id="authTitle">Жеке кабинетке кирүү</h2>
+        <p class="muted" id="authIntro"></p>
+        <p class="notice" id="authNotice" role="status"></p>
+        <form class="form" id="signInForm">
+          <label class="field"><span data-copy="loginId">Аты-жөнүңүз же электрондук почта</span><input name="identifier" autocomplete="username" minlength="2" maxlength="254" required></label>
+          <label class="field"><span data-copy="password">Сыр сөз</span><input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+          <button type="submit" class="btn" data-copy="signInCta">Кирүү жана баштоо</button>
+          <button type="button" class="link-btn" id="recoveryOpen" data-copy="forgot">Сыр сөздү унуттуңузбу?</button>
+        </form>
+        <form class="form" id="signUpForm" hidden>
+          <label class="field"><span data-copy="name">Аты-жөнү</span><input name="name" autocomplete="name" minlength="2" maxlength="120" required></label>
+          <label class="field"><span data-copy="school">Мектеп / мекеме</span><input name="school" autocomplete="organization" maxlength="160" required></label>
+          <label class="field"><span data-copy="email">Электрондук почта</span><input name="email" autocomplete="email" type="email" maxlength="254" required></label>
+          <label class="field"><span data-copy="newPassword">Жаңы сыр сөз</span><input name="password" autocomplete="new-password" type="password" minlength="8" maxlength="256" required></label>
+          <label class="field"><span data-copy="confirmPassword">Сыр сөздү кайталаңыз</span><input name="confirm" autocomplete="new-password" type="password" minlength="8" maxlength="256" required></label>
+          <button type="submit" class="btn" data-copy="registerCta">Курска катталуу</button>
+        </form>
+        <p class="muted subtle" id="authStorage" style="margin-top:14px"></p>
+      </section>
+    </div>
+    <div class="entry-meta" id="landingMetrics"></div>
+    <section class="landing-program" id="program-preview">
+      <h2 data-copy="program">Курстун программасы</h2>
+      <p class="muted" data-copy="programLead"></p>
+      <div class="curriculum-grid" id="landingProgram"></div>
+    </section>
+  </main>
+  <main class="container app-layout" id="app" hidden>
+    <aside class="sidebar"><nav id="courseNavigation" aria-label="Курстун менюсу"></nav><div class="progress-aside" id="sidebarProgress"></div></aside>
+    <div>
+      <header class="dashboard-head"><h1 id="viewTitle" tabindex="-1"></h1><span class="tag" id="accountName"></span></header>
+      <p id="syncNotice" class="notice" role="status"></p>
+      <div class="view" id="view"></div>
+    </div>
+  </main>
+  <footer class="footer"><div class="container" data-copy="footer"></div></footer>
+  <dialog class="panel recovery-dialog" id="recoveryDialog" aria-labelledby="recoveryTitle">
+    <h2 id="recoveryTitle" data-copy="recoverTitle"></h2>
+    <p id="recoveryHint" class="muted" style="margin-top:8px"></p>
+    <form class="form" id="recoveryForm">
+      <label class="field" id="recoveryEmailField"><span data-copy="email"></span><input name="email" type="email" autocomplete="username" maxlength="254"></label>
+      <label class="field"><span data-copy="recoveryCode"></span><input name="code" required maxlength="64" autocomplete="off"></label>
+      <label class="field"><span data-copy="newPassword"></span><input name="password" required type="password" maxlength="256" minlength="8" autocomplete="new-password"></label>
+      <button class="btn" type="submit" data-copy="resetPassword"></button>
+    </form>
+    <p id="recoveryError" class="notice" role="status"></p>
+    <button id="recoveryClose" type="button" class="btn secondary small" style="margin-top:12px" data-copy="close"></button>
+  </dialog>
+  <noscript>Курс JavaScript талап кылат. Для работы курса включите JavaScript.</noscript>
+  <script>const bi = (ky, ru) => ({ky, ru});
+const question = (ky, ru, correct) => ({ky, ru, correct});
+const references = {
+  standards: ['https://edu.gov.kg/legislations/30/', bi('Мамлекеттик стандарттардын каталогу', 'Каталог государственных стандартов')],
+  subject: ['https://edu.gov.kg/media/uploads/2025/10/20/advzye.pdf', bi('«Информатика» предметтик стандарты · 5–9-класс', 'Предметный стандарт «Информатика» · 5–9 классы')],
+  scratch: ['https://scratch.mit.edu/ideas', bi('Scratch · сабакка идеялар', 'Scratch · идеи для урока')],
+  python: ['https://docs.python.org/3/tutorial/controlflow.html', bi('Python · шарттар жана циклдер', 'Python · условия и циклы')],
+  sheets: ['https://support.google.com/docs/answer/3093615', bi('Google Таблицалар · AVERAGE', 'Google Таблицы · AVERAGE')],
+  html: ['https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content', bi('MDN · HTML түзүлүшү', 'MDN · структура HTML')],
+  safe: ['https://www.cisa.gov/secure-our-world', bi('CISA · санариптик коргонуу', 'CISA · защита в цифровой среде')],
+};
+
+const modules = [
+  {
+    id:'planning', time:25, label:'5–9',
+    title:bi('Стандарт жана сабакты пландоо','Стандарт и планирование урока'),
+    intro:bi('Окуу натыйжасын аткарыла турган ишке жана баалоо критерийине айландырыңыз.','Свяжите учебный результат с заданием и критерием оценки.'),
+    visual:{kind:'steps', title:bi('Сабакты пландоо схемасы','Схема планирования урока'), rows:[
+      bi(['Натыйжа','Окуучу үч кадамдуу алгоритм түзөт.'],['Результат','Ученик составляет алгоритм из трёх шагов.']),
+      bi(['Тапшырма','Роботту клеткалуу талаада максатка жеткирүү.'],['Задание','Провести робота к цели по клеткам.']),
+      bi(['Далил','Окуучу эки сыноонун жыйынтыгын көрсөтөт.'],['Доказательство','Ученик показывает результаты двух проверок.']),
+    ]},
+    notes:bi('Максатка байкала турган этиш тандаңыз. «Түшүнөт» дегендин ордуна «түзөт», «текшерет» же «түшүндүрөт» деп жазыңыз. Критерий окуучунун ошол эле аракетин бааласын.','Используйте наблюдаемое действие — составляет, проверяет или объясняет. Критерий должен оценивать то же действие, которое записано в цели.'),
+    practice:bi(['Бир сабактын максаты','Классты, теманы, бир өлчөнүүчү натыйжаны жана аны текшере турган тапшырманы жазыңыз.','Окуучунун аракетин так атаңыз. Тапшырма натыйжага туура келсин. Жооптогу бир далилди белгилеңиз.'],['Цель одного урока','Укажите класс, тему, измеримый результат и задание для проверки.','Назовите действие ученика, свяжите задание с результатом и определите одно доказательство.']),
+    refs:['standards','subject'],
+    quiz:[
+      question(['Кайсы натыйжаны текшерүүгө болот?',['Информатиканы түшүнөт','Үч кадамдуу алгоритм түзөт','Сабакты жакшы көрөт'],'Түзүлгөн алгоритмди көрүп, текшерүүгө болот.' ],['Какой результат можно проверить?',['Понимает информатику','Составляет алгоритм из трёх шагов','Любит урок'],'Готовый алгоритм можно увидеть и проверить.'],1),
+      question(['Максат «салыштырат» болсо, тапшырма кандай?',['Эки чечимди бирдей критерий менен салыштыруу','Текстти көчүрүү','Жалгыз чечимди карап чыгуу'],'Салыштыруу бирдей критерий менен жүргүзүлөт.'],['Цель — сравнить решения. Какое задание подходит?',['Сравнить два решения по одному критерию','Переписать текст','Посмотреть только одно решение'],'Сравнение требует общего критерия.'],0),
+      question(['Калыптандыруучу баалоо качан жардам берет?',['Токсон бүткөндө гана','Баалар жарыяланганда гана','Окуучу ишин жакшырта ала турган учурда'],'Кайтарым байланыш кийинки аракетти багыттайт.'],['Когда помогает формативное оценивание?',['Только в конце четверти','Только после выставления отметок','Когда ученик ещё может улучшить работу'],'Обратная связь направляет следующее действие.'],2),
+      question(['Жеткиликтүү вариант кайсы?',['Бир эле шрифт жана формат','Бирдей натыйжага кагаз же санарип курал менен жетүү','Ар бир окуучуга ар башка критерий'],'Курал өзгөрүшү мүмкүн, критерий бирдей.'],['Какой вариант доступнее?',['Только один формат и шрифт','Один результат с бумажным или цифровым инструментом','Разные критерии для каждого'],'Меняется инструмент, сохраняется общий критерий.'],1),
+      question(['Сабак соңунда эмне далил болот?',['Түзүлгөн продукт жана анын текшерүүсү','Сабактын темасы гана','Класстын тизмеси'],'Окуучунун иши натыйжаны көрсөтөт.'],['Что служит доказательством в конце урока?',['Продукт и его проверка','Только тема урока','Список класса'],'Проверяемая работа показывает результат.'],0),
+    ],
+  },
+  {
+    id:'algorithms', time:35, label:'5–7',
+    title:bi('Алгоритмдер жана Scratch','Алгоритмы и Scratch'),
+    intro:bi('Кадам, шарт жана циклди кагазда моделдеп, блоктук программага өткөрүңүз.','Смоделируйте шаги, условие и цикл на бумаге, затем перенесите их в блоки.'),
+    visual:{kind:'steps',title:bi('Роботтун маршруту','Маршрут робота'),rows:[
+      bi(['Башта','Робот баштапкы клеткада.'],['Старт','Робот на начальной клетке.']),
+      bi(['Текшер','Алдыдагы клетка бошпу?'],['Условие','Свободна ли следующая клетка?']),
+      bi(['Кайтала','Бош болсо бир кадам жыл.'],['Повтор','Если свободна, сделай шаг.']),
+      bi(['Токто','Максатка жетсе же тоскоолдук болсо.'],['Остановка','При достижении цели или препятствии.']),
+    ]},
+    notes:bi('Программаны класста ролдор менен текшериңиз. Бир окуучу команда берет, экинчиси робот болот. Анан ошол эле алгоритмди Scratch блоктору менен түзүшөт.','Проверьте алгоритм по ролям: один ученик отдаёт команды, другой выполняет их как робот. Затем соберите алгоритм из блоков Scratch.'),
+    practice:bi(['Scratch оюнунун алгоритми','Робот максатка жете турган 6–8 кадамдуу алгоритмди түзүңүз. Бир шарт жана бир цикл кошуңуз.','Башталышы менен аягы көрсөтүлсүн. Тоскоолдук бар жана жок вариантты сынаңыз.'],['Алгоритм игры в Scratch','Составьте алгоритм из 6–8 шагов, чтобы робот дошёл до цели. Добавьте условие и цикл.','Покажите начало и конец, проверьте случаи с препятствием и без него.']),
+    refs:['subject','scratch'],
+    quiz:[
+      question(['Алгоритм деген эмне?',['Так кадамдардын ирети','Жабдыктын бөлүгү','Сүрөт файлы'],'Алгоритм белгилүү тапшырманы аткарган кадамдардан турат.'],['Что такое алгоритм?',['Последовательность точных шагов','Деталь устройства','Файл изображения'],'Алгоритм описывает шаги для решения задачи.'],0),
+      question(['Кайсы блок шартты билдирет?',['10 кадам жыл','Эгер дубал болсо, токто','Үч жолу кайтала'],'«Эгер» шартка жараша аракет тандайт.'],['Какая команда задаёт условие?',['Иди 10 шагов','Если есть стена, остановись','Повтори трижды'],'Условие определяет, выполнять ли действие.'],1),
+      question(['Үч бирдей команда эмнеге алмашат?',['Сүрөткө','Жаңы өзгөрмөгө','Үч жолку циклге'],'Цикл бир аракетти белгилүү жолу кайталайт.'],['Чем заменить три одинаковые команды?',['Картинкой','Новой переменной','Циклом на три повторения'],'Цикл повторяет действие заданное число раз.'],2),
+      question(['Чектик учур кайсы?',['Робот башында эле максатта','Талаанын түсү көк','Файлдын аты Robot'],'Башында максатта болуу токтоо шартын текшерет.'],['Какой случай является граничным?',['Робот уже на цели в начале','Поле синее','Файл называется Robot'],'Этот случай проверяет условие остановки.'],0),
+      question(['Алгоритмди сынаганда эмнени жазасыз?',['Тесттин аты гана','Кирүү маалыматы жана күтүлгөн натыйжа','Компьютердин бренди'],'Күтүлгөн жана алынган натыйжаларды салыштырыңыз.'],['Что записывают при проверке алгоритма?',['Только название теста','Входные данные и ожидаемый результат','Марку компьютера'],'Сравните ожидаемый и фактический результат.'],1),
+    ],
+  },
+  {
+    id:'python',time:40,label:'7–9',
+    title:bi('Python менен программалоо','Программирование на Python'),
+    intro:bi('Шартты жана циклди кыска программа менен түшүндүрүп, чектик маанилерди сынаңыз.','Объясните условие и цикл на короткой программе, проверьте граничные значения.'),
+    visual:{kind:'code',title:bi('Упайдын абалын аныктоо','Определение результата по баллам'),code:'score = 70\nif score >= 70:\n    print("OK")\nelse:\n    print("TRY AGAIN")'},
+    notes:bi('69, 70 жана 71 маанилерин текшериңиз. «>=» белгиси 70ти да камтыйт. Окуучулар адегенде жыйынтыкты божомолдоп, андан кийин код менен салыштырсын.','Проверьте 69, 70 и 71. Оператор >= включает 70. Попросите учеников сначала предсказать вывод, затем проверить его кодом.'),
+    practice:bi(['Python’до чектик сыноо','Үч тест маанисин тандап, ар бири үчүн күтүлгөн жыйынтыкты жазыңыз. Андан соң кодду 80 упайлык шартка өзгөртүңүз.','79, 80 жана 81 үчүн күтүлгөн жыйынтыкты жана шарттын жаңы сабын көрсөтүңүз.'],['Граничные тесты на Python','Выберите три тестовых значения, предскажите вывод, затем измените порог на 80 баллов.','Укажите новый оператор условия и ожидаемый вывод для 79, 80 и 81.']),
+    refs:['subject','python'],
+    quiz:[
+      question(['score = 70 болгондо эмне чыгат?',['TRY AGAIN','OK','Эч нерсе чыкпайт'],'70 >= 70 шарты чын.'],['Что выведет программа при score = 70?',['TRY AGAIN','OK','Ничего'],'Условие 70 >= 70 истинно.'],1),
+      question(['range(1, 4) кандай маанилерди берет?',['1, 2, 3','1, 2, 3, 4','0, 1, 2, 3'],'Акыркы чек кирбейт.'],['Какие значения даёт range(1, 4)?',['1, 2, 3','1, 2, 3, 4','0, 1, 2, 3'],'Правая граница не включается.'],0),
+      question(['Python’до ичкери чегинүү эмне үчүн керек?',['Файлдын атын коюу үчүн','Кодду боёо үчүн','Блоктогу командаларды аныктоо үчүн'],'Чегинүү кайсы команда шартка же циклге тиешелүү экенин көрсөтөт.'],['Зачем Python нужны отступы?',['Для названия файла','Для раскраски текста','Для определения команд внутри блока'],'Отступ показывает принадлежность команды к блоку.'],2),
+      question(['Кайсы сыноо чектик маанини жакшы текшерет?',['10, 20, 30','69, 70, 71','1, 2, 3'],'Чектен төмөн, чекке тең жана жогору учурлар бар.'],['Какой набор лучше проверяет границу?',['10, 20, 30','69, 70, 71','1, 2, 3'],'Проверены значения ниже, на границе и выше неё.'],1),
+      question(['Теңдикти текшерүүчү белги кайсы?',['==','=','>='],'Дайындоо үчүн =, теңдикти салыштыруу үчүн == колдонулат.'],['Какой оператор проверяет равенство?',['==','=','>='],'Присваивание использует =, сравнение равенства использует ==.'],0),
+    ],
+  },
+  {
+    id:'data',time:35,label:'6–9',
+    title:bi('Таблицалар жана маалымат талдоо','Таблицы и анализ данных'),
+    intro:bi('Окуу үчүн түзүлгөн маалыматтан формула, диаграмма жана далилдүү жыйынтык чыгарыңыз.','По учебным данным постройте диаграмму, примените формулу и сделайте обоснованный вывод.'),
+    visual:{kind:'chart',title:bi('Ийримдеги катышуу · үлгү маалымат','Посещения кружка · учебные данные'),head:bi(['Жума','Катышуу саны'],['Неделя','Посещения']),rows:[
+      bi(['1-жума',8],['Неделя 1',8]),bi(['2-жума',12],['Неделя 2',12]),bi(['3-жума',10],['Неделя 3',10]),
+    ]},
+    notes:bi('B2:B4 диапазонунда 8, 12, 10 болсо, =AVERAGE(B2:B4) 10 берет. Сандар катышуулардын саны. Бир эле окуучу бир нече жума келген болушу мүмкүн.','Если в B2:B4 стоят 8, 12 и 10, формула =AVERAGE(B2:B4) возвращает 10. Это посещения: один ученик мог прийти на несколько занятий.'),
+    practice:bi(['Таблица жана диаграмма түзүү','Үч жумалык үлгү сандарды таблицага киргизиңиз. Орточо катышууну эсептеп, эң жогорку жуманы белгилеңиз.','Диапазонду, формуланы, диаграмманын аталышын жана бир корутундуну жазыңыз.'],['Таблица и диаграмма','Внесите учебные числа за три недели. Вычислите среднее и отметьте неделю с наибольшим количеством посещений.','Укажите диапазон, формулу, заголовок диаграммы и один вывод.']),
+    refs:['subject','sheets'],
+    quiz:[
+      question(['8, 12 жана 10дун орточосу канча?',['30','12','10'],'(8 + 12 + 10) ÷ 3 = 10.'],['Чему равно среднее 8, 12 и 10?',['30','12','10'],'(8 + 12 + 10) ÷ 3 = 10.'],2),
+      question(['B2:B4 эмнени билдирет?',['B тилкесинин 2–4-катарларындагы уячалар','2–4 тилкелер','В барактын аталышы'],'Кош чекит уячалардын үзгүлтүксүз диапазонун берет.'],['Что означает B2:B4?',['Ячейки столбца B со 2-й по 4-ю строку','Столбцы 2–4','Имя листа B'],'Двоеточие задаёт непрерывный диапазон.'],0),
+      question(['Кайсы диаграмма жумаларды салыштырууга ылайык?',['Сектордук диаграмма','Мамычалуу диаграмма','Картографиялык карта'],'Мамычалар сандык көрсөткүчтөрдү катар салыштырат.'],['Как сравнить значения по неделям?',['Круговой диаграммой','Столбчатой диаграммой','Географической картой'],'Столбцы удобно сравнивать по высоте или длине.'],1),
+      question(['Кайсы жыйынтык далилдүү?',['Ар бир окуучу үч жолу келген','Катышуу жыл бою өсөт','Экинчи жумада 12 катышуу болгон'],'Таблица экинчи жумадагы санды гана ырастайт.'],['Какой вывод подтверждён данными?',['Каждый ученик пришёл три раза','Посещения растут весь год','На второй неделе было 12 посещений'],'Таблица подтверждает число за указанную неделю.'],2),
+      question(['Окуу мисалында жеке маалыматты кантип коргойсуз?',['Жасалма же жалпыланган маалымат колдоном','Аты-жөнүн баарына жиберем','Таблицаны ар ким өзгөртө алат'],'Үлгү маалымат менен да ошол эле көндүмдү үйрөтүүгө болот.'],['Как защитить личные данные в учебном примере?',['Использовать синтетические или сводные данные','Отправить всем имена','Открыть редактирование всем'],'Тот же навык можно отработать на учебных данных.'],0),
+    ],
+  },
+  {
+    id:'safety',time:30,label:'5–9',
+    title:bi('Санариптик коопсуздук жана ЖИ','Цифровая безопасность и ИИ'),
+    intro:bi('Шектүү билдирүүлөргө, жеке маалыматка жана жасалма интеллекттин жоопторуна туура мамиле кылыңыз.','Разберите безопасную реакцию на подозрительные сообщения, работу с личными данными и ответы ИИ.'),
+    visual:{kind:'steps',title:bi('Шектүү билдирүүгө жооп','Реакция на подозрительное сообщение'),rows:[
+      bi(['Токто','Билдирүүдөгү шилтемени ачпа.'],['Остановись','Не открывай ссылку из сообщения.']),
+      bi(['Текшер','Тааныш расмий байланышты колдон.'],['Проверь','Свяжись через известный официальный канал.']),
+      bi(['Билдир','Мугалимге же жооптуу кызматкерге айт.'],['Сообщи','Расскажи учителю или ответственному сотруднику.']),
+    ]},
+    notes:bi('Окуучуга узун, уникалдуу сыр сөз жана көп факторлуу текшерүү эмне берерин түшүндүрүңүз. ЖИ жообундагы сандарды, даталарды жана шилтемелерди ишенимдүү булактан текшериңиз.','Объясните пользу длинных уникальных паролей и многофакторной защиты. Проверяйте числа, даты и ссылки из ответов ИИ по надёжному источнику.'),
+    practice:bi(['Коопсуздук боюнча класстык кейс','Окуу үчүн ойдон чыгарылган шектүү билдирүүгө реакциянын үч кадамын жазыңыз. ЖИ жообун текшерүү боюнча бир эреже кошуңуз.','Расмий канал аркылуу текшерүүнү, жооптуу адамга билдирүүнү жана жеке маалыматты коргоону көрсөтүңүз.'],['Классный кейс по безопасности','Опишите три шага реакции на вымышленное подозрительное сообщение. Добавьте правило проверки ответа ИИ.','Укажите проверку по официальному каналу, сообщение ответственному и защиту личных данных.']),
+    refs:['subject','safe'],
+    quiz:[
+      question(['Шектүү шилтеме келсе алгач эмне кыласыз?',['Ачпайм жана билдирүүнү текшерем','Дароо ачам','Башка окуучуга жиберем'],'Шилтемени ачпай, жөнөтүүчүнү өзүнчө текшериңиз.'],['Что сделать сначала при подозрительной ссылке?',['Не открывать и проверить сообщение','Открыть сразу','Переслать ученику'],'Проверьте отправителя по другому каналу.'],0),
+      question(['ЖИ куралга кайсы маалыматты киргизбөө керек?',['Ойдон чыгарылган сандарды','Окуучунун аты, байланыш маалыматы жана баасын','Жалпы окуу суроосун'],'Окуучунун жеке маалыматтарын коргоңуз.'],['Какие данные нельзя вводить в общедоступный инструмент ИИ?',['Вымышленные числа','Имя ученика, контакты и оценки','Общий учебный вопрос'],'Берегите персональные данные учащихся.'],1),
+      question(['Көп факторлуу текшерүү эмнени кошот?',['Тема тандоону','Сүрөттүн сапатын','Кирүүдө кошумча ырастоону'],'Ал сыр сөздөн тышкары кошумча текшерүү берет.'],['Что даёт многофакторная аутентификация?',['Выбор темы','Качество изображения','Дополнительную проверку входа'],'Вход требует дополнительного подтверждения.'],2),
+      question(['ЖИ дайыма туурабы?',['Жообун ишенимдүү булак менен текшерүү керек','Дайыма туура','Шилтеме болсо жетиштүү'],'ЖИ жаңылыш маалымат же туура эмес шилтеме бере алат.'],['Всегда ли ИИ отвечает правильно?',['Ответ проверяют по надёжному источнику','Да, всегда','Наличия ссылки достаточно'],'ИИ может ошибаться и приводить несуществующие ссылки.'],0),
+      question(['Кайсы сыр сөз жакшыраак коргойт?',['Бир эле жөнөкөй сыр сөз','Ар кызматка узун, уникалдуу сыр сөз','Мектептин аты'],'Уникалдуу сыр сөз бир аккаунттагы көйгөйдүн башкасына өтүшүн чектейт.'],['Какой подход лучше защищает аккаунты?',['Один простой пароль везде','Длинный уникальный пароль для каждого сервиса','Название школы'],'Уникальные пароли уменьшают повторное использование при утечке.'],1),
+    ],
+  },
+  {
+    id:'project',time:45,label:'7–9',
+    title:bi('Веб жана жыйынтык долбоор','Веб и итоговый проект'),
+    intro:bi('Мектеп үчүн чакан санарип продуктту пландап, иштешин жана жеткиликтүүлүгүн текшериңиз.','Спланируйте небольшой цифровой продукт для школы и проверьте его работу и доступность.'),
+    visual:{kind:'table',title:bi('Долбоорго багыт тандаңыз','Выберите направление проекта'),head:bi(['Тема','Иш','Текшерүү'],['Тема','Продукт','Проверка']),rows:[
+      bi(['Мектеп китепканасы','HTML жана CSS барагы','Телефондон жана клавиатура менен ачуу'],['Школьная библиотека','Страница на HTML и CSS','Проверить на телефоне и с клавиатуры']),
+      bi(['Ийримдин отчёту','Таблица жана диаграмма','Формуланы кол менен текшерүү'],['Отчёт кружка','Таблица с диаграммой','Проверить формулу вручную']),
+      bi(['Окуу викторинасы','Scratch оюну','Туура жана ката жоопту сынап көрүү'],['Учебная викторина','Игра на Scratch','Проверить верный и неверный ответ']),
+    ]},
+    notes:bi('HTML мазмундун түзүлүшүн, CSS көрүнүшүн, JavaScript баскычтын жооп аракетин аныктайт. Долбоордо маалыматты аз чогултуп, көрсөтмөлөрдү текст менен да бериңиз.','HTML задаёт структуру, CSS оформление, JavaScript реакцию на действия. Собирайте минимум данных и дублируйте важные обозначения текстом.'),
+    practice:bi(['Классыңыз үчүн жыйынтык долбоор','Үч багыттын бирин тандап, класска даяр тапшырма жазыңыз. Максатты, окуучу жасай турган продуктту жана сыноо учурларын көрсөтүңүз.','Эки сыноо, бир жеткиликтүүлүк талабы жана окуучу ишин баалоочу эки критерий бериңиз.'],['Итоговый проект для класса','Выберите направление и подготовьте задание для своего класса. Укажите цель, продукт учащегося и варианты проверки.','Добавьте два теста, одно требование доступности и два критерия оценки.']),
+    refs:['subject','html','scratch'],
+    quiz:[
+      question(['HTML эмне үчүн кызмат кылат?',['Мазмундун түзүлүшүн белгилейт','Базага жазат','Сыр сөз түзөт'],'HTML баш аталыштарды, текстти жана шилтемелерди белгилейт.'],['За что отвечает HTML?',['За разметку структуры','За запись в базу','За создание паролей'],'HTML определяет заголовки, текст, ссылки и другие элементы.'],0),
+      question(['Түс менен жайгашууну кайсынысы берет?',['Python','CSS','Электрондук почта'],'CSS веб-барактын көрүнүшүн аныктайт.'],['Что задаёт цвета и расположение элементов?',['Python','CSS','Электронная почта'],'CSS отвечает за оформление страницы.'],1),
+      question(['JavaScript’тин ролу кандай?',['Текстке орфография кошот','Кагаздагы сүрөттү басат','Баскыч басылгандагы аракетти иштетет'],'JavaScript интерфейстеги аракеттерге жооп берет.'],['Чем полезен JavaScript?',['Добавляет орфографию','Печатает рисунок на бумаге','Обрабатывает нажатие кнопки'],'JavaScript реагирует на действия в интерфейсе.'],2),
+      question(['Түстөргө гана таянбоо үчүн эмне кошосуз?',['Абалды көрсөткөн текстти','Экинчи ачык түстү гана','Чоң сүрөттү'],'Текст түстү ажыратпаган колдонуучуга да маалымат берет.'],['Что поможет не полагаться только на цвет?',['Текстовый статус','Только второй яркий цвет','Большая картинка'],'Текст сообщает состояние независимо от восприятия цвета.'],0),
+      question(['Долбоорду текшерүүчү туура мисал кайсы?',['Сайттын атын гана кароо','Тар экранда жана клавиатура менен сынап көрүү','Расмий логотиптин түсүн өзгөртүү'],'Мындай текшерүү колдонуудагы тоскоолдорду табат.'],['Как правильно проверить проект?',['Посмотреть только название','Проверить на узком экране и с клавиатуры','Изменить цвет логотипа'],'Такой тест помогает найти реальные препятствия.'],1),
+    ],
+  },
+];
+
+const methods = [
+  bi(['Кагаздагы алгоритм','Окуучулар роботту кагаздагы клеткаларда командалар менен жылдырышат. Анан ошол иретти Scratch’та кайра түзүшөт.'],['Алгоритм без компьютера','Ученики двигают робота по клеткам на бумаге и переносят команды в Scratch.']),
+  bi(['Жупта программалоо','Бир окуучу код жазат, экинчиси мисалдарды жана чектик учурларды текшерет. Андан кийин ролдор алмашат.'],['Парное программирование','Один ученик пишет код, другой проверяет примеры и граничные случаи. Затем они меняются ролями.']),
+  bi(['Божомолдоо жана текшерүү','Кодду аткаруудан мурда жыйынтыкты жаздырыңыз. Иш жүзүндөгү жооп менен салыштырып, айырмасын түшүндүртүңүз.'],['Предсказание и проверка','До запуска программы учащиеся предсказывают вывод. Затем сравнивают его с результатом и объясняют расхождения.']),
+  bi(['Долбоордук окутуу','Класстын керектөөсүнөн маселе тандаңыз. Мисалы, китепкананын маалымат барагын же ийримдин диаграммасын даярдоо.'],['Проектное обучение','Возьмите задачу из жизни класса: страницу библиотеки или диаграмму для школьного кружка.']),
+  bi(['Калыптандыруучу баалоо','Сабактын аягында окуучудан бир катаны, аны кантип тапканын жана кийинки кадамын жаздыртыңыз.'],['Формативное оценивание','В конце урока ученик описывает одну ошибку, как он её нашёл и что сделает дальше.']),
+];
+
+const labels = {
+  institute:bi('Чүй облустук билим берүү институту','Чуйский областной институт образования'),
+  title:bi('Информатика мугалимдеринин курсу','Курс для учителей информатики'),
+  heroLabel:bi('Мугалимдердин кесиптик өнүгүүсү','Профессиональное развитие учителей'),
+  heroTitle:bi('Информатиканы практикада үйрөтүү','Информатика через практику'),
+  heroText:bi('Алгоритмден веб-долбоорго чейин. Мектеп сабагында колдонууга даяр схемаларды карап, тапшырмаларды аткарыңыз.','От алгоритма до веб-проекта. Изучайте схемы и выполняйте задания, которые можно применить на уроке.'),
+  registerCta:bi('Курска катталуу','Записаться на курс'),
+  signIn:bi('Кирүү','Вход'), register:bi('Катталуу','Регистрация'), logout:bi('Чыгуу','Выйти'),
+  signInCta:bi('Кирүү жана баштоо','Войти и начать'),
+  signInTitle:bi('Жеке кабинетке кирүү','Вход в личный кабинет'),
+  signUpTitle:bi('Курска катталуу','Регистрация на курс'),
+  signInHint:bi('Аты-жөнүңүз же электрондук почтаңыз жана сыр сөзүңүз менен кириңиз.','Войдите по имени или электронной почте и паролю.'),
+  signUpHint:bi('Аты-жөнүңүздү жана мектебиңизди жазыңыз. Сыр сөз кеминде 8 белгиден турсун.','Укажите имя и школу. Выберите пароль не короче 8 символов.'),
+  localHint:bi('Бул онлайн нускада аккаунт жана жыйынтыктар ушул браузерде сакталат.','В этой онлайн-версии учётная запись и результаты сохраняются в этом браузере.'),
+  serverHint:bi('Жаңы арызды администратор текшерет. Андан кийин ушул курска кириңиз.','Новую заявку проверяет администратор. После одобрения войдите в курс.'),
+  loginId:bi('Аты-жөнүңүз же электрондук почта','Имя или электронная почта'),
+  name:bi('Аты-жөнү','Имя и фамилия'), school:bi('Мектеп / мекеме','Школа / учреждение'), email:bi('Электрондук почта','Электронная почта'),
+  password:bi('Сыр сөз','Пароль'), newPassword:bi('Жаңы сыр сөз','Новый пароль'), confirmPassword:bi('Сыр сөздү кайталаңыз','Повторите пароль'),
+  forgot:bi('Сыр сөздү унуттуңузбу?','Забыли пароль?'), recoverTitle:bi('Сыр сөздү калыбына келтирүү','Восстановление пароля'),
+  recoveryCode:bi('Калыбына келтирүү коду','Код восстановления'), resetPassword:bi('Жаңы сыр сөздү сактоо','Сохранить новый пароль'),
+  recoverLocal:bi('Орнотууларда түзүлгөн кодду ошол эле браузерде колдонуңуз.','Используйте в этом браузере код, созданный в настройках.'),
+  recoverServer:bi('Администратордон бир жолку код алып, бул жерге жазыңыз.','Получите у администратора одноразовый код и введите его здесь.'),
+  close:bi('Жабуу','Закрыть'), theme:bi('Теманы алмаштыруу','Переключить тему'),
+  home:bi('Башкы бет','Главная'), program:bi('Курстун программасы','Программа курса'), standards:bi('Стандарттар','Стандарты'),
+  methods:bi('Информатиканы окутуунун методикасы','Методика преподавания информатики'), resources:bi('Билим базасы','База знаний'),
+  modules:bi('Окуу модулдары','Учебные модули'), assessment:bi('Жыйынтыктоочу баалоо','Итоговое оценивание'),
+  results:bi('Менин жыйынтыктарым','Мои результаты'), settings:bi('Орнотуулар','Настройки'), admin:bi('Админ панели','Панель администратора'),
+  footer:bi('ЧОББИ · Информатика мугалимдеринин кесиптик өнүгүү курсу','ЧОИО · Курс профессионального развития учителей информатики'),
+  programLead:bi('Мазмун 5–9-класстарга ылайык. Ар бир модулда көрсөтмө мисал, практикалык иш жана беш суроо бар.','Для работы в 5–9 классах. В каждом модуле есть наглядный пример, практическая работа и пять вопросов.'),
+  moduleCount:bi('окуу модулу','учебных модулей'), practiceCount:bi('практикалык иш','практических работ'), questionCount:bi('тест суроосу','тестовых вопросов'),
+  minutes:bi('мүн.','мин.'), nextModule:bi('Окууну улантуу','Продолжить обучение'), open:bi('Модулду ачуу','Открыть модуль'),
+  hello:bi('Кош келиңиз','Добро пожаловать'), continueLead:bi('Кийинки бүтө элек модулдан улантыңыз.','Начните со следующего незавершённого модуля.'),
+  allDone:bi('Бардык модулдар аяктады.','Все модули завершены.'), progress:bi('Аяктаган модулдар','Завершённые модули'), tests:bi('Тест аракеттери','Попытки в тестах'),
+  works:bi('Сакталган иштер','Сохранённые работы'), overview:bi('Окуудагы абал','Ход обучения'), started:bi('Улантууда','В процессе'), done:bi('Аяктады','Завершён'), fresh:bi('Баштала элек','Не начат'),
+  standardState:bi('Мамлекеттик билим берүү стандарты','Государственный образовательный стандарт'),
+  standardStateText:bi('Жалпы талаптардан класска тиешелүү натыйжаны тандап, сабактагы байкала турган аракетти жазыңыз.','Выберите ожидаемый результат для класса и сформулируйте наблюдаемое действие ученика.'),
+  standardSubject:bi('Информатика боюнча предметтик стандарт','Предметный стандарт по информатике'),
+  standardSubjectText:bi('5–9-класстардагы мазмундук багыттарды, күтүлүүчү натыйжаларды жана баалоо боюнча сунуштарды караңыз. Модулдарда ушул багыттарга ылайык автордук мисалдар берилет.','Сверьте содержательные направления, ожидаемые результаты и рекомендации по оцениванию для 5–9 классов. Модули предлагают авторские примеры по этим направлениям.'),
+  rubric:bi('Аяктоо шарты','Условие завершения'),
+  rubricText:bi('Модуль аякташы үчүн практикалык ишти сактап, тесттен кеминде 4/5 упай алыңыз.','Сохраните практическую работу и наберите не менее 4 из 5 баллов в тесте.'),
+  assessmentLead:bi('Тема тандап, сабакка даяр санарип долбоор жана аны текшерүү жолун түзүңүз.','Выберите тему, подготовьте цифровой проект для урока и способ его проверки.'),
+  learning:bi('Окуу материалы','Учебный материал'), details:bi('Кеңири түшүндүрмө','Подробное объяснение'), markRead:bi('Окудум деп белгилөө','Отметить как прочитанное'), marked:bi('Окулду','Прочитано'),
+  readingTools:bi('Кодду текшерүү','Проверка кода'), scoreInput:bi('Упайды өзгөртүңүз','Измените балл'), programOutput:bi('Программанын жообу','Вывод программы'),
+  practice:bi('Практикалык иш','Практическая работа'), criteria:bi('Баалоо критерийи','Критерий оценки'), response:bi('Жообуңуз','Ваш ответ'), save:bi('Сактоо','Сохранить'),
+  saved:bi('Сакталды.','Сохранено.'), quiz:bi('Модулдун тести','Тест модуля'), next:bi('Кийинки суроо','Следующий вопрос'),
+  check:bi('Жоопту текшерүү','Проверить ответ'), finish:bi('Жыйынтыкты көрүү','Посмотреть результат'), retry:bi('Кайра тапшыруу','Пройти снова'),
+  right:bi('Туура.','Верно.'), wrong:bi('Ката.','Неверно.'), score:bi('Упай','Баллы'), source:bi('Булактар','Источники'),
+  newCode:bi('Калыбына келтирүү кодун түзүү','Создать код восстановления'),
+  codeHint:bi('Кодду коопсуз жерге көчүрүп коюңуз. Ал ушул браузерде бир жолу иштейт.','Скопируйте код в безопасное место. Он действует один раз в этом браузере.'),
+  export:bi('Жыйынтыктарды жүктөө','Скачать результаты'), profile:bi('Жеке маалымат','Данные профиля'),
+  adminRefresh:bi('Жаңылоо','Обновить'), adminDetails:bi('Толук маалымат','Подробнее'), adminState:bi('Кирүү абалы','Статус доступа'),
+  approved:bi('Уруксат берилди','Одобрено'), removed:bi('Өчүрүлгөн','Закрыто'), pending:bi('Каралууда','На рассмотрении'),
+  approve:bi('Уруксат берүү','Одобрить'), remove:bi('Каттоону жабуу','Закрыть доступ'),
+  removedInfo:bi('Администратор каттоону жапкан. Ошол эле почта менен жаңы арыз берсеңиз болот.','Администратор закрыл регистрацию. Можно подать новую заявку с той же почтой.'),
+  pendingInfo:bi('Арыз каралууда. Администратор уруксат бергенден кийин кириңиз.','Заявка на рассмотрении. Войдите после одобрения администратором.'),
+  registrationTime:bi('Катталган убакыт','Время регистрации'), lastLogin:bi('Акыркы кирүү','Последний вход'),
+  reads:bi('Окуган модулдар','Прочитанные модули'), recoveryIssue:bi('Бир жолку код берүү','Выдать одноразовый код'),
+  moduleName:bi('Модуль','Модуль'), timeOpened:bi('Ачкан убакыт','Первое открытие'), noRows:bi('Жазуу табылган жок.','Записей пока нет.'),
+  loading:bi('Жүктөлүүдө…','Загрузка…'), unable:bi('Сактоо же байланыш үзүлдү. Кайра аракет кылыңыз.','Не удалось сохранить данные или связаться с сервером. Попробуйте ещё раз.'),
+  invalidData:bi('Маалыматтардын тууралыгын текшериңиз.','Проверьте введённые данные.'),
+  shortWork:bi('Практикалык жообуңуз кеминде 25 белгиден турсун.','Введите ответ не короче 25 символов.'),
+  passwordMismatch:bi('Сыр сөздөр дал келген жок.','Пароли не совпадают.'),
+  accountExists:bi('Бул почта катталган. «Кирүү» бөлүмүн ачыңыз.','Этот адрес уже зарегистрирован. Откройте раздел входа.'),
+  badLogin:bi('Логин же сыр сөз туура эмес. Зарыл болсо почтаңызды колдонуп көрүңүз.','Неверное имя или пароль. Попробуйте ввести электронную почту.'),
+  recoveryInvalid:bi('Код жараксыз же колдонулуп бүткөн.','Код недействителен или уже использован.'),
+  resetOk:bi('Сыр сөз жаңырды. Жаңы сыр сөз менен кириңиз.','Пароль обновлён. Войдите с новым паролем.'),
+  signedOut:bi('Кирүү мөөнөтү аяктады. Кайра кириңиз.','Сеанс завершён. Войдите снова.'),
+  syncConflict:bi('Жыйынтыктар башка терезеден жаңырды. Өзгөртүүлөрдү жүктөп алып, бетти жаңылаңыз.','Результаты изменены в другом окне. Скачайте свою копию и обновите страницу.'),
+  tooMany:bi('Аракет өтө көп. Бир аздан кийин кайталаңыз.','Слишком много попыток. Повторите позже.'),
+  adminOnly:bi('Бул бөлүм администратор үчүн.','Этот раздел доступен администратору.'),
+};
+</script>
+  <script>'use strict';
+
+const $ = id => document.getElementById(id);
+const storage = {accounts:'informatics.accounts.v1', session:'informatics.session.v1', theme:'informatics.theme.v1', language:'informatics.language.v1'};
+const courseNav = ['home','program','standards','methods','resources','modules','assessment','results','settings'];
+const serverMode = document.querySelector('meta[name="history-mode"]').content === 'server';
+const adminEntry = serverMode && /^\/admin\/?$/.test(location.pathname);
+const active = {lang:localStorage.getItem(storage.language) === 'ru' ? 'ru' : 'ky', dark:localStorage.getItem(storage.theme) === 'dark',
+  user:null, progress:null, revision:0, view:'home', module:null, from:'modules', quiz:null, auth:'signIn', write:Promise.resolve(), writeError:null};
+const copy = value => value[active.lang];
+const t = key => copy(labels[key] ?? labels.unable);
+const courseModule = id => modules.find(unit => unit.id === id);
+const project = courseModule('project');
+const freshProgress = () => ({modules:{},history:[],portfolio:[],settings:{},read:{}});
+const now = () => new Date().toISOString();
+
+function node(tag, attributes = {}, ...children) {
+  const element = document.createElement(tag);
+  for (const [key, value] of Object.entries(attributes)) {
+    if (key === 'class') element.className = value;
+    else element.setAttribute(key, value);
+  }
+  element.append(...children.flat().filter(child => child !== null && child !== undefined));
+  return element;
+}
+
+function button(text, action, className = 'btn') {
+  const control = node('button', {type:'button', class:className}, text);
+  control.onclick = action;
+  return control;
+}
+
+function setNotice(id, key, success = false) {
+  const element = $(id);
+  element.dataset.noticeKey = key || '';
+  element.dataset.ok = success;
+  element.textContent = key ? t(key) : '';
+}
+
+function applyLanguage() {
+  document.documentElement.lang = active.lang;
+  document.title = t('title');
+  document.querySelectorAll('[data-copy]').forEach(el => { el.textContent = t(el.dataset.copy); });
+  document.querySelectorAll('[data-language]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.language === active.lang)));
+  document.querySelectorAll('[data-notice-key]').forEach(el => { el.textContent = el.dataset.noticeKey ? t(el.dataset.noticeKey) : ''; });
+  $('theme').setAttribute('aria-label', t('theme'));
+  $('authTitle').textContent = adminEntry ? t('admin') : t(active.auth === 'signUp' ? 'signUpTitle' : 'signInTitle');
+  $('authIntro').textContent = t(active.auth === 'signUp' ? 'signUpHint' : 'signInHint');
+  $('authStorage').textContent = t(serverMode ? 'serverHint' : 'localHint');
+  $('recoveryHint').textContent = t(serverMode ? 'recoverServer' : 'recoverLocal');
+  $('landingMetrics').replaceChildren(...[[6,'moduleCount'],[6,'practiceCount'],[30,'questionCount']].map(([n, label]) =>
+    node('div',{class:'meta-item'},node('b',{},String(n)),t(label))));
+  $('landingProgram').replaceChildren(...modules.map(unit => courseCard(unit, false)));
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = active.dark ? 'dark' : 'light';
+  $('theme').textContent = active.dark ? '☀' : '☾';
+}
+
+function authTab(mode, focus = false) {
+  active.auth = mode;
+  const registering = mode === 'signUp';
+  $('signUpForm').hidden = !registering;
+  $('signInForm').hidden = registering;
+  $('signUpTab').setAttribute('aria-pressed', String(registering));
+  $('signInTab').setAttribute('aria-pressed', String(!registering));
+  setNotice('authNotice');
+  applyLanguage();
+  if (focus) $(registering ? 'signUpForm' : 'signInForm').querySelector('input').focus();
+}
+
+function parseStorage(store, key, fallback) {
+  try { return JSON.parse(store.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+const accounts = () => parseStorage(localStorage, storage.accounts, {});
+const storeAccounts = value => localStorage.setItem(storage.accounts, JSON.stringify(value));
+const progressKey = email => 'informatics.progress.v1:' + email;
+const normalize = value => value.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
+const randomHex = () => [...crypto.getRandomValues(new Uint8Array(16))].map(n=>n.toString(16).padStart(2,'0')).join('');
+const encode = value => new TextEncoder().encode(value);
+async function hashPassword(password, salt) {
+  const key = await crypto.subtle.importKey('raw', encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:encode(salt),iterations:200000},key,256);
+  return [...new Uint8Array(bits)].map(n=>n.toString(16).padStart(2,'0')).join('');
+}
+async function codeDigest(code) {
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-256', encode(code)))].map(n=>n.toString(16).padStart(2,'0')).join('');
+}
+function withAccounts(action) {
+  return navigator.locks ? navigator.locks.request('informatics.accounts.v1',action) : action();
+}
+
+async function api(path, method = 'GET', body) {
+  const response = await fetch('/api/'+path, {method, headers:body ? {'Content-Type':'application/json'} : {},
+    body:body ? JSON.stringify(body) : undefined, signal:AbortSignal.timeout(15000)});
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok) throw Error(data.error || 'unable');
+  return data;
+}
+
+function openCourse(user, progress, revision = 0) {
+  active.user = user;
+  active.progress = {...freshProgress(),...progress};
+  active.revision = revision;
+  active.write = Promise.resolve();
+  active.writeError = null;
+  active.view = user.admin ? 'admin' : 'home';
+  active.module = null;
+  active.quiz = null;
+  setNotice('authNotice');
+  setNotice('syncNotice');
+  if (!serverMode) sessionStorage.setItem(storage.session, JSON.stringify({email:user.email, epoch:user.epoch}));
+  $('signInForm').reset();
+  $('signUpForm').reset();
+  $('app').hidden = false;
+  $('landing').hidden = true;
+  $('logout').hidden = false;
+  render();
+  if (user.admin) void loadAdmin();
+}
+
+async function submitAuth(event, registering) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const submit = form.querySelector('[type=submit]');
+  if (submit.disabled) return;
+  const values = Object.fromEntries(new FormData(form));
+  if (registering && values.password !== values.confirm) { setNotice('authNotice','passwordMismatch'); return; }
+  submit.disabled = true;
+  setNotice('authNotice');
+  try {
+    if (serverMode) {
+      delete values.confirm;
+      const path = registering ? 'register' : adminEntry ? 'admin/login' : 'login';
+      const data = await api(path,'POST',values);
+      if (data.status === 'pending') {
+        form.reset();
+        authTab('signIn');
+        setNotice('authNotice','pendingInfo',true);
+      } else openCourse(data.user,data.progress,data.revision);
+      return;
+    }
+    if (!crypto.subtle) throw Error('unable');
+    const user = registering ? await withAccounts(async () => {
+      const email = normalize(values.email);
+      const records = accounts();
+      if (Object.hasOwn(records,email)) throw Error('accountExists');
+      const salt = randomHex();
+      const result = {email,name:values.name.trim(),school:values.school.trim(),salt,
+        hash:await hashPassword(values.password,salt),epoch:randomHex()};
+      if (result.name.length < 2 || !result.school) throw Error('invalidData');
+      records[email] = result;
+      storeAccounts(records);
+      return result;
+    }) : await withAccounts(async () => {
+      const identifier = normalize(values.identifier);
+      const records = accounts();
+      const matches = Object.values(records).filter(record => normalize(record.name) === identifier);
+      const result = records[identifier] ?? (matches.length === 1 ? matches[0] : null);
+      if (!result || await hashPassword(values.password,result.salt) !== result.hash) throw Error('badLogin');
+      return result;
+    });
+    openCourse(user,parseStorage(localStorage,progressKey(user.email),freshProgress()));
+  } catch (error) { setNotice('authNotice',error.message); }
+  finally { submit.disabled = false; }
+}
+
+function saveProgress() {
+  active.progress.updated = now();
+  const snapshot = JSON.stringify(active.progress);
+  const email = active.user.email;
+  if (!serverMode) {
+    try { localStorage.setItem(progressKey(email),snapshot); setNotice('syncNotice'); return Promise.resolve(true); }
+    catch { setNotice('syncNotice','unable'); return Promise.resolve(false); }
+  }
+  if (active.writeError === 'syncConflict') return Promise.resolve(false);
+  active.write = active.write.then(async () => {
+    if (active.user?.email !== email || active.writeError === 'syncConflict') return false;
+    try {
+      const reply = await api('progress','PUT',{email,revision:active.revision,progress:JSON.parse(snapshot)});
+      active.revision = reply.revision;
+      active.writeError = null;
+      setNotice('syncNotice');
+      return true;
+    } catch (error) {
+      active.writeError = error.message;
+      setNotice('syncNotice', Object.hasOwn(labels,error.message) ? error.message : 'unable');
+      return false;
+    }
+  });
+  return active.write;
+}
+
+async function leaveCourse() {
+  try {
+    await active.write;
+    if (serverMode && active.user) await api('logout','POST',{email:active.user.email});
+    sessionStorage.removeItem(storage.session);
+    active.user = null;
+    active.progress = null;
+    active.writeError = null;
+    practiceDrafts.clear();
+    adminData = null;
+    adminSelection = null;
+    $('app').hidden = true;
+    $('landing').hidden = false;
+    $('logout').hidden = true;
+    authTab('signIn');
+    window.scrollTo(0,0);
+  } catch { setNotice('syncNotice','unable'); }
+}
+
+function status(id) {
+  const score = active.progress?.modules[id];
+  const saved = workFor(id);
+  if ((score?.best ?? 0) >= 4 && saved) return 'done';
+  return score || saved || active.progress?.read[id] ? 'started' : 'fresh';
+}
+function workFor(id) {
+  return active.progress?.portfolio.find(item => item.id === 'course-practice-'+id);
+}
+const completed = () => modules.filter(unit => status(unit.id) === 'done').length;
+const practiceDrafts = new Map();
+
+function go(view, focus = true) {
+  if (active.user?.admin && view !== 'admin') view = 'admin';
+  active.view = view;
+  render();
+  if (focus) {
+    $('viewTitle').focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+
+function logRead(id, event) {
+  if (!serverMode || active.user.admin) return;
+  void api('activity','POST',{email:active.user.email,module:id,event}).catch(() => setNotice('syncNotice','unable'));
+}
+
+function openModule(id, from = 'modules', anchor) {
+  const unit = courseModule(id);
+  if (!unit) return;
+  if (active.module !== id) active.quiz = {index:0, score:0, choice:null, checked:false, ended:false};
+  active.module = id;
+  active.from = from;
+  logRead(id,'opened');
+  go('lesson',!anchor);
+  if (anchor) $(anchor)?.scrollIntoView({block:'start'});
+}
+
+function courseCard(unit, interactive) {
+  return node('article',{class:'course-card'},node('span',{class:'tag'},unit.label+' · '+unit.time+' '+t('minutes')),
+    node('h3',{},copy(unit.title)),node('p',{class:'muted'},copy(unit.intro)),
+    interactive ? button(t('open'),()=>openModule(unit.id,active.view),'btn secondary small') : null);
+}
+function sourceLink(key) {
+  const [url,label] = references[key];
+  return node('a',{href:url,target:'_blank',rel:'noopener noreferrer'},copy(label));
+}
+function card(title, ...body) { return node('section',{class:'panel stack'},node('h2',{},title),body); }
+function textLine(text) { return node('p',{class:'muted'},text); }
+
+function makeTable(header, records, css = '') {
+  const table = node('table',{class:css});
+  table.append(node('thead',{},node('tr',{},header.map(label=>node('th',{scope:'col'},label)))));
+  table.append(node('tbody',{},records.map(row => node('tr',{},row.map((value,index) =>
+    index === 0 ? node('th',{scope:'row'},value) : node('td',{},value))))));
+  return node('div',{class:'table-scroll'},table);
+}
+
+function renderVisual(visual) {
+  const element = node('figure',{class:'visual'},node('figcaption',{},copy(visual.title)));
+  const rows = visual.rows?.map(copy);
+  if (visual.kind === 'steps') element.append(node('ol',{class:'flow',role:'list'},rows.map(([title,body]) =>
+    node('li',{},node('b',{},title),node('span',{},body)))));
+  if (visual.kind === 'table' || visual.kind === 'chart') element.append(makeTable(copy(visual.head),rows));
+  if (visual.kind === 'chart') {
+    const max = Math.max(...rows.map(([,value])=>value));
+    element.append(node('ul',{class:'chart-list',role:'list'},rows.map(([label,value]) => {
+      const bar = node('i');
+      bar.style.width = value / max * 100 + '%';
+      return node('li',{},label,node('span',{class:'bar-track','aria-hidden':'true'},bar),node('b',{},value));
+    })));
+  }
+  if (visual.kind === 'code') {
+    const input = node('input',{class:'tool-input',type:'number',min:0,max:100,value:70});
+    const output = node('output',{'aria-live':'polite'},'OK');
+    input.oninput = () => { output.textContent = input.value === '' || !input.validity.valid ? '—' : input.valueAsNumber >= 70 ? 'OK' : 'TRY AGAIN'; };
+    element.append(node('pre',{class:'lesson-code'},node('code',{},visual.code)),
+      node('div',{class:'columns',style:'margin-top:12px'},node('label',{class:'field'},t('scoreInput'),input),
+        node('div',{class:'stack'},node('p',{},t('programOutput')),node('code',{},output))));
+  }
+  return element;
+}
+
+function renderHome() {
+  const next = modules.find(unit => status(unit.id) !== 'done');
+  const hero = node('section',{class:'workspace-hero'},node('p',{class:'eyebrow'},t('hello')),node('h2',{},active.user.name),
+    node('p',{},t(next ? 'continueLead' : 'allDone')),node('div',{class:'actions'},
+      button(t(next ? 'nextModule' : 'results'),()=>next ? openModule(next.id,'home') : go('results'))));
+  return [hero,renderMetrics(),node('div',{class:'curriculum-grid'},modules.slice(0,3).map(unit=>courseCard(unit,true)))];
+}
+
+function renderMetrics() {
+  return node('div',{class:'score-cards'},[[completed()+'/'+modules.length,'progress'],[active.progress.history.length,'tests'],
+    [active.progress.portfolio.length,'works']].map(([value,label])=>node('div',{class:'meta-item'},node('b',{},value),t(label))));
+}
+
+function renderLesson() {
+  const unit = courseModule(active.module);
+  const [workTitle,workText,criterion] = copy(unit.practice);
+  const textarea = node('textarea',{rows:5,maxlength:3500,required:'',minlength:25});
+  textarea.value = practiceDrafts.get(unit.id) ?? workFor(unit.id)?.content ?? '';
+  textarea.oninput = () => { practiceDrafts.set(unit.id,textarea.value); textarea.setCustomValidity(''); };
+  const workStatus = node('p',{class:'notice','role':'status'});
+  const workForm = node('form',{class:'form'},node('label',{class:'field'},t('response'),textarea),
+    node('button',{type:'submit',class:'btn'},t('save')),workStatus);
+  workForm.onsubmit = async event => {
+    event.preventDefault();
+    const response = textarea.value.trim();
+    if (response.length < 25) { textarea.setCustomValidity(t('shortWork')); textarea.reportValidity(); return; }
+    const record = {id:'course-practice-'+unit.id,type:'project',title:workTitle,content:response,date:now()};
+    active.progress.portfolio = [record,...active.progress.portfolio.filter(item=>item.id!==record.id)];
+    practiceDrafts.delete(unit.id);
+    const ok = await saveProgress();
+    workStatus.dataset.ok = ok;
+    workStatus.textContent = t(ok ? 'saved' : 'unable');
+    updateProgressAside();
+  };
+  const readBtn = button(t(active.progress.read[unit.id] ? 'marked' : 'markRead'),async () => {
+    if (!active.progress.read[unit.id]) active.progress.read[unit.id] = now();
+    logRead(unit.id,'read');
+    if (await saveProgress()) readBtn.textContent = t('marked');
+  },'btn secondary small');
+  const jump = (key,id) => button(t(key),()=>$(id)?.scrollIntoView({block:'start'}),'btn secondary small');
+  const lesson = node('div',{class:'lesson view'},
+    node('div',{class:'actions'},button(t(active.from),()=>go(active.from),'btn secondary small'),
+      jump('learning','lessonMaterial'),jump('practice','lessonPractice'),jump('quiz','lessonQuiz')),
+    node('section',{class:'panel stack',id:'lessonMaterial'},node('h2',{},t('learning')),textLine(copy(unit.intro)),renderVisual(unit.visual),
+      node('details',{},node('summary',{},t('details')),node('p',{},copy(unit.notes)),
+        node('ul',{class:'source-list'},unit.refs.map(key=>node('li',{},sourceLink(key))))),readBtn),
+    node('section',{class:'panel stack',id:'lessonPractice'},node('p',{class:'eyebrow'},t('practice')),node('h2',{},workTitle),
+      textLine(workText),node('details',{},node('summary',{},t('criteria')),node('p',{},criterion)),workForm),
+    node('section',{class:'panel stack',id:'lessonQuiz'},node('h2',{},t('quiz')),node('div',{id:'quizBody'})));
+  queueMicrotask(renderQuiz);
+  return lesson;
+}
+
+function renderQuiz() {
+  const container = $('quizBody');
+  if (!container || active.view !== 'lesson') return;
+  const unit = courseModule(active.module);
+  const quiz = active.quiz;
+  if (quiz.ended) {
+    container.replaceChildren(node('div',{class:'stack'},node('h3',{},t('score')+' '+quiz.score+'/'+unit.quiz.length),
+      textLine(t(status(unit.id)==='done' ? 'done' : 'rubricText')),
+      node('div',{class:'actions'},button(t('retry'),()=>{
+        active.quiz = {index:0,score:0,choice:null,checked:false,ended:false};
+        renderQuiz();
+      },'btn secondary small'),button(t('results'),()=>go('results'),'btn small'))));
+    return;
+  }
+  const item = unit.quiz[quiz.index];
+  const [prompt, choices, explanation] = copy(item);
+  const controls = choices.map((choice,index) => {
+    const control = button(choice,()=>{
+      quiz.choice = index;
+      controls.forEach((item,i)=>item.setAttribute('aria-pressed',String(i===index)));
+      next.disabled = false;
+    },'choice');
+    control.setAttribute('aria-pressed',String(quiz.choice===index));
+    control.disabled = quiz.checked;
+    if (quiz.checked && index===item.correct) control.classList.add('correct');
+    if (quiz.checked && index===quiz.choice && index!==item.correct) control.classList.add('wrong');
+    return control;
+  });
+  const next = button(t(!quiz.checked ? 'check' : quiz.index===unit.quiz.length-1 ? 'finish' : 'next'),()=>{
+    if (!quiz.checked) {
+      if (quiz.choice===null) return;
+      quiz.checked = true;
+      quiz.score += Number(quiz.choice===item.correct);
+    } else if (++quiz.index === unit.quiz.length) {
+      quiz.ended = true;
+      const prior = active.progress.modules[unit.id];
+      active.progress.modules[unit.id] = {best:Math.max(prior?.best??0,quiz.score),last:quiz.score,bestTotal:5,lastTotal:5,attempts:(prior?.attempts??0)+1};
+      active.progress.history = [{kind:'module',id:unit.id,score:quiz.score,total:5,date:now()},...active.progress.history].slice(0,250);
+      void saveProgress();
+      updateProgressAside();
+    } else {
+      quiz.choice = null;
+      quiz.checked = false;
+    }
+    renderQuiz();
+    $('quizBody').querySelector('h3')?.focus();
+  },'btn small');
+  next.disabled = quiz.choice === null;
+  const correct = quiz.choice === item.correct;
+  container.replaceChildren(node('div',{class:'stack'},node('span',{class:'tag'},String(quiz.index+1)+' / '+unit.quiz.length),
+    node('h3',{tabindex:'-1'},prompt),node('div',{class:'choices'},controls),
+    node('p',{class:'quiz-feedback','aria-live':'polite','data-result':quiz.checked ? correct ? 'correct' : 'wrong' : ''},
+      quiz.checked ? t(correct?'right':'wrong')+' '+explanation : ''),next));
+}
+
+function downloadResults() {
+  const payload = JSON.stringify({course:'informatics',progress:active.progress},null,2);
+  const url = URL.createObjectURL(new Blob([payload],{type:'application/json'}));
+  const a = node('a',{href:url,download:'informatika-jiyyntyk.json'});
+  document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function renderSettings() {
+  const name = node('input',{required:'',minlength:2,maxlength:120,value:active.user.name});
+  const school = node('input',{required:'',maxlength:160,value:active.user.school});
+  const profileNotice = node('p',{class:'notice',role:'status'});
+  const profile = node('form',{class:'form'},node('label',{class:'field'},t('name'),name),node('label',{class:'field'},t('school'),school),
+    node('button',{type:'submit',class:'btn'},t('save')),profileNotice);
+  profile.onsubmit = async event => {
+    event.preventDefault();
+    const info = {email:active.user.email,name:name.value.trim(),school:school.value.trim()};
+    try {
+      if (info.name.length<2 || !info.school) throw Error('invalidData');
+      if (serverMode) active.user = (await api('profile','PATCH',info)).user;
+      else await withAccounts(() => {
+        const records = accounts();
+        records[info.email] = {...records[info.email],...info};
+        storeAccounts(records);
+        active.user = records[info.email];
+      });
+      $('accountName').textContent = active.user.name;
+      profileNotice.dataset.ok = true;
+      profileNotice.textContent = t('saved');
+    } catch (error) {
+      profileNotice.dataset.ok = false;
+      profileNotice.textContent = t(error.message);
+    }
+  };
+  const content = [card(t('profile'),profile),card(t('results'),button(t('export'),downloadResults,'btn secondary small'))];
+  if (!serverMode) {
+    const result = node('p',{class:'notice',role:'status'});
+    const current = node('input',{required:'',type:'password',autocomplete:'current-password',maxlength:256});
+    const form = node('form',{class:'form'},node('label',{class:'field'},t('password'),current),
+      node('button',{type:'submit',class:'btn secondary'},t('newCode')),result);
+    form.onsubmit = async event => {
+      event.preventDefault();
+      try {
+        const code = randomHex();
+        const email = active.user.email;
+        const password = current.value;
+        await withAccounts(async () => {
+          const records = accounts();
+          const account = records[email];
+          if (!account || account.hash !== await hashPassword(password,account.salt)) throw Error('badLogin');
+          account.recovery = await codeDigest(code);
+          storeAccounts(records);
+        });
+        current.value = '';
+        result.dataset.ok = true;
+        result.replaceChildren(node('code',{},code));
+      } catch (error) { result.dataset.ok=false; result.textContent=t(error.message); }
+    };
+    content.push(card(t('recoverTitle'),textLine(t('codeHint')),form));
+  }
+  return content;
+}
+
+function renderContent() {
+  if (active.view === 'lesson') return renderLesson();
+  if (active.view === 'home') return renderHome();
+  if (active.view === 'program') return [card(t('program'),textLine(t('programLead')),node('b',{},t('rubric')),textLine(t('rubricText'))),
+    node('div',{class:'curriculum-grid'},modules.map(unit=>courseCard(unit,true)))];
+  if (active.view === 'standards') return [
+    card(t('standardState'),textLine(t('standardStateText')),sourceLink('standards')),
+    card(t('standardSubject'),textLine(t('standardSubjectText')),sourceLink('subject'))];
+  if (active.view === 'methods') return card(t('methods'),methods.map(method => node('details',{},node('summary',{},copy(method)[0]),textLine(copy(method)[1]))));
+  if (active.view === 'resources') return card(t('source'),node('ul',{class:'source-list stack'},Object.keys(references).map(key=>node('li',{},sourceLink(key)))));
+  if (active.view === 'modules') return [textLine(t('rubricText')),node('div',{class:'curriculum-grid'},modules.map(unit=>courseCard(unit,true)))];
+  if (active.view === 'assessment') return [card(copy(project.title),textLine(t('assessmentLead')),renderVisual(project.visual),
+    node('div',{class:'actions'},button(t('practice'),()=>openModule('project','assessment','lessonPractice')),
+      button(t('quiz'),()=>openModule('project','assessment','lessonQuiz'),'btn secondary')))];
+  if (active.view === 'results') return [renderMetrics(),card(t('overview'),makeTable([t('moduleName'),t('adminState'),t('score')],
+    modules.map(unit=>[copy(unit.title),t(status(unit.id)),active.progress.modules[unit.id] ? String(active.progress.modules[unit.id].best)+'/5':'—'])))];
+  if (active.view === 'settings') return renderSettings();
+  return renderAdmin();
+}
+
+function updateProgressAside() {
+  $('sidebarProgress').replaceChildren(textLine(t('progress')),node('b',{},completed()+' / '+modules.length),
+    node('progress',{value:completed(),max:modules.length,'aria-label':t('progress')}));
+}
+
+function render() {
+  if (!active.user) return;
+  const nav = active.user.admin ? ['admin'] : courseNav;
+  $('courseNavigation').replaceChildren(...nav.map(key => {
+    const item = button(t(key),()=>go(key),'');
+    if (key===(active.view==='lesson'?active.from:active.view)) item.setAttribute('aria-current','page');
+    return item;
+  }));
+  $('sidebarProgress').hidden = Boolean(active.user.admin);
+  updateProgressAside();
+  $('accountName').textContent = active.user.name;
+  $('viewTitle').textContent = active.view === 'lesson' ? copy(courseModule(active.module).title) : t(active.view);
+  const content = renderContent();
+  $('view').replaceChildren(...(Array.isArray(content) ? content : [content]));
+}
+
+let adminData = null;
+let adminPage = 1;
+let adminSelection = null;
+let adminError = null;
+let adminBusy = false;
+const formatDate = value => value ? new Intl.DateTimeFormat(active.lang === 'ru'?'ru':'ky',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Bishkek'}).format(new Date(value)) : '—';
+
+async function loadAdmin(page = 1) {
+  adminBusy = true;
+  adminError = null;
+  render();
+  try {
+    adminData = await api('admin/participants?page='+page);
+    adminPage = page;
+  } catch (error) { adminError=error.message; }
+  finally { adminBusy=false; if (active.user?.admin) render(); }
+}
+
+async function showAdminParticipant(email) {
+  adminError = null;
+  try { adminSelection = await api('admin/participant','POST',{email}); }
+  catch (error) { adminError=error.message; }
+  if (active.user?.admin) render();
+}
+
+async function setAccess(email, status) {
+  if (status === 'removed' && !window.confirm(t('remove')+'?')) return;
+  try {
+    await api('admin/participant/status','POST',{email,status});
+    adminSelection = null;
+    await loadAdmin(adminPage);
+  } catch (error) { adminError=error.message; render(); }
+}
+
+function renderAdmin() {
+  const rows = adminData?.participants ?? [];
+  const table = makeTable([t('name'),t('registrationTime'),t('adminState'),t('reads'),t('works'),t('adminDetails')],
+    rows.map(person => [
+      node('div',{},person.name,node('div',{class:'muted subtle'},person.email),node('div',{class:'muted subtle'},person.school)),
+      formatDate(person.registeredAt),t(person.status),String(person.readLessons),String(person.practices),
+      node('div',{class:'admin-row-actions'},button(t('adminDetails'),()=>showAdminParticipant(person.email),'btn secondary small'),
+        person.status === 'pending' ? button(t('approve'),()=>setAccess(person.email,'approved'),'btn small') : null,
+        person.status !== 'removed' ? button(t('remove'),()=>setAccess(person.email,'removed'),'btn secondary small') : null),
+    ]), 'admin-table');
+  const summary = card(t('admin'),button(t('adminRefresh'),()=>loadAdmin(adminPage),'btn secondary small'),
+    adminError ? node('p',{class:'notice',role:'status'},t(adminError)) : null,
+    adminBusy ? textLine(t('loading')) : rows.length ? table : textLine(t('noRows')),
+    node('div',{class:'actions'},adminPage>1 ? button('‹ '+(adminPage-1),()=>loadAdmin(adminPage-1),'btn secondary small') : null,
+      adminData && adminPage*adminData.pageSize<adminData.total ? button(String(adminPage+1)+' ›',()=>loadAdmin(adminPage+1),'btn secondary small') : null));
+  if (!adminSelection) return summary;
+  const code = node('p',{class:'notice',role:'status'});
+  const person = adminSelection.participant;
+  const issue = button(t('recoveryIssue'),async () => {
+    issue.disabled = true;
+    try {
+      const response = await api('admin/participant/recovery','POST',{email:person.email});
+      code.dataset.ok = true;
+      code.replaceChildren(node('code',{},response.code),' · '+formatDate(response.expiresAt));
+    } catch (error) { code.textContent=t(error.message); }
+    finally { issue.disabled=false; }
+  },'btn secondary small');
+  return [summary,card(person.name,textLine(t('lastLogin')+' · '+formatDate(person.lastSignInAt)),
+    makeTable([t('moduleName'),t('timeOpened'),t('marked'),t('score')],modules.map(unit => {
+      const lesson = adminSelection.lessons[unit.id];
+      return [copy(unit.title),formatDate(lesson?.openedAt),formatDate(lesson?.readAt),
+        lesson?.best == null ? '—' : String(lesson.best)+'/'+(lesson.bestTotal??5)];
+    })),
+    ...adminSelection.practices.map(work=>node('details',{},node('summary',{},work.title),node('p',{class:'admin-work'},work.content))),issue,code)];
+}
+
+$('signInForm').onsubmit = event => void submitAuth(event,false);
+$('signUpForm').onsubmit = event => void submitAuth(event,true);
+$('signInTab').onclick = () => authTab('signIn');
+$('signUpTab').onclick = $('heroRegister').onclick = () => authTab('signUp',true);
+$('theme').onclick = () => {
+  active.dark = !active.dark;
+  localStorage.setItem(storage.theme,active.dark?'dark':'light');
+  applyTheme();
+};
+document.querySelectorAll('[data-language]').forEach(el=>{el.onclick=()=>{
+  active.lang = el.dataset.language;
+  localStorage.setItem(storage.language,active.lang);
+  applyLanguage();
+  if (active.user) render();
+};});
+$('logout').onclick = () => void leaveCourse();
+$('brandHome').onclick = event => { if (active.user) {event.preventDefault();go('home');} };
+$('recoveryOpen').onclick = () => {
+  $('recoveryEmailField').hidden = serverMode;
+  $('recoveryForm').elements.email.required = !serverMode;
+  $('recoveryForm').reset();
+  setNotice('recoveryError');
+  $('recoveryDialog').showModal();
+};
+$('recoveryClose').onclick = () => $('recoveryDialog').close();
+$('recoveryForm').onsubmit = async event => {
+  event.preventDefault();
+  const values = Object.fromEntries(new FormData(event.currentTarget));
+  try {
+    if (serverMode) await api('recover','POST',{code:values.code,password:values.password});
+    else await withAccounts(async () => {
+      const records = accounts();
+      const account = records[normalize(values.email)];
+      const supplied = await codeDigest(values.code.toLowerCase().replace(/[\s-]/g,''));
+      if (!account?.recovery || account.recovery !== supplied) throw Error('recoveryInvalid');
+      account.salt = randomHex();
+      account.hash = await hashPassword(values.password,account.salt);
+      account.epoch = randomHex();
+      delete account.recovery;
+      storeAccounts(records);
+    });
+    $('recoveryForm').reset();
+    $('recoveryDialog').close();
+    authTab('signIn');
+    setNotice('authNotice','resetOk',true);
+  } catch (error) { setNotice('recoveryError',error.message); }
+};
+window.addEventListener('storage', event => {
+  if (!serverMode && event.key===storage.accounts && active.user && accounts()[active.user.email]?.epoch!==active.user.epoch) void leaveCourse();
+});
+if (adminEntry) {
+  $('heroRegister').hidden = true;
+  $('signUpTab').hidden = true;
+}
+applyTheme();
+applyLanguage();
+if (serverMode) {
+  api('session').then(data=>openCourse(data.user,data.progress,data.revision)).catch(()=>{});
+} else {
+  const session = parseStorage(sessionStorage,storage.session,null);
+  const account = session && accounts()[session.email];
+  if (account && account.epoch===session.epoch) openCourse(account,parseStorage(localStorage,progressKey(account.email),freshProgress()));
+}
+</script>
+</body>
+</html>
