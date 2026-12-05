@@ -1202,7 +1202,7 @@ function syncCourseActivity(signedIn = false) {
   const practices = modules.map(unit=>workFor(unit.id)).filter(Boolean);
   const events = [
     ...Object.entries(read).map(([id,date])=>({id:`read:${id}`,kind:'read',module:id,date})),
-    ...history.filter(entry=>entry.kind==='module').map(({id,date,score})=>({id:`quiz:${id}:${date}`,kind:'quiz',module:id,date,score})),
+    ...history.filter(entry=>entry.kind==='module').map(({id,date,score,seconds})=>({id:`quiz:${id}:${date}`,kind:'quiz',module:id,date,score,seconds})),
     ...practices.map(({id,date,content})=>({id:`${id}:${date}`,kind:'practice',module:id.slice('course-practice-'.length),date,text:content})),
     ...pythonPassed.map(id=>({id:`python:${id}`,kind:'python',module:'python',text:pythonActivityTitle(id)})),
   ];
@@ -1214,7 +1214,8 @@ function syncCourseActivity(signedIn = false) {
   trackingPending = trackingPending.then(async ()=>{
     const metadata = parseStorage(localStorage,keyName,{key:randomHex(),acked:[],lastSignIn:null,lastSummary:null});
     metadata.lastSignIn = summary.signedIn || metadata.lastSignIn;
-    const payload = {...summary,key:metadata.key,lastSignIn:metadata.lastSignIn};
+    if (summary.signedIn) metadata.logins = (metadata.logins||0)+1;
+    const payload = {...summary,key:metadata.key,lastSignIn:metadata.lastSignIn,logins:metadata.logins||0};
     delete payload.signedIn;
     const current = JSON.stringify(payload);
     const pending = events.filter(item=>!metadata.acked.includes(item.id));
@@ -1693,6 +1694,7 @@ function renderQuiz() {
   const controls = choices.map((choice,index) => {
     const control = button(choice,()=>{
       quiz.choice = index;
+      quiz.started ??= Date.now();
       controls.forEach((item,i)=>item.setAttribute('aria-pressed',String(i===index)));
       next.disabled = false;
     },'choice');
@@ -1711,7 +1713,8 @@ function renderQuiz() {
       quiz.ended = true;
       const prior = active.progress.modules[unit.id];
       active.progress.modules[unit.id] = {best:Math.max(prior?.best??0,quiz.score),last:quiz.score,bestTotal:5,lastTotal:5,attempts:(prior?.attempts??0)+1};
-      active.progress.history = [{kind:'module',id:unit.id,score:quiz.score,total:5,date:now()},...active.progress.history].slice(0,250);
+      const seconds = quiz.started ? Math.min(1800,Math.round((Date.now()-quiz.started)/1000)) : undefined;
+      active.progress.history = [{kind:'module',id:unit.id,score:quiz.score,total:5,date:now(),seconds},...active.progress.history].slice(0,250);
       void saveProgress();
       updateProgressAside();
     } else {
