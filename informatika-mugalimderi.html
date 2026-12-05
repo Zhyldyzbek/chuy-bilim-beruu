@@ -102,8 +102,6 @@ textarea { resize:vertical; }
 .entry-meta .meta-item { border-inline-start:4px solid var(--sky); }
 .entry-meta .meta-item b { color:var(--accent); font-variant-numeric:tabular-nums; }
 .footer { padding:25px 0; border-top:1px solid #477cd0; background:var(--navy); color:#eff6ff; font-size:.875rem; }
-.landing-program { scroll-margin-top:12px; padding:32px 0 38px; background:var(--soft); border-block:1px solid var(--line); }
-.landing-program h2,.section-heading h2 { margin:0 0 6px; }
 .curriculum-grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr)); margin-top:16px; }
 .course-card { padding:18px; border-radius:13px; border:1px solid var(--line); background:var(--paper); min-width:0; }
 .course-card h3 { margin:9px 0 6px; }
@@ -237,8 +235,6 @@ pre.lesson-code { background:#142951; color:#e0f2fe; border:1px solid #5174b9; b
         <p data-copy="heroText">Алгоритмден веб-долбоорго чейин. Мектеп сабагында колдонууга даяр схемаларды карап, тапшырмаларды аткарыңыз.</p>
         <div class="actions">
           <button type="button" class="btn" id="heroRegister" data-copy="registerCta">Курска катталуу</button>
-          <a class="btn secondary" href="#program-preview" data-copy="program">Курстун программасы</a>
-          <button class="btn secondary" type="button" id="heroPython" data-copy="pythonCourse">Python нөлдөн</button>
         </div>
         <figure class="hero-example">
           <figcaption class="code-head"><span>Python · range()</span><span class="code-dots" aria-hidden="true">● ● ●</span></figcaption>
@@ -274,13 +270,6 @@ pre.lesson-code { background:#142951; color:#e0f2fe; border:1px solid #5174b9; b
     </div>
       <div class="entry-meta" id="landingMetrics"></div>
     </div>
-    <section class="landing-program" id="program-preview">
-      <div class="container">
-        <h2 data-copy="program">Курстун программасы</h2>
-        <p class="muted" data-copy="programLead"></p>
-        <div class="curriculum-grid" id="landingProgram"></div>
-      </div>
-    </section>
   </main>
   <main class="container app-layout" id="app" hidden>
     <aside class="sidebar">
@@ -1322,7 +1311,6 @@ function applyLanguage() {
   $('recoveryHint').textContent = t(serverMode ? 'recoverServer' : 'recoverLocal');
   $('landingMetrics').replaceChildren(...[[6,'moduleCount'],[6,'practiceCount'],[30,'questionCount']].map(([n, label]) =>
     node('div',{class:'meta-item'},node('b',{},String(n)),t(label))));
-  $('landingProgram').replaceChildren(...modules.map(unit => courseCard(unit, false)));
 }
 
 function applyTheme() {
@@ -1528,16 +1516,14 @@ function openModule(id, from = 'modules', anchor) {
   if (anchor) $(anchor)?.scrollIntoView({block:'start'});
 }
 
-function courseCard(unit, interactive) {
+function courseCard(unit) {
   return node('article',{class:'course-card'},node('span',{class:'tag'},unit.label+' · '+unit.time+' '+t('minutes')),
     node('h3',{},copy(unit.title)),node('p',{class:'muted'},copy(unit.intro)),
-    interactive ? button(t('open'),()=>openModule(unit.id,active.view),'btn secondary small') : null,
+    button(t('open'),()=>openModule(unit.id,active.view),'btn secondary small'),
     unit.id === 'python' ? button(t('pythonCourse'),openPythonCourse,'btn secondary small') : null);
 }
 function openPythonCourse() {
-  if (active.user) { go('pythonCourse'); return; }
-  history.replaceState(null,'','#python-course');
-  focusPythonSignIn();
+  go('pythonCourse');
 }
 function focusPythonSignIn() {
   authTab('signIn');
@@ -1589,7 +1575,7 @@ function renderHome() {
   const hero = node('section',{class:'workspace-hero'},node('p',{class:'eyebrow'},t('hello')),node('h2',{},active.user.name),
     node('p',{},t(next ? 'continueLead' : 'allDone')),node('div',{class:'actions'},
       button(t(next ? 'nextModule' : 'results'),()=>next ? openModule(next.id,'home') : go('results'))));
-  return [hero,renderMetrics(),node('div',{class:'curriculum-grid'},modules.slice(0,3).map(unit=>courseCard(unit,true)))];
+  return [hero,renderMetrics(),node('div',{class:'curriculum-grid'},modules.slice(0,3).map(courseCard))];
 }
 
 function renderMetrics() {
@@ -1759,13 +1745,13 @@ function renderContent() {
   if (active.view === 'lesson') return renderLesson();
   if (active.view === 'home') return renderHome();
   if (active.view === 'program') return [card(t('program'),textLine(t('programLead')),node('b',{},t('rubric')),textLine(t('rubricText'))),
-    node('div',{class:'curriculum-grid'},modules.map(unit=>courseCard(unit,true)))];
+    node('div',{class:'curriculum-grid'},modules.map(courseCard))];
   if (active.view === 'standards') return [
     card(t('standardState'),textLine(t('standardStateText')),sourceLink('standards')),
     card(t('standardSubject'),textLine(t('standardSubjectText')),sourceLink('subject'))];
   if (active.view === 'methods') return card(t('methods'),methods.map(method => node('details',{},node('summary',{},copy(method)[0]),textLine(copy(method)[1]))));
   if (active.view === 'resources') return card(t('source'),node('ul',{class:'source-list stack'},Object.keys(references).map(key=>node('li',{},sourceLink(key)))));
-  if (active.view === 'modules') return [textLine(t('rubricText')),node('div',{class:'curriculum-grid'},modules.map(unit=>courseCard(unit,true)))];
+  if (active.view === 'modules') return [textLine(t('rubricText')),node('div',{class:'curriculum-grid'},modules.map(courseCard))];
   if (active.view === 'pythonCourse') return renderPythonCourse();
   if (active.view === 'assessment') return [card(copy(project.title),textLine(t('assessmentLead')),renderVisual(project.visual),
     node('div',{class:'actions'},button(t('practice'),()=>openModule('project','assessment','lessonPractice')),
@@ -1878,7 +1864,6 @@ $('signInForm').onsubmit = event => void submitAuth(event,false);
 $('signUpForm').onsubmit = event => void submitAuth(event,true);
 $('signInTab').onclick = () => authTab('signIn');
 $('signUpTab').onclick = $('heroRegister').onclick = () => authTab('signUp',true);
-$('heroPython').onclick = openPythonCourse;
 $('theme').onclick = () => {
   active.dark = !active.dark;
   localStorage.setItem(storage.theme,active.dark?'dark':'light');
@@ -1930,7 +1915,6 @@ window.addEventListener('storage', event => {
 window.addEventListener('online',()=>syncCourseActivity());
 if (adminEntry) {
   $('heroRegister').hidden = true;
-  $('heroPython').hidden = true;
   $('signUpTab').hidden = true;
 }
 applyTheme();
