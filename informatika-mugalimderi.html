@@ -289,6 +289,7 @@ pre.lesson-code { background:#142951; color:#e0f2fe; border:1px solid #5174b9; b
     <div>
       <header class="dashboard-head"><h1 id="viewTitle" tabindex="-1"></h1><span class="tag" id="accountName"></span></header>
       <p id="syncNotice" class="notice" role="status"></p>
+      <p id="activityNotice" class="notice" role="status"></p>
       <div class="view" id="view"></div>
     </div>
   </main>
@@ -462,7 +463,8 @@ const labels = {
   signUpTitle:bi('Курска катталуу','Регистрация на курс'),
   signInHint:bi('Аты-жөнүңүз же электрондук почтаңыз жана сыр сөзүңүз менен кириңиз.','Войдите по имени или электронной почте и паролю.'),
   signUpHint:bi('Аты-жөнүңүздү жана мектебиңизди жазыңыз. Сыр сөз кеминде 8 белгиден турсун.','Укажите имя и школу. Выберите пароль не короче 8 символов.'),
-  localHint:bi('Бул онлайн нускада аккаунт жана жыйынтыктар ушул браузерде сакталат.','В этой онлайн-версии учётная запись и результаты сохраняются в этом браузере.'),
+  localHint:bi('Каттоо ушул браузерде сакталат. Тренер тапшырылган иштерди, тесттин упайларын жана окуу жүрүшүн көрө алат.','Учетная запись сохраняется в этом браузере. Преподаватель видит отправленные работы, баллы за тесты и ход обучения.'),
+  activityPending:bi('Аракеттер тренердин журналына жөнөтүлө элек. Интернет калыбына келгенде же кийинки кирүүдө сайт кайра жөнөтөт.','Данные ещё не отправились в журнал преподавателя. Сайт повторит отправку при восстановлении интернета или при следующем входе.'),
   serverHint:bi('Жаңы арызды администратор текшерет. Андан кийин ушул курска кириңиз.','Новую заявку проверяет администратор. После одобрения войдите в курс.'),
   loginId:bi('Аты-жөнүңүз же электрондук почта','Имя или электронная почта'),
   name:bi('Аты-жөнү','Имя и фамилия'), school:bi('Мектеп / мекеме','Школа / учреждение'), email:bi('Электрондук почта','Электронная почта'),
@@ -1178,6 +1180,94 @@ function renderPythonCourse() {
     node('a',{href:'https://docs.python.org/3/tutorial/index.html',target:'_blank',rel:'noopener noreferrer'},pythonValue('pythonReference'))];
 }
 
+const trackingEndpoint = 'https://script.google.com/macros/s/AKfycbxgzXarqynQBy7EfSZrPXWdInpMJ6fxpLkDLaKStApuWia4M1UfE1PCVkSWBnoCZ7g5/exec';
+let trackingPending = Promise.resolve();
+
+function syncCourseActivity(signedIn = false) {
+  if (serverMode || !active.user || active.user.admin) return;
+  const {email,name,school,registeredAt} = active.user;
+  const {read,history,portfolio,pythonPassed} = active.progress;
+  const keyName = 'informatics.activity.v1:'+email;
+  const practices = modules.map(unit=>workFor(unit.id)).filter(Boolean);
+  const events = [
+    ...Object.entries(read).map(([id,date])=>({id:`read:${id}`,kind:'read',module:id,date})),
+    ...history.filter(entry=>entry.kind==='module').map(({id,date,score})=>({id:`quiz:${id}:${date}`,kind:'quiz',module:id,date,score})),
+    ...practices.map(({id,date,content})=>({id:`${id}:${date}`,kind:'practice',module:id.slice('course-practice-'.length),date,text:content})),
+    ...pythonPassed.map(id=>({id:`python:${id}`,kind:'python',module:'python',text:pythonActivityTitle(id)})),
+  ];
+  const summary = {
+    email,name,school,registeredAt,signedIn:signedIn ? now() : null,completed:completed(),
+    average:history.length ? Math.round(history.reduce((sum,entry)=>sum+entry.score,0)*20/history.length) : null,
+    practices:practices.length,read:Object.keys(read).length,python:pythonPassed.length,
+  };
+  trackingPending = trackingPending.then(async ()=>{
+    const metadata = parseStorage(localStorage,keyName,{key:randomHex(),acked:[],lastSignIn:null,lastSummary:null});
+    metadata.lastSignIn = summary.signedIn || metadata.lastSignIn;
+    const payload = {...summary,key:metadata.key,lastSignIn:metadata.lastSignIn};
+    delete payload.signedIn;
+    const current = JSON.stringify(payload);
+    const pending = events.filter(item=>!metadata.acked.includes(item.id));
+    localStorage.setItem(keyName,JSON.stringify(metadata));
+    if (pending.length || metadata.lastSummary !== current) {
+      const batches = Math.max(1,Math.ceil(pending.length/10));
+      for (let batch=0;batch<batches;batch++) {
+        const items = pending.slice(batch*10,(batch+1)*10);
+        await deliverCourseActivity({...payload,events:items});
+        metadata.acked.push(...items.map(item=>item.id));
+        metadata.acked = metadata.acked.slice(-600);
+        metadata.lastSummary = current;
+        localStorage.setItem(keyName,JSON.stringify(metadata));
+      }
+    }
+    if (active.user?.email === email) setNotice('activityNotice');
+  }).catch(()=>{if (active.user?.email === email) setNotice('activityNotice','activityPending');});
+}
+
+function pythonActivityTitle(id) {
+  const split = id.lastIndexOf('-');
+  const lesson = pythonLessons.find(item=>item.id===id.slice(0,split));
+  const task = lesson?.tasks[Number(id.slice(split+1))-1];
+  return task ? lesson.title.ky+' · '+task.title.ky : id;
+}
+
+async function deliverCourseActivity(payload) {
+  const receipt = randomHex();
+  const endpoint = trackingEndpoint+'?course=informatics';
+  const body = JSON.stringify({...payload,receipt});
+  let response;
+  try {
+    const result = await fetch(endpoint,{method:'POST',body,credentials:'omit',signal:AbortSignal.timeout(18000)});
+    response = await result.json();
+  } catch {
+    if (await readActivityReceipt(receipt)) return;
+    await fetch(endpoint,{method:'POST',body,mode:'no-cors',credentials:'omit',signal:AbortSignal.timeout(18000)});
+    for (let i=0;i<3;i++) {
+      if (await readActivityReceipt(receipt)) return;
+      await new Promise(resolve=>setTimeout(resolve,250*(i+1)));
+    }
+    throw Error('tracking');
+  }
+  if (!response?.ok) throw Error('tracking');
+}
+
+function readActivityReceipt(receipt) {
+  return new Promise(resolve=>{
+    const callback = 'infoReceipt_'+randomHex();
+    const query = new URLSearchParams({course:'informatics',receipt,callback});
+    const script = node('script',{src:trackingEndpoint+'?'+query});
+    const finish = ok=>{
+      clearTimeout(timer);
+      script.remove();
+      delete window[callback];
+      resolve(ok);
+    };
+    window[callback] = response=>finish(response?.ok===true);
+    script.onerror = ()=>finish(false);
+    const timer = setTimeout(()=>finish(false),4000);
+    document.head.append(script);
+  });
+}
+
 'use strict';
 
 const $ = id => document.getElementById(id);
@@ -1280,7 +1370,7 @@ async function api(path, method = 'GET', body) {
   return data;
 }
 
-function openCourse(user, progress, revision = 0) {
+function openCourse(user, progress, revision = 0, signedIn = false) {
   active.user = user;
   active.progress = {...freshProgress(),...progress};
   active.revision = revision;
@@ -1292,6 +1382,7 @@ function openCourse(user, progress, revision = 0) {
   active.quiz = null;
   setNotice('authNotice');
   setNotice('syncNotice');
+  setNotice('activityNotice');
   if (!serverMode) sessionStorage.setItem(storage.session, JSON.stringify({email:user.email, epoch:user.epoch}));
   $('signInForm').reset();
   $('signUpForm').reset();
@@ -1300,6 +1391,7 @@ function openCourse(user, progress, revision = 0) {
   $('logout').hidden = false;
   render();
   if (user.admin) void loadAdmin();
+  else syncCourseActivity(signedIn);
 }
 
 async function submitAuth(event, registering) {
@@ -1329,7 +1421,7 @@ async function submitAuth(event, registering) {
       const records = accounts();
       if (Object.hasOwn(records,email)) throw Error('accountExists');
       const salt = randomHex();
-      const result = {email,name:values.name.trim(),school:values.school.trim(),salt,
+      const result = {email,name:values.name.trim(),school:values.school.trim(),registeredAt:now(),salt,
         hash:await hashPassword(values.password,salt),epoch:randomHex()};
       if (result.name.length < 2 || !result.school) throw Error('invalidData');
       records[email] = result;
@@ -1343,7 +1435,7 @@ async function submitAuth(event, registering) {
       if (!result || await hashPassword(values.password,result.salt) !== result.hash) throw Error('badLogin');
       return result;
     });
-    openCourse(user,parseStorage(localStorage,progressKey(user.email),freshProgress()));
+    openCourse(user,parseStorage(localStorage,progressKey(user.email),freshProgress()),0,true);
   } catch (error) { setNotice('authNotice',error.message); }
   finally { submit.disabled = false; }
 }
@@ -1353,7 +1445,7 @@ function saveProgress() {
   const snapshot = JSON.stringify(active.progress);
   const email = active.user.email;
   if (!serverMode) {
-    try { localStorage.setItem(progressKey(email),snapshot); setNotice('syncNotice'); return Promise.resolve(true); }
+    try { localStorage.setItem(progressKey(email),snapshot); setNotice('syncNotice'); syncCourseActivity(); return Promise.resolve(true); }
     catch { setNotice('syncNotice','unable'); return Promise.resolve(false); }
   }
   if (active.writeError === 'syncConflict') return Promise.resolve(false);
@@ -1834,6 +1926,7 @@ $('recoveryForm').onsubmit = async event => {
 window.addEventListener('storage', event => {
   if (!serverMode && event.key===storage.accounts && active.user && accounts()[active.user.email]?.epoch!==active.user.epoch) void leaveCourse();
 });
+window.addEventListener('online',()=>syncCourseActivity());
 if (adminEntry) {
   $('heroRegister').hidden = true;
   $('heroPython').hidden = true;
