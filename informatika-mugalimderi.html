@@ -101,6 +101,9 @@ textarea { resize:vertical; }
 .entry-meta .meta-item { border-inline-start:4px solid var(--sky); }
 .entry-meta .meta-item b { color:var(--accent); font-variant-numeric:tabular-nums; }
 .footer { padding:25px 0; border-top:1px solid #477cd0; background:var(--navy); color:#eff6ff; font-size:.875rem; }
+.footer-inner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 24px; }
+.footer a { display:inline-flex; align-items:center; min-height:44px; color:inherit; font-weight:700; text-underline-offset:3px; }
+.footer a:hover { color:var(--sky); }
 .landing-program { scroll-margin-top:12px; padding:32px 0 38px; background:var(--soft); border-block:1px solid var(--line); }
 .landing-program h2,.section-heading h2 { margin:0 0 6px; }
 .curriculum-grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr)); margin-top:16px; }
@@ -281,7 +284,12 @@ pre.lesson-code { background:#142951; color:#e0f2fe; border:1px solid #5174b9; b
       <div class="view" id="view"></div>
     </div>
   </main>
-  <footer class="footer"><div class="container" data-copy="footer"></div></footer>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span data-copy="footer">ЧОББИ · Информатика мугалимдеринин кесиптик өнүгүү курсу</span>
+      <a id="feedbackLink" href="https://docs.google.com/forms/d/e/1FAIpQLSdaSwB33DPtLxRcTEe-6LnMTXIMGcX0jPTyhNa4gZiuXN-Gig/viewform" target="_blank" rel="noopener noreferrer" data-copy="feedback">Кайтарым байланыш</a>
+    </div>
+  </footer>
   <dialog class="panel recovery-dialog" id="recoveryDialog" aria-labelledby="recoveryTitle">
     <h2 id="recoveryTitle" data-copy="recoverTitle"></h2>
     <p id="recoveryHint" class="muted" style="margin-top:8px"></p>
@@ -461,6 +469,9 @@ const labels = {
   methods:bi('Информатиканы окутуунун методикасы','Методика преподавания информатики'), resources:bi('Билим базасы','База знаний'),
   modules:bi('Окуу модулдары','Учебные модули'), assessment:bi('Жыйынтыктоочу баалоо','Итоговое оценивание'),
   results:bi('Менин жыйынтыктарым','Мои результаты'), settings:bi('Орнотуулар','Настройки'), admin:bi('Админ панели','Панель администратора'),
+  feedback:bi('Кайтарым байланыш','Обратная связь'),
+  feedbackIntro:bi('Курстун материалдарын, практикалык тапшырмаларын, тесттерин жана сайтты баалап, сунушуңузду жазыңыз. Сурамжылоо анонимдүү жана болжол менен 2 мүнөт алат.','Оцените материалы, практические задания, тесты и сайт и оставьте свои предложения. Опрос анонимный и займёт около двух минут.'),
+  openFeedback:bi('Google Форманы ачуу','Открыть Google Форму'),
   footer:bi('ЧОББИ · Информатика мугалимдеринин кесиптик өнүгүү курсу','ЧОИО · Курс профессионального развития учителей информатики'),
   programLead:bi('Мазмун 5–9-класстарга ылайык. Ар бир модулда көрсөтмө мисал, практикалык иш жана беш суроо бар.','Для работы в 5–9 классах. В каждом модуле есть наглядный пример, практическая работа и пять вопросов.'),
   moduleCount:bi('окуу модулу','учебных модулей'), practiceCount:bi('практикалык иш','практических работ'), questionCount:bi('тест суроосу','тестовых вопросов'),
@@ -510,7 +521,7 @@ const labels = {
 
 const $ = id => document.getElementById(id);
 const storage = {accounts:'informatics.accounts.v1', session:'informatics.session.v1', theme:'informatics.theme.v1', language:'informatics.language.v1'};
-const courseNav = ['home','program','standards','methods','resources','modules','assessment','results','settings'];
+const courseNav = ['home','program','standards','methods','resources','modules','assessment','results','feedback','settings'];
 const serverMode = document.querySelector('meta[name="history-mode"]').content === 'server';
 const adminEntry = serverMode && /^\/admin\/?$/.test(location.pathname);
 const active = {lang:localStorage.getItem(storage.language) === 'ru' ? 'ru' : 'ky', dark:localStorage.getItem(storage.theme) === 'dark',
@@ -989,6 +1000,8 @@ function renderContent() {
       button(t('quiz'),()=>openModule('project','assessment','lessonQuiz'),'btn secondary')))];
   if (active.view === 'results') return [renderMetrics(),card(t('overview'),makeTable([t('moduleName'),t('adminState'),t('score')],
     modules.map(unit=>[copy(unit.title),t(status(unit.id)),active.progress.modules[unit.id] ? String(active.progress.modules[unit.id].best)+'/5':'—'])))];
+  if (active.view === 'feedback') return node('div',{class:'panel stack'},textLine(t('feedbackIntro')),
+    node('a',{class:'btn',href:$('feedbackLink').href,target:'_blank',rel:'noopener noreferrer'},t('openFeedback')));
   if (active.view === 'settings') return renderSettings();
   return renderAdmin();
 }
