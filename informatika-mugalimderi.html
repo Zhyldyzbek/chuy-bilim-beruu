@@ -881,7 +881,10 @@ print("Жетти" if left >= 0 else "Ашты")`,sample:'500\n120 35 60',shown:
   pythonReference:bi('Python боюнча расмий колдонмо','Официальное руководство по Python')
 };
 
-const pythonRuntime = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+const pythonRuntimes = [
+  'https://unpkg.com/pyodide@314.0.8/',
+  'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/'
+];
 const pythonTaskTotal = pythonLessons.reduce((count, lesson) => count + lesson.tasks.length, 0);
 let pythonLessonIndex = 0;
 let pythonTaskIndex = 0;
@@ -889,8 +892,18 @@ let pythonFrame;
 let pythonRequest;
 let pythonReady = false;
 
-function pythonWorker(indexURL) {
-  const runtime = import(indexURL + 'pyodide.mjs').then(module => module.loadPyodide({indexURL}));
+function pythonWorker(runtimeUrls) {
+  let runtime;
+  async function loadRuntime() {
+    let lastError;
+    for (const indexURL of runtimeUrls) {
+      try {
+        const {loadPyodide} = await import(indexURL + 'pyodide.mjs');
+        return await loadPyodide({indexURL});
+      } catch (error) { lastError = error; }
+    }
+    throw lastError;
+  }
   let directory = 0;
   const run = (engine, code, stdin) => {
     const lines = stdin.split('\n');
@@ -930,7 +943,7 @@ function pythonWorker(indexURL) {
   };
   self.onmessage = async ({data}) => {
     let engine;
-    try { engine = await runtime; }
+    try { engine = await (runtime ??= loadRuntime()); }
     catch (error) { self.postMessage({type:'error',detail:String(error)}); return; }
     self.postMessage({type:'ready'});
     try { self.postMessage({type:'results',runs:data.inputs.map(input=>run(engine,data.code,input))}); }
@@ -992,10 +1005,11 @@ function runPython(code, inputs, onReady) {
     const payload = {code,inputs};
     if (pythonFrame) { pythonFrame.contentWindow.postMessage(payload,'*'); return; }
 
-    const worker = `(${pythonWorker.toString()})(${JSON.stringify(pythonRuntime)});`;
+    const worker = `(${pythonWorker.toString()})(${JSON.stringify(pythonRuntimes)});`;
     const source = JSON.stringify(worker).replaceAll('<','\\u003c');
-    // The opaque frame and its worker can reach the runtime CDN but have no course origin or storage.
-    const policy = `default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' ${pythonRuntime}; connect-src ${pythonRuntime}; worker-src blob:`;
+    // The opaque frame and its worker can reach the runtime files but have no course origin or storage.
+    const runtimeSources = pythonRuntimes.join(' ');
+    const policy = `default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: ${runtimeSources}; connect-src ${runtimeSources}; worker-src blob:`;
     pythonFrame = node('iframe',{id:'pythonRunner',hidden:'',title:'Python',sandbox:'allow-scripts'});
     pythonFrame.srcdoc = `<!doctype html><meta http-equiv="Content-Security-Policy" content="${policy}"><script>(${pythonSandbox.toString()})(${source});<` + '/script>';
     pythonFrame.onload = () => {
