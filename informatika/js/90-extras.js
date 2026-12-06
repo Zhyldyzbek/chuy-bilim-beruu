@@ -418,7 +418,7 @@
     }
     if (!progressData.certificate?.date) {
       const date = new Date().toISOString();
-      progressData.certificate = {date, id: `ЧОББИ-ТАР-${date.slice(0, 4)}-${shortHash(user.email + date)}`};
+      progressData.certificate = {date, id: `ЧОББИ-ИНФ-${date.slice(0, 4)}-${shortHash(user.email + date)}`};
       saveData();
       try { window.historyActivity?.certificate(progressData.certificate); } catch { /* The activity log is optional. */ }
     }

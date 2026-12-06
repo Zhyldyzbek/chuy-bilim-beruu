@@ -100,7 +100,7 @@
       while(w.nextNode())translateNode(w.currentNode);
       for(const el of document.querySelectorAll('input,button,select,a,[title],[aria-label]'))translateAttrs(el);
       document.documentElement.lang=language;
-      document.title=language==='ru'?'Теория и методика преподавания истории | ЧОИО':'Тарыхты окутуунун теориясы жана методикасы | ЧОББИ';
+      document.title=language==='ru'?'Курс для учителей информатики | ЧОИО':'Информатика мугалимдеринин курсу | ЧОББИ';
       for(const sel of document.querySelectorAll('#langAuth,#langApp,#settingLanguage'))sel.value=language;
     } finally {translating=false}
   }

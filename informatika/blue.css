@@ -1,0 +1,251 @@
+/* Информатика курсу: мурдагы көк дизайн (navy #1E3A8A, royal #2563EB, sky #7DD3FC).
+   taryh/course.css (тарых курсунун тарыхый стили) ушул жерде көк стилге кайра боёлот.
+   Ишке ашыруу тартиби: course.css → informatika.css → blue.css. */
+
+:root,body{
+  --navy:#1E3A8A; --royal:#2563EB; --sky:#7DD3FC;
+  --prussian:#1E3A8A; --prussian-2:#2563EB; --dusty:#2563EB; --dusty-text:#1d4ed8; --gray-blue:#7288aa; --indigo:#1c2639;
+  --parchment:#FFFFFF; --ivory:#FFFFFF; --ink-brown:#10234e; --terracotta:#2563EB;
+  --gold:#2563EB; --gold-2:#7DD3FC; --gold-deep:#1d4ed8; --gold-soft:#E0F2FE;
+  --bg:#FFFFFF; --bg-deep:#F3F8FF; --surface:#FFFFFF; --surface-2:#EFF6FF; --surface-3:#E3EEFC;
+  --ink:#10234e; --ink-2:#27406b; --muted:#435b7c; --line:#ccdef4; --line-2:#9db6da;
+  --primary:#2563EB; --primary-2:#1d4ed8; --primary-ink:#FFFFFF; --primary-soft:#E0EDFF;
+  --accent:#1d4ed8; --accent-2:#1E3A8A; --accent-soft:#E0F2FE;
+  --green:#17684b; --green-soft:#DDF3E8; --red:#a72642; --red-soft:#FBE3E8; --amber:#173575; --amber-soft:#E0F2FE;
+  --hairline:transparent; --grain:none;
+  --font-head:"Segoe UI",system-ui,-apple-system,"Noto Sans",Arial,sans-serif;
+  --font-read:"Segoe UI",system-ui,-apple-system,"Noto Sans",Arial,sans-serif;
+  --font-ui:"Segoe UI",system-ui,-apple-system,"Noto Sans",Arial,sans-serif;
+  --radius:16px; --radius-sm:10px; --radius-xs:10px;
+  --shadow-sm:0 1px 3px #254a8a14; --shadow:0 15px 40px #254a8a12; --shadow-lg:0 24px 60px #254a8a30;
+  --c-ink:#10234e; --c-blue:#1E3A8A; --c-gold:#2563EB; --c-muted:#435b7c;
+  color-scheme:light;
+}
+body.dark{
+  --prussian:#1E3A8A; --prussian-2:#2563EB;
+  --bg:#1c2639; --bg-deep:#17202f; --surface:#26344c; --surface-2:#2e405e; --surface-3:#3a5780;
+  --ink:#f3f7ff; --ink-2:#dbe6f8; --muted:#bfcee7; --line:#526987; --line-2:#6f89aa;
+  --primary:#bfdbfe; --primary-2:#dbeafe; --primary-ink:#122a55; --primary-soft:#30456a;
+  --accent:#bae6fd; --accent-2:#e0f2fe; --accent-soft:#2f4a70;
+  --gold:#7DD3FC; --gold-2:#bae6fd; --gold-deep:#bae6fd; --gold-soft:#34507a;
+  --green:#b8efce; --green-soft:#24473f; --red:#ffc1cd; --red-soft:#4a2f46; --amber:#e0f2fe; --amber-soft:#34507a;
+  --shadow-sm:0 1px 3px #0b163a40; --shadow:0 15px 36px #0b163a4a; --shadow-lg:0 24px 60px #0b163a70;
+  --c-ink:#10234e; --c-blue:#1E3A8A; --c-gold:#2563EB; --c-muted:#435b7c;
+  color-scheme:dark;
+}
+html{background:var(--bg);scrollbar-color:var(--line-2) var(--bg)}
+body{background-color:var(--bg);background-image:none!important;font-family:var(--font-ui);font-size:16px;line-height:1.55}
+::selection{background:#7DD3FC;color:#10234e}
+h1,h2,h3,h4,h5{font-family:var(--font-head);font-weight:750;letter-spacing:-.024em;line-height:1.16}
+.lecture,.sec-body,.course-outcomes li,.lesson-prose p,.reading-text,.notice,.quiz-choice,.section-title p,.callout,.module .description{font-family:var(--font-ui);font-style:normal}
+.lecture{font-size:calc(17px + var(--fontPlus));line-height:1.7}
+.callout{font-style:normal}
+.study-note{font-style:normal}
+.brand-sub{font-style:normal}
+a{text-underline-offset:3px}
+
+/* Беттик декорацияларды (кагаз, алтын чек, бурч оймолору) алып салуу */
+.card,.module,.metric,.sidebar,.auth-card,.ext-next-step,.document,.study-figure,.lec-sec,.guide-card,.course-library-list li,.entry-modules li,.entry-steps article,.lesson-pager button,.ext-intro-strip article,.ext-path-item,.admin-card,.cert-checklist li{background-image:none}
+.card,.module,.metric,.sidebar,.auth-card,.ext-next-step,.document,.assess-card{border-color:var(--line);border-radius:18px;box-shadow:var(--shadow-sm)}
+.course-lesson-content::after,.course-lesson-practice::after,.course-lesson-quiz::after,.module::after,.metric::after,.ext-next-step::after,.assess-card::after,.document::after,.auth-card::after{display:none}
+.module:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--royal)}
+.module::before{background:var(--line)}
+.module[data-state=started]::before{background:var(--sky)}
+.module[data-state=passed]::before,.module[data-state=complete]::before{background:var(--royal)}
+.module-num{font:750 15px/1 var(--font-ui);color:var(--accent);background:var(--badge-bg,#e0f2fe);padding:6px 10px;border-radius:8px;border:0;letter-spacing:0;min-width:0}
+body.dark .module-num{background:#3a5780;color:#e0f2fe}
+.overline,.card-kicker,.entry-eyebrow,.ext-eyebrow,.ext-next-copy span,.breadcrumbs,.hero-pill{color:var(--accent);letter-spacing:.1em;font-weight:750}
+.pill,.tag{border-radius:8px;text-transform:none;letter-spacing:0;font-size:12.5px;background:#e0f2fe;color:#173575}
+.tag{background:#e0f2fe;color:#173575}
+body.dark .pill,body.dark .tag{background:#3a5780;color:#e0f2fe}
+.metric label{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:var(--muted)}
+.metric b{font-family:var(--font-head);font-weight:750;color:var(--accent);font-size:26px}
+body.dark .metric b{color:#bae6fd}
+.metric{border-left:3px solid var(--sky);overflow:hidden}
+.section-title h2::after{display:none}
+.app-top h1,.section-title h2{font-weight:750}
+
+/* Баскычтар */
+.btn{border-radius:10px;font-family:var(--font-ui);font-size:15px;font-weight:700;letter-spacing:0;box-shadow:none;background:var(--primary);color:var(--primary-ink);border-color:transparent}
+.btn:hover{filter:brightness(1.07)}
+.btn.secondary{background:var(--surface);border-color:var(--line);color:var(--accent)}
+.btn.secondary:hover{background:var(--surface-2);border-color:var(--royal)}
+.btn.earth,.btn.gold,.course-register.btn{background:var(--primary);color:var(--primary-ink);border:1px solid transparent;box-shadow:none;background-image:none}
+.btn.earth:hover,.btn.gold:hover{background:var(--primary);filter:brightness(1.07)}
+body.dark .btn.earth{background:var(--primary);color:var(--primary-ink)}
+.btn.glass{background:var(--surface);color:var(--accent);border-color:var(--line);backdrop-filter:none}
+.btn.glass:hover{background:var(--surface-2)}
+.btn.danger{background:var(--red-soft);color:var(--red)}
+.btn.danger:hover{background:var(--red);color:#fff}
+.icon-btn{border-radius:10px;background:var(--surface);border-color:var(--line);color:var(--ink)}
+input,select,textarea{border-radius:9px;background:var(--surface-2);border-color:#7288aa;font-family:var(--font-ui);font-size:16px}
+body.dark input,body.dark select,body.dark textarea{border-color:#8299b5}
+textarea{font-family:var(--font-ui)}
+.field{font-weight:700;font-size:14.5px;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--royal);background:var(--surface-2)}
+.progress{border-radius:8px;border:0;background:var(--surface-3);height:8px}
+.progress i{background:linear-gradient(90deg,var(--royal),var(--sky));border-radius:8px}
+.notice,.access-notice{background:#E0F2FE;border:1px solid #9fd2f0;color:#10234e;border-radius:10px}
+body.dark .notice,body.dark .access-notice{background:#34507a;border-color:#6f89aa;color:#f3f7ff}
+.callout{background:var(--surface-2);border-left:3px solid var(--royal);color:var(--ink);border-radius:0 10px 10px 0}
+.course-example{background:var(--surface-2);border-color:var(--line)}
+.course-outcomes{background:var(--surface-2);border-left:3px solid var(--royal)}
+.lec-meta{background:#e0f2fe;color:#173575;border-radius:8px}
+body.dark .lec-meta{background:#3a5780;color:#e0f2fe}
+.lec-sec[open]{border-left:3px solid var(--royal)}
+.lec-sec>summary{font-family:var(--font-head);font-weight:700}
+.sec-num,.lec-toc li a::before{font-family:var(--font-ui);color:var(--accent)}
+.sec-body li::marker{color:var(--royal)}
+.lecture details.lec-sec:first-of-type .sec-body>p:first-child::first-letter{float:none;font-size:inherit;line-height:inherit;padding:0;font-family:inherit;font-weight:inherit;color:inherit}
+body.dark .lecture details.lec-sec:first-of-type .sec-body>p:first-child::first-letter{color:inherit}
+.quiz-question,.score-big,.glossary-list dt{font-family:var(--font-head);font-weight:700}
+.quiz-choice{font-size:16px;border-radius:10px}
+.state{border-radius:8px;text-transform:none;letter-spacing:0;font-size:12.5px}
+.state.mid{background:#e0f2fe;color:#173575}
+body.dark .state.mid{background:#3a5780;color:#e0f2fe}
+.lesson-timeline .time{background:#e0f2fe;color:#173575;border-radius:8px}
+.study-table thead th,.study-table thead th:first-child,.study-table thead th:last-child{background:var(--navy);color:#fff;border-radius:0}
+body.dark .study-table thead th{background:#3a5780;color:#fff}
+.study-table tbody th{color:var(--accent)}
+body.dark .study-table tbody th{color:#bae6fd}
+.study-bar-track>*,.study-steps li::before{background:linear-gradient(90deg,var(--royal),var(--sky))}
+.study-steps li::before{background:var(--royal);color:#fff}
+.entry-modules li::before,.step-num,.ext-path-ordinal,.ext-miniicon{background:var(--royal);color:#fff;border:0;font-family:var(--font-ui);border-radius:50%}
+body.dark .entry-modules li::before,body.dark .step-num{background:#bfdbfe;color:#122a55}
+.lesson-prose section::before{font-family:var(--font-ui);background:var(--royal);color:#fff}
+.lesson-stepper li{border-radius:8px}
+.course-jump{border-radius:10px}
+.jump-btn{border-radius:10px}
+
+/* Баш (header): navy + </> белгиси */
+.site-header{background:var(--navy);color:#fff;border-bottom:1px solid #477cd0;backdrop-filter:none;position:sticky}
+.site-header::after{display:none}
+.site-header :focus-visible{outline-color:var(--sky)}
+.header-inner{min-height:72px;max-width:1240px}
+.brand-ic{width:41px;height:41px;border-radius:11px;background:var(--sky);color:#112d64;border:0;box-shadow:none;font:750 15px/1 ui-monospace,monospace}
+body.dark .brand-ic{background:var(--sky);color:#112d64}
+.brand-ic svg{display:none}
+.brand-ministry{font-family:var(--font-ui);font-size:.8rem;font-weight:650;letter-spacing:0;text-transform:none;color:#bae6fd;margin:0 0 3px;line-height:1.3}
+.brand-label{font-family:var(--font-ui);font-weight:700;font-size:16px;color:#fff;line-height:1.25}
+.brand-sub{font-family:var(--font-ui);font-size:14px;color:#dbeafe;font-style:normal}
+.header-name{color:#e0f2fe}
+.site-header .language-segment{background:#ffffff12;border:1px solid #8aace8;border-radius:10px;padding:3px}
+.site-header .language-choice{color:#eff6ff;border-radius:7px;font-weight:700;font-size:14px;letter-spacing:0}
+.site-header .language-choice[aria-pressed=true]{background:#eff6ff;color:var(--navy);box-shadow:none}
+body.dark .site-header .language-choice[aria-pressed=true]{background:#eff6ff;color:var(--navy)}
+.site-header .icon-btn,.site-header .btn.secondary{background:#ffffff12;border-color:#8aace8;color:#eff6ff}
+.site-header .icon-btn:hover,.site-header .btn.secondary:hover{background:#ffffff26;border-color:#eff6ff}
+.language-segment,.language-choice{border-radius:10px}
+
+/* Төмөнкү колонтитул: navy */
+.footer{background:var(--navy);border-top:0;color:#eff6ff}
+.footer-inner{color:#eff6ff;font-size:14px;padding-block:26px}
+.footer-inner .footer-org{color:#bae6fd}
+
+/* Каптал меню */
+.sidebar{border-radius:18px;box-shadow:none}
+.avatar{border-radius:50%;background:var(--royal);color:#fff;border:0;font-family:var(--font-ui)}
+.nav-item{font-family:var(--font-ui);font-size:15px;font-weight:600;border-radius:10px;color:var(--ink)}
+.nav-item:hover{background:var(--surface-2);color:var(--accent)}
+.nav-item[aria-current=page]{background:var(--soft,#EFF6FF);background:var(--surface-2);color:var(--accent);box-shadow:inset 3px 0 0 var(--royal);font-weight:750}
+body.dark .nav-item[aria-current=page]{background:#3a5780;color:#fff}
+.nav-item[aria-current=page] .nav-icon{color:var(--royal)}
+body.dark .nav-item[aria-current=page] .nav-icon{color:#bae6fd}
+.side-school{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:400;color:var(--muted)}
+.side-progress-ring,.hero-ring{background:conic-gradient(var(--royal) 0 var(--pct),var(--surface-3) var(--pct) 100%)}
+
+/* Кирүү бети */
+#authGate{background:var(--bg)}
+.auth-content{max-width:1240px;grid-template-columns:minmax(0,1.55fr) minmax(340px,.95fr);gap:24px;padding:32px 28px 22px;align-items:stretch}
+.auth-copy.course-entry,.course-entry{position:relative;isolation:isolate;overflow:hidden;min-height:0;display:block;padding:clamp(22px,4.4vw,54px);border:1px solid var(--line);border-radius:21px;background:var(--surface-2);background-image:none;color:var(--ink)}
+.course-entry::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 99% 98%,#dbeafe,transparent 68%),linear-gradient(#2563eb20 1px,transparent 1px),linear-gradient(90deg,#2563eb20 1px,transparent 1px);background-size:auto,33px 33px,33px 33px;-webkit-mask-image:linear-gradient(125deg,transparent 10%,#000 75%);mask-image:linear-gradient(125deg,transparent 10%,#000 75%);pointer-events:none}
+body.dark .course-entry::before{background:radial-gradient(ellipse at 99% 98%,#263e67,transparent 68%),linear-gradient(#7dd3fc20 1px,transparent 1px),linear-gradient(90deg,#7dd3fc20 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}
+.course-entry::after{display:none}
+.course-entry-image-caption{display:none}
+.course-entry-copy{max-width:none}
+.entry-eyebrow{display:block;font-size:.83rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+.entry-eyebrow::before{display:none}
+.course-entry h1{font-size:clamp(2rem,4.6vw,4.1rem);letter-spacing:-.063em;max-width:19ch;margin:12px 0 14px;color:var(--ink);overflow-wrap:anywhere;line-height:1.1;font-weight:750}
+.entry-lead{font-family:var(--font-ui);color:var(--muted);max-width:57ch;margin:0;font-size:1rem}
+.course-entry .course-register{margin-top:23px}
+.course-register.btn{min-height:44px;padding:9px 16px;font-size:15px}
+.hero-example{margin:28px 0 0;width:min(100%,460px);border:1px solid #5174b9;border-radius:13px;overflow:hidden;background:#142951;box-shadow:0 13px 28px #172f6626}
+.code-head{padding:9px 15px;display:flex;justify-content:space-between;gap:10px;background:var(--navy);color:#e0f2fe;border-bottom:1px solid #5174b9;font:500 .82rem/1.3 ui-monospace,monospace}
+.code-head .code-dots{letter-spacing:.23em;color:var(--sky)}
+.hero-example pre{margin:0;padding:15px;overflow:auto;color:#eaf4ff;font:550 clamp(.8rem,1.35vw,.94rem)/1.55 ui-monospace,monospace}
+.hero-example code em{font-style:normal;color:#d4bdfa}
+.hero-example code strong{font-weight:600;color:var(--sky)}
+.auth-card{align-self:stretch;border-radius:18px;border-top:3px solid var(--royal);padding:clamp(20px,3vw,32px);box-shadow:var(--shadow);background:var(--surface)}
+.auth-card::before{display:none}
+.auth-tabs{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.auth-tabs button{border-radius:7px;font-weight:700;font-size:14px;color:var(--muted)}
+.auth-tabs button[aria-selected=true]{background:var(--surface);color:var(--accent);box-shadow:0 1px 4px #17294317}
+body.dark .auth-tabs button[aria-selected=true]{background:#3a5780;color:#fff}
+.auth-card h2{font-size:1.67rem;margin-bottom:7px}
+.auth-card .intro{color:var(--muted);font-size:1rem}
+.toggle-pass{background:transparent;color:var(--muted);font-weight:600}
+.toggle-pass:hover{color:var(--accent)}
+.recovery-open{color:var(--accent);font:inherit;text-align:start;width:auto;margin-top:6px}
+.entry-stats{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
+.entry-stats li{padding:16px 18px;border:1px solid var(--line);border-left:4px solid var(--sky);border-radius:14px;background:var(--surface)}
+.entry-stats b{display:block;font-size:1.3rem;font-weight:800;color:var(--accent);line-height:1.3}
+body.dark .entry-stats b{color:#bae6fd}
+.entry-stats span{color:var(--ink)}
+@media (max-width:900px){
+  .auth-content{grid-template-columns:1fr;padding:20px 16px}
+}
+@media (max-width:440px){.entry-stats{grid-template-columns:1fr}}
+@media (max-width:720px){.entry-stats{gap:10px}.entry-stats li{padding:12px 12px}}
+
+/* Кирген соң: башкы баннер (көк градиент, ринг) */
+.hero{background:var(--surface-2);background-image:none;color:var(--ink);border:1px solid var(--line);border-radius:21px;min-height:0;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 99% 98%,#dbeafe,transparent 68%),linear-gradient(#2563eb20 1px,transparent 1px),linear-gradient(90deg,#2563eb20 1px,transparent 1px);background-size:auto,33px 33px,33px 33px;-webkit-mask-image:linear-gradient(125deg,transparent 10%,#000 75%);mask-image:linear-gradient(125deg,transparent 10%,#000 75%)}
+body.dark .hero::before{background:radial-gradient(ellipse at 99% 98%,#263e67,transparent 68%),linear-gradient(#7dd3fc20 1px,transparent 1px),linear-gradient(90deg,#7dd3fc20 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}
+.hero::after{display:none}
+.hero h2{color:var(--ink);font-family:var(--font-head);font-weight:800;letter-spacing:-.04em}
+.hero p{color:var(--muted);font-family:var(--font-ui)}
+.hero-pill{background:transparent;border:0;padding:0;color:var(--accent);font-size:.83rem;border-radius:0}
+.hero-ring{background:conic-gradient(var(--royal) 0 var(--pct),#c9dbf6 var(--pct) 100%)}
+.hero-ring::before{background:var(--surface)}
+.hero-ring b{font-family:var(--font-head);color:var(--accent)}
+.hero-ring small{color:var(--muted)}
+body.dark .hero-ring{background:conic-gradient(var(--sky) 0 var(--pct),#3a5780 var(--pct) 100%)}
+body.dark .hero-ring b{color:#bae6fd}
+.lesson-hero{background:linear-gradient(120deg,#1E3A8A,#2563EB 70%,#3b82f6);border-radius:18px;box-shadow:var(--shadow)}
+.lesson-hero::before{display:none}
+.lesson-hero::after{border-color:rgba(125,211,252,.18)}
+.lesson-hero h2{color:#fff;font-family:var(--font-head);font-weight:750}
+.lesson-hero p{color:#dbeafe;font-family:var(--font-ui)}
+
+/* Код блоктору */
+.study-code,#pythonLab .lesson-code{background:#142951;color:#eaf4ff;border-radius:10px;border-left:3px solid var(--sky)}
+body.dark .study-code{background:#0f1f43}
+#pythonLab .lesson-code{border-left:0}
+.python-status[data-ok="true"]{color:var(--green)}
+.python-status[data-ok="false"]{color:var(--red)}
+
+/* Сертификат: көк */
+.certificate{--c-ink:#10234e;--c-blue:#1E3A8A;--c-gold:#2563EB;--c-muted:#435b7c;background-color:#F6FAFF;background-image:radial-gradient(ellipse at 50% 115%,rgba(125,211,252,.30),transparent 58%),radial-gradient(ellipse at 50% -15%,rgba(30,58,138,.10),transparent 52%);color:#10234e;border-radius:6px;border:1px solid #ccdef4}
+.certificate::before,.certificate::after{display:none}
+.cert-border{border:3px double #2563EB;border-radius:0}
+.cert-border::before{border:1px solid rgba(30,58,138,.45)}
+.cert-logo{background:#1E3A8A;color:#7DD3FC;border:0;box-shadow:none}
+.cert-org,.cert-course,.cert-title{color:#1E3A8A;font-family:var(--font-head)}
+.cert-title{text-shadow:none;font-weight:800}
+.cert-sub,.cert-school,.cert-text,.cert-modules{font-family:var(--font-ui);font-style:normal;color:#435b7c}
+.cert-sub::after{background:linear-gradient(90deg,transparent,#2563EB,transparent)}
+.cert-name{font-family:var(--font-head);font-style:normal;font-weight:700;color:#10234e;border-bottom-color:#2563EB}
+.cert-modules li::before{color:#2563EB}
+.cert-ornament{color:#2563EB}
+.cert-seal{filter:drop-shadow(0 2px 3px rgba(30,58,138,.35))}
+.cert-foot b,.cert-sign b{font-family:var(--font-ui)}
+
+@media (max-width:720px){
+  .brand-label{font-size:14px}
+  .brand-ministry{font-size:.7rem;letter-spacing:0}
+  .brand-sub{display:block!important;font-size:12.5px}
+  .header-inner{gap:10px}
+}
+@media print{html,body{background:#fff!important}}
+.ext-miniicon{background:var(--royal);color:#fff}
+body.dark .ext-miniicon{background:#3a5780;color:#bae6fd}

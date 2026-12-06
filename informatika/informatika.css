@@ -1,8 +1,4 @@
 /* Информатика курсу: тарых курсунун taryh/course.css үстүнө кошумча стилдер. */
-.course-entry{background-image:url("informatika-hero.jpg");background-position:70% center}
-.hero{background-image:url("informatika-hero.jpg");background-position:78% 45%}
-@media (max-width:720px){.course-entry,.hero{background-image:url("informatika-hero-small.jpg")}}
-
 /* Код визуалы (модулдун схемасы) */
 .study-code{margin:0;padding:16px 18px;border-radius:6px;background:#13223D;color:#EEF2F8;font:15px/1.6 Consolas,'DejaVu Sans Mono','Courier New',monospace;tab-size:4;white-space:pre;overflow-x:auto;border-left:3px solid var(--gold,#D9B756)}
 body.dark .study-code{background:#0D1729}

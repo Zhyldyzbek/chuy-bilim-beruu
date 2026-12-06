@@ -1094,7 +1094,7 @@ $('exportBtn').onclick = () => {
   if (!user) return;
   const {name, school, email} = user;
   const payload = {version:1, user:{name, school, email}, progress:progressData, exported:new Date().toISOString()};
-  downloadText(JSON.stringify(payload, null, 2), 'taryh_oku_progress_' + payload.exported.slice(0, 10) + '.json',
+  downloadText(JSON.stringify(payload, null, 2), 'informatika_oku_progress_' + payload.exported.slice(0, 10) + '.json',
     'application/json;charset=utf-8');
 };
 
