@@ -1,0 +1,132 @@
+/* «Адам жана коом»: терең чийки жашыл жана жылуу янтарь.
+   Информатиканын көк палитрасын (blue.css, metodika.css) ушул баракта гана алмаштырат.
+   Тартип: course.css → informatika.css → blue.css → metodika.css → civic.css. */
+
+:root,body{
+  --navy:#0f5c58; --royal:#0d6b63; --sky:#e0a030;
+  --prussian:#0f5c58; --prussian-2:#0d6b63; --dusty:#0d6b63; --dusty-text:#0a4e4a; --gray-blue:#6d8f89; --indigo:#122422;
+  --parchment:#FFFFFF; --ivory:#FFFFFF; --ink-brown:#102824; --terracotta:#0d6b63;
+  --gold:#c4841a; --gold-2:#e0a030; --gold-deep:#8a5e10; --gold-soft:#f6e7c4;
+  --bg:#FFFFFF; --bg-deep:#f4faf8; --surface:#FFFFFF; --surface-2:#eef6f4; --surface-3:#dceee9;
+  --ink:#102824; --ink-2:#234640; --muted:#3d5c57; --line:#c5ddd8; --line-2:#8fb3ac;
+  --primary:#0d6b63; --primary-2:#0a524c; --primary-ink:#FFFFFF; --primary-soft:#e3f3ef;
+  --accent:#0a4e4a; --accent-2:#0f5c58; --accent-soft:#e7f4f1;
+  --green:#17684b; --green-soft:#DDF3E8; --red:#a72642; --red-soft:#FBE3E8; --amber:#8a5e10; --amber-soft:#f6e7c4;
+  --shadow-sm:0 1px 3px #0f5c5814; --shadow:0 15px 40px #0f5c5814; --shadow-lg:0 24px 60px #0f5c5828;
+  --c-ink:#102824; --c-blue:#0f5c58; --c-gold:#c4841a; --c-muted:#3d5c57;
+  color-scheme:light;
+}
+body.dark{
+  --prussian:#0f5c58; --prussian-2:#1a8f84;
+  --navy:#0c4a46; --royal:#3dbeae; --sky:#e8b15a;
+  --bg:#0c1615; --bg-deep:#081110; --surface:#152826; --surface-2:#1c3532; --surface-3:#274843;
+  --ink:#f3faf8; --ink-2:#d7ebe6; --muted:#b7d0ca; --line:#3d635c; --line-2:#5a857c;
+  --primary:#c9efe4; --primary-2:#e4f7f2; --primary-ink:#0a332f; --primary-soft:#1e3f3b;
+  --accent:#d4f3ea; --accent-2:#f3faf8; --accent-soft:#1e3f3b;
+  --gold:#e8b15a; --gold-2:#f0c98a; --gold-deep:#f0c98a; --gold-soft:#3d3424;
+  --green:#b8efce; --green-soft:#1c3a32; --red:#ffc1cd; --red-soft:#4a2f3a; --amber:#f0c98a; --amber-soft:#3d3424;
+  --shadow-sm:0 1px 3px #04110f40; --shadow:0 15px 36px #04110f55; --shadow-lg:0 24px 60px #04110f70;
+  --c-ink:#102824; --c-blue:#0f5c58; --c-gold:#e8b15a; --c-muted:#b7d0ca;
+  color-scheme:dark;
+}
+
+::selection{background:#e0a030;color:#102824}
+.module:hover{border-color:var(--royal)}
+.module[data-state=started]::before{background:var(--sky)}
+.module[data-state=passed]::before,.module[data-state=complete]::before{background:var(--royal)}
+.module-num{color:var(--accent);background:#e7f4f1}
+body.dark .module-num{background:#274843;color:#f6e7c4}
+.pill,.tag{background:#f6e7c4;color:#6a4510}
+.tag{background:#f6e7c4;color:#6a4510}
+body.dark .pill,body.dark .tag{background:#3d3424;color:#f6e7c4}
+body.dark .metric b{color:#e8b15a}
+.metric{border-left-color:var(--sky)}
+.btn.secondary:hover{border-color:var(--royal)}
+input,select,textarea{border-color:#6d8f89}
+body.dark input,body.dark select,body.dark textarea{border-color:#5a857c}
+input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0 0 4px #0d6b6329}
+.progress i{background:linear-gradient(90deg,var(--royal),var(--sky))}
+.notice,.access-notice{background:#e7f4f1;border-color:#9ec9c2;color:#102824}
+body.dark .notice,body.dark .access-notice{background:#1e3f3b;border-color:#5a857c;color:#f3faf8}
+.callout{border-left-color:var(--royal)}
+.course-outcomes{border-left-color:var(--royal)}
+.lec-meta{background:#f6e7c4;color:#6a4510}
+body.dark .lec-meta{background:#3d3424;color:#f6e7c4}
+.lec-sec[open]{border-left-color:var(--royal)}
+.sec-body li::marker{color:var(--royal)}
+.state.mid{background:#f6e7c4;color:#6a4510}
+body.dark .state.mid{background:#3d3424;color:#f6e7c4}
+.lesson-timeline .time{background:#f6e7c4;color:#6a4510}
+body.dark .study-table thead th{background:#274843;color:#fff}
+body.dark .study-table tbody th{color:#d4f3ea}
+.study-bar-track>*{background:linear-gradient(90deg,var(--royal),var(--sky))}
+.study-steps li::before{background:var(--royal);color:#fff}
+body.dark .entry-modules li::before,body.dark .step-num{background:#c9efe4;color:#0a332f}
+body.dark .nav-item[aria-current=page]{background:#274843;color:#fff}
+body.dark .nav-item[aria-current=page] .nav-icon{color:#e8b15a}
+body.dark .ext-miniicon{background:#274843;color:#e8b15a}
+
+.site-header{background:#0f5c58;border-bottom-color:#1a7a72}
+.site-header :focus-visible{outline-color:#e0a030}
+.brand-ic{background:#e0a030;color:#102824}
+body.dark .brand-ic{background:#e8b15a;color:#102824}
+.brand-ministry{color:#d7f0ea}
+.brand-sub{color:#e7f6f3}
+.header-name{color:#f6e7c4}
+.site-header .language-segment{border-color:#8ec9c1}
+.site-header .language-choice{color:#f3faf8}
+.site-header .language-choice[aria-pressed=true]{background:#f6e7c4;color:#0f5c58}
+body.dark .site-header .language-choice[aria-pressed=true]{background:#f6e7c4;color:#0f5c58}
+.site-header .icon-btn,.site-header .btn.secondary{border-color:#8ec9c1;color:#f3faf8}
+.site-header .icon-btn:hover,.site-header .btn.secondary:hover{border-color:#f6e7c4}
+.footer{background:#0f5c58;color:#f3faf8}
+.footer-inner{color:#f3faf8}
+.footer-inner .footer-org{color:#d7f0ea}
+
+.course-entry::before{background:radial-gradient(ellipse at 99% 98%,#d7eee8,transparent 68%),linear-gradient(#0d6b6320 1px,transparent 1px),linear-gradient(90deg,#0d6b6320 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}
+body.dark .course-entry::before{background:radial-gradient(ellipse at 99% 98%,#1a3d38,transparent 68%),linear-gradient(#e8b15a22 1px,transparent 1px),linear-gradient(90deg,#e8b15a22 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}
+.hero-example{border-color:#1a7a72;background:#0c2e2c;box-shadow:0 13px 28px #0f5c5826}
+.code-head{color:#f6e7c4;border-bottom-color:#1a7a72}
+.hero-example pre{color:#eef8f6}
+.hero-example code em{color:#f0d7a2}
+.hero-example code strong{color:#e0a030}
+.auth-card{border-top-color:var(--royal)}
+body.dark .auth-tabs button[aria-selected=true]{background:#274843;color:#fff}
+body.dark .entry-stats b{color:#e8b15a}
+.entry-stats li{border-left-color:var(--sky)}
+
+.hero::before{background:radial-gradient(ellipse at 99% 98%,#d7eee8,transparent 68%),linear-gradient(#0d6b6320 1px,transparent 1px),linear-gradient(90deg,#0d6b6320 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}
+body.dark .hero::before{background:radial-gradient(ellipse at 99% 98%,#1a3d38,transparent 68%),linear-gradient(#e8b15a22 1px,transparent 1px),linear-gradient(90deg,#e8b15a22 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}
+.hero-ring{background:conic-gradient(var(--royal) 0 var(--pct),#c5ddd8 var(--pct) 100%)}
+body.dark .hero-ring{background:conic-gradient(#e8b15a 0 var(--pct),#274843 var(--pct) 100%)}
+body.dark .hero-ring b{color:#e8b15a}
+.lesson-hero{background:linear-gradient(120deg,#0a3f3c,#0f5c58 68%,#148077)}
+.lesson-hero::after{border-color:rgba(224,160,48,.28)}
+.lesson-hero p{color:#e7f6f3}
+
+.study-code,#pythonLab .lesson-code{background:#0c2e2c;color:#eef8f6;border-left-color:var(--sky)}
+body.dark .study-code{background:#081c1b}
+
+.certificate{--c-ink:#102824;--c-blue:#0f5c58;--c-gold:#c4841a;--c-muted:#3d5c57;background-color:#f7fbfa;background-image:radial-gradient(ellipse at 50% 115%,rgba(224,160,48,.22),transparent 58%),radial-gradient(ellipse at 50% -15%,rgba(15,92,88,.10),transparent 52%);color:#102824;border-color:#c5ddd8}
+.cert-border{border-color:#0d6b63}
+.cert-border::before{border-color:rgba(15,92,88,.45)}
+.cert-logo{background:#0f5c58;color:#e0a030}
+.cert-org,.cert-course,.cert-title{color:#0f5c58}
+.cert-sub,.cert-school,.cert-text,.cert-modules{color:#3d5c57}
+.cert-sub::after{background:linear-gradient(90deg,transparent,#c4841a,transparent)}
+.cert-name{color:#102824;border-bottom-color:#c4841a}
+.cert-modules li::before{color:#0d6b63}
+.cert-ornament{color:#c4841a}
+.cert-seal{filter:drop-shadow(0 2px 3px rgba(15,92,88,.35))}
+
+.mk-hero{background:linear-gradient(135deg,#0a3f3c 0%,#0f5c58 68%,#148077 100%)}
+.mk-kicker{color:#f6e7c4}
+.mk-hero .mk-lead,.mk-stats span,.mk-progress .small{color:#e7f6f3}
+.mk-progress .progress i{background:#e0a030}
+.mk-card:focus-visible{outline-color:#e0a030}
+.mk-lesson-hero{background:linear-gradient(135deg,#0a3f3c,#0f5c58)}
+.mk-lesson-hero .mk-lead{color:#e7f6f3}
+body.dark .mk-grade{color:#0a332f}
+
+#toast{background:#102824;color:#f3faf8}
+body.dark #toast{background:#e7f6f3;color:#102824}
