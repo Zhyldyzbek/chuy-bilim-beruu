@@ -445,9 +445,10 @@ async function passwordHash(password, salt) {
 
 function resetPasswordFields(form) {
   form.querySelectorAll('[data-pass]').forEach(button => {
-    const input = $(button.dataset.pass);
-    input.type = 'password';
-    input.value = '';
+    button.dataset.pass.split(/\s+/).map(id => $(id)).filter(Boolean).forEach(input => {
+      input.type = 'password';
+      input.value = '';
+    });
     button.textContent = 'Көрүү';
     button.setAttribute('aria-pressed', 'false');
   });
@@ -757,9 +758,9 @@ $('authTheme').onclick = () => setTheme(!document.body.classList.contains('dark'
 document.querySelectorAll('[data-pass]').forEach(button => {
   button.setAttribute('aria-pressed', 'false');
   button.onclick = () => {
-    const input = $(button.dataset.pass);
-    const showing = input.type === 'password';
-    input.type = showing ? 'text' : 'password';
+    const inputs = button.dataset.pass.split(/\s+/).map(id => $(id)).filter(Boolean);
+    const showing = inputs[0].type === 'password';
+    inputs.forEach(input => { input.type = showing ? 'text' : 'password'; });
     button.textContent = showing ? 'Жашыруу' : 'Көрүү';
     button.setAttribute('aria-pressed', String(showing));
   };
