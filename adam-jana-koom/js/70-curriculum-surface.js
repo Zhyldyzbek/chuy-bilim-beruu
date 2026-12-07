@@ -90,7 +90,6 @@ function renderCourseLesson({loadWork = false} = {}) {
   $('lessonDesc').textContent = lesson.description;
   $('lessonBadge').textContent = `${copy.moduleLabel(modules.indexOf(activeModule) + 1)} · ${courseMinutes(activeModule)}`;
   $('courseJump').setAttribute('aria-label', copy.sections);
-  fillCourseList('lessonOutcomes', lesson.outcomes);
   $('lessonFigures').replaceChildren(...lesson.visuals.map(studyFigure));
   if (loadWork) $('lessonText').parentElement.open = false;
   $('lessonText').replaceChildren(...lesson.sections.map(([heading, text]) => {
@@ -132,7 +131,7 @@ function renderCourseLibrary() {
   const copy = courseCopy();
   const matches = modules.filter(unit => {
     const items = [unit.ky, unit.ru].flatMap(lesson => [lesson.title, lesson.description,
-      ...lesson.outcomes, ...lesson.sections.flat(), lesson.case, ...lesson.practice.steps,
+      ...lesson.sections.flat(), lesson.case, ...lesson.practice.steps,
       ...lesson.visuals.flatMap(visual => [visual.title, ...(visual.rows || []).flat(), visual.code || ''])]);
     const haystack = searchText(items.join(' '));
     return filters.every(query => haystack.includes(query));
