@@ -71,6 +71,9 @@ function doPost(e) {
   // ал барак жаңы системага алмашты, эски форматтагы катар жаңы барактарды бузбашы керек.
   if (e && e.parameter && e.parameter.course === 'informatics') return json({ok: false, error: 'moved'});
   useCourse(e && e.parameter);
+  // v4: түзмөктөр аралык кирүү (сыр сөз, прогресс). Бул иштер төмөндө өз бөлүгүндө (crossDispatch_).
+  const crossData = peekCross_(e);
+  if (crossData) return crossDispatch_(crossData);
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -143,7 +146,7 @@ function doGet(e) {
   } catch (err) {
     // The health check still answers if the column cannot be prepared.
   }
-  return json({ok: true, service: 'taryh-admin', course: ACTIVE_COURSE, accessGate: 1, resetGate: 1, registrationGate: 1, progressGate: 1});
+  return json({ok: true, service: 'taryh-admin', course: ACTIVE_COURSE, accessGate: 1, resetGate: 1, registrationGate: 1, progressGate: 1, crossLogin: 1});
 }
 
 function onOpen() {
@@ -1213,4 +1216,264 @@ function setupInformatika() {
 function rebuildInformatikaProgress() {
   useCourse({course: 'informatika'});
   rebuildProgress();
+}
+
+/* =====================================================================
+ *  v4: ТҮЗМӨКТӨР АРАЛЫК КИРҮҮ
+ *  Мурун аккаунт (сыр сөздүн хеши) жалаң гана каттоо жасалган телефондун браузеринде сакталчу,
+ *  ошондуктан ошол эле логин-сыр сөз менен башка түзмөктөн кирүү мүмкүн эмес болчу.
+ *  Эми сайт сыр сөздүн PBKDF2-хешин (сыр сөздүн өзүн эмес) ушул жерге жөнөтөт:
+ *   - хештин SHA-256 дайджести Script Properties'те сакталат (таблицада КӨРҮНБӨЙТ);
+ *   - прогресстин көчүрмөсү жашырылган «Синхрондоо (тех.)» барагында сакталат;
+ *   - кирүү абалы (Каралууда / Уруксат берилди / Өчүрүлгөн) мурдагыдай «Катышуучулар» барагынан алынат.
+ *  Иштер: salt, login, setcred, resetcred, putsnap (бардыгы POST, JSON).
+ * ===================================================================== */
+const CROSS_ACTIONS = {salt: 1, login: 1, setcred: 1, resetcred: 1, putsnap: 1};
+const SYNC_SHEET = 'Синхрондоо (тех.)';
+const SYNC_CHUNK = 40000;
+const SYNC_MAX_CHUNKS = 12;
+const CROSS_MAX_FAILS = 10;
+
+function peekCross_(e) {
+  try {
+    const data = readPayload(e);
+    if (data && typeof data === 'object' && CROSS_ACTIONS[data.action] === 1) return data;
+  } catch (err) {
+    // Кадимки каттоо агымына өтөт.
+  }
+  return null;
+}
+
+function crossDispatch_(data) {
+  try {
+    const action = data.action;
+    if (action === 'salt') return json(crossSalt_(data));
+    if (action === 'login') return json(crossLogin_(data));
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      if (action === 'setcred') return json(crossSetCred_(data));
+      if (action === 'resetcred') return json(crossResetCred_(data));
+      if (action === 'putsnap') return json(crossPutSnap_(data));
+    } finally {
+      lock.releaseLock();
+    }
+  } catch (err) {
+    return json({ok: false, error: 'failed'});
+  }
+  return json({ok: false, error: 'missing'});
+}
+
+function crossEmail_(value) {
+  const text = String(value == null ? '' : value).trim().toLowerCase();
+  return text.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(text) ? text : '';
+}
+
+function crossName_(value) {
+  return String(value == null ? '' : value).normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function crossHex_(value, length) {
+  return typeof value === 'string' && value.length === length && /^[a-f0-9]+$/.test(value);
+}
+
+function crossDigest_(hash) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'cred:' + hash));
+}
+
+function crossKey_(email) {
+  return 'cred|' + ACTIVE_COURSE + '|' + email;
+}
+
+function crossRead_(email) {
+  try {
+    const raw = PropertiesService.getScriptProperties().getProperty(crossKey_(email));
+    return raw ? JSON.parse(raw) : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function crossWrite_(email, record) {
+  PropertiesService.getScriptProperties().setProperty(crossKey_(email), JSON.stringify(record));
+}
+
+function crossFailKey_(email) {
+  return 'lf|' + ACTIVE_COURSE + '|' + email;
+}
+
+function crossLocked_(email) {
+  return Number(CacheService.getScriptCache().get(crossFailKey_(email)) || 0) >= CROSS_MAX_FAILS;
+}
+
+function crossFail_(email) {
+  const cache = CacheService.getScriptCache();
+  cache.put(crossFailKey_(email), String(Number(cache.get(crossFailKey_(email)) || 0) + 1), 900);
+}
+
+function crossParticipant_(email) {
+  const sheet = book().getSheetByName(PARTICIPANTS);
+  return sheet ? findParticipant(sheet, email) : null;
+}
+
+function crossEmailByName_(name) {
+  const wanted = crossName_(name);
+  const sheet = book().getSheetByName(PARTICIPANTS);
+  if (!wanted || !sheet) return '';
+  const values = sheet.getDataRange().getValues();
+  const found = [];
+  for (let i = 1; i < values.length; i++) {
+    if (crossName_(values[i][1]) !== wanted) continue;
+    const email = crossEmail_(values[i][3]);
+    if (email && found.indexOf(email) === -1) found.push(email);
+  }
+  return found.length === 1 ? found[0] : '';
+}
+
+/** Логин (почта же аты-жөнү) боюнча сервердеги туз (salt) — хешти жаңы түзмөктө эсептөө үчүн. */
+function crossSalt_(data) {
+  const identifier = String(data.identifier || '').trim();
+  const email = crossEmail_(identifier) || crossEmailByName_(identifier);
+  const cred = email ? crossRead_(email) : null;
+  if (!cred) return {ok: true, found: false};
+  return {ok: true, found: true, email: email, salt: cred.salt};
+}
+
+function crossProfile_(email, participant, cred) {
+  return {
+    email: email,
+    name: String(participant.values[1] || ''),
+    school: String(participant.values[2] || ''),
+    salt: cred.salt,
+    registration: cred.registration || '',
+  };
+}
+
+function crossLogin_(data) {
+  const email = crossEmail_(data.email);
+  if (!email || !crossHex_(data.hash, 64)) return {ok: false, error: 'missing'};
+  if (crossLocked_(email)) return {ok: true, result: 'locked'};
+  const cred = crossRead_(email);
+  if (!cred) return {ok: true, result: 'none'};
+  if (crossDigest_(data.hash) !== cred.digest) {
+    crossFail_(email);
+    return {ok: true, result: 'bad'};
+  }
+  CacheService.getScriptCache().remove(crossFailKey_(email));
+  const participant = crossParticipant_(email);
+  if (!participant || participant.registration !== registrationDigest(cred.registration)) return {ok: true, result: 'none'};
+  return {ok: true, result: 'ok', profile: crossProfile_(email, participant, cred), snapshot: crossReadSnap_(email)};
+}
+
+/** Сайт өз аккаунтун серверге бир жолу жазат (же сыр сөз алмашканда жаңылайт). */
+function crossSetCred_(data) {
+  const email = crossEmail_(data.email);
+  const registration = data.registration ? String(data.registration) : '';
+  const prev = data.prev ? String(data.prev) : '';
+  if (!email || !crossHex_(data.salt, 32) || !crossHex_(data.hash, 64) ||
+      (registration && !crossHex_(registration, 32)) || (prev && !crossHex_(prev, 64))) {
+    return {ok: false, error: 'missing'};
+  }
+  const participant = crossParticipant_(email);
+  if (!participant) return {ok: true, result: 'nopart'};
+  if (participant.access === 'removed') return {ok: true, result: 'removed'};
+  if (participant.registration !== registrationDigest(registration)) return {ok: true, result: 'replaced'};
+  const digest = crossDigest_(data.hash);
+  const cred = crossRead_(email);
+  if (cred && cred.digest === digest) return {ok: true, result: 'same'};
+  if (cred) {
+    const knowsPrevious = !!prev && crossDigest_(prev) === cred.digest;
+    const newRegistration = !!registration && cred.registration !== registration;
+    if (!knowsPrevious && !newRegistration) return {ok: true, result: 'conflict'};
+  }
+  crossWrite_(email, {salt: data.salt, digest: digest, registration: registration, at: new Date().toISOString()});
+  return {ok: true, result: 'set'};
+}
+
+/** Админ «Сыр сөздү жаңыртуу = Уруксат» койгондо: каалаган түзмөктөн жаңы сыр сөз коюуга болот. */
+function crossResetCred_(data) {
+  const email = crossEmail_(data.email);
+  if (!email || !crossHex_(data.salt, 32) || !crossHex_(data.hash, 64)) return {ok: false, error: 'missing'};
+  const sheet = book().getSheetByName(PARTICIPANTS);
+  const participant = sheet ? findParticipant(sheet, email) : null;
+  if (!participant) return {ok: true, result: 'none'};
+  if (participant.access === 'removed') return {ok: true, result: 'removed'};
+  if (classifyReset(participant.values[STATUS_COLUMN - 1], participant.values[RESET_COLUMN - 1]) !== 'allowed') {
+    return {ok: true, result: 'denied'};
+  }
+  const cred = crossRead_(email);
+  const candidates = [String(data.registration || ''), String(cred && cred.registration || '')];
+  let registration = null;
+  for (let i = 0; i < candidates.length && registration === null; i++) {
+    const value = candidates[i];
+    if ((value === '' || crossHex_(value, 32)) && participant.registration === registrationDigest(value)) registration = value;
+  }
+  if (registration === null) return {ok: true, result: 'denied'};
+  crossWrite_(email, {salt: data.salt, digest: crossDigest_(data.hash), registration: registration, at: new Date().toISOString()});
+  CacheService.getScriptCache().remove(crossFailKey_(email));
+  sheet.getRange(participant.row, RESET_COLUMN).setValue('');
+  return {ok: true, result: 'ok', profile: crossProfile_(email, participant, {salt: data.salt, registration: registration})};
+}
+
+function crossSnapSheet_(create) {
+  const ss = book();
+  let sheet = ss.getSheetByName(SYNC_SHEET);
+  if (!sheet && create) {
+    sheet = ss.insertSheet(SYNC_SHEET);
+    sheet.getRange(1, 1, 1, 2).setValues([['Электрондук почта', 'Жаңыртылды']]);
+    safely(function () { sheet.hideSheet(); });
+  }
+  return sheet;
+}
+
+function crossSnapRow_(sheet, email) {
+  const values = sheet.getDataRange().getValues();
+  for (let i = 1; i < values.length; i++) {
+    if (String(values[i][0] || '').trim().toLowerCase() === email) return {row: i + 1, values: values[i]};
+  }
+  return null;
+}
+
+function crossReadSnap_(email) {
+  const sheet = crossSnapSheet_(false);
+  const found = sheet ? crossSnapRow_(sheet, email) : null;
+  if (!found) return null;
+  let text = '';
+  for (let i = 2; i < found.values.length; i++) text += String(found.values[i] || '');
+  return text ? {stamp: String(found.values[1] || ''), json: text} : null;
+}
+
+/** Прогресстин көчүрмөсүн сактайт. Башка түзмөк мурда жазып койсо — 'stale' кайтарат, сайт аларды бириктирет. */
+function crossPutSnap_(data) {
+  const email = crossEmail_(data.email);
+  const snapshot = typeof data.snapshot === 'string' ? data.snapshot : '';
+  if (!email || !crossHex_(data.hash, 64) || !snapshot) return {ok: false, error: 'missing'};
+  if (snapshot.length > SYNC_CHUNK * SYNC_MAX_CHUNKS) return {ok: false, error: 'tooLarge'};
+  if (crossLocked_(email)) return {ok: true, result: 'locked'};
+  const cred = crossRead_(email);
+  if (!cred) return {ok: true, result: 'none'};
+  if (crossDigest_(data.hash) !== cred.digest) {
+    crossFail_(email);
+    return {ok: true, result: 'bad'};
+  }
+  const participant = crossParticipant_(email);
+  if (!participant || participant.access === 'removed' || participant.registration !== registrationDigest(cred.registration)) {
+    return {ok: true, result: 'none'};
+  }
+  const sheet = crossSnapSheet_(true);
+  const found = crossSnapRow_(sheet, email);
+  const base = String(data.base || '');
+  if (found && String(found.values[1] || '') && String(found.values[1]) !== base) {
+    return {ok: true, result: 'stale', snapshot: crossReadSnap_(email)};
+  }
+  const stamp = new Date().toISOString();
+  const chunks = [];
+  for (let i = 0; i < snapshot.length; i += SYNC_CHUNK) chunks.push(snapshot.slice(i, i + SYNC_CHUNK));
+  const row = [email, stamp].concat(chunks);
+  const width = 2 + SYNC_MAX_CHUNKS;
+  while (row.length < width) row.push('');
+  if (sheet.getMaxColumns() < width) sheet.insertColumnsAfter(sheet.getMaxColumns(), width - sheet.getMaxColumns());
+  if (found) sheet.getRange(found.row, 1, 1, width).setValues([row]);
+  else sheet.appendRow(row);
+  return {ok: true, result: 'saved', stamp: stamp};
 }

@@ -176,7 +176,16 @@
 
   async function resetWithAdminPermission(email, password) {
     const original = users()[email];
-    if (!email.includes('@') || !original) throw recoveryFailure('noAccount');
+    if (!email.includes('@')) throw recoveryFailure('noAccount');
+    if (!original) {
+      // Бул түзмөктө аккаунт жок: админ уруксат берсе, сервер аркылуу жаңы сыр сөз коюлат (түзмөктөр аралык кирүү).
+      const remote = await window.crossDevice?.resetWithoutLocal?.(email, password);
+      if (!remote || remote.status === 'none') throw recoveryFailure('noAccount');
+      if (remote.status === 'removed') throw recoveryFailure('removed');
+      if (remote.status === 'denied') throw recoveryFailure('notAllowed');
+      if (remote.status !== 'ok') throw Error('accessUnconfirmed');
+      return {email: remote.email};
+    }
     const permission = await readResetPermission(email, original.registration);
     if (permission === 'removed') throw recoveryFailure('removed');
     if (permission !== 'allowed') throw recoveryFailure('notAllowed');
@@ -191,6 +200,8 @@
       saveUsers(accounts);
       return account.email;
     });
+    try { await window.crossDevice?.afterLocalReset?.(savedEmail, salt, hash, original.registration); }
+    catch { /* Серверге жазуу кийинки кирүүдө кайра аракет кылынат. */ }
     try { await clearResetPermission(savedEmail, original.registration); }
     catch { /* The new password is already stored. The sheet permission can remain. */ }
     return {email: savedEmail};
