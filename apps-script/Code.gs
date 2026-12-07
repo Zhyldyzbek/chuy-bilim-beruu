@@ -105,6 +105,8 @@ function doPost(e) {
     }
     if (registration && !participant) return json({ok: false, error: 'registrationClosed'});
     upsertParticipant(sheet, participant, email, name, school, data);
+    // Жаңы катталгандын дароо «Прогресс» барагына (биринчи көрүнгөн таб) да түшүшү үчүн.
+    if (!participant) safely(function () { updateProgressFor(email); });
     if (Array.isArray(data.events)) {
       data.events.forEach(function (event) {
         appendTask(email, name, event);
