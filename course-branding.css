@@ -1,0 +1,117 @@
+body[data-course-brand="kyrgyz-tili"] {
+  --course-brand-start: #6b1e32;
+  --course-brand-end: #8b2942;
+  --course-brand-accent: #f6d889;
+}
+
+body[data-course-brand="angliis-tili"] {
+  --course-brand-start: #0e2a47;
+  --course-brand-end: #2a4e67;
+  --course-brand-accent: #ffd0ba;
+}
+
+body[data-course-brand="orus-tili"] {
+  --course-brand-start: #143528;
+  --course-brand-end: #2d5d46;
+  --course-brand-accent: #f7d095;
+}
+
+body[data-course-brand="taryh"] {
+  --course-brand-start: #493328;
+  --course-brand-end: #72513a;
+  --course-brand-accent: #ffe0a6;
+}
+
+body[data-course-brand="adam-jana-koom"] {
+  --course-brand-start: #0f514d;
+  --course-brand-end: #176c68;
+  --course-brand-accent: #a9f2df;
+}
+
+body[data-course-brand="matematika"] {
+  --course-brand-start: #241447;
+  --course-brand-end: #523485;
+  --course-brand-accent: #e6ceff;
+}
+
+body[data-course-brand="informatika"] {
+  --course-brand-start: #1e3a8a;
+  --course-brand-end: #254fb3;
+  --course-brand-accent: #a5edff;
+}
+
+body[data-course-brand="fizika"] {
+  --course-brand-start: #1e293b;
+  --course-brand-end: #3b5272;
+  --course-brand-accent: #f7de86;
+}
+
+body[data-course-brand="himiya"] {
+  --course-brand-start: #0b3d4a;
+  --course-brand-end: #155367;
+  --course-brand-accent: #c7f2aa;
+}
+
+body[data-course-brand="geografiya"] {
+  --course-brand-start: #4a2c1a;
+  --course-brand-end: #775536;
+  --course-brand-accent: #b5e4ff;
+}
+
+body[data-course-brand="dene-tarbiya"] {
+  --course-brand-start: #252d12;
+  --course-brand-end: #485d19;
+  --course-brand-accent: #e4f78a;
+}
+
+body[data-course-brand="muzyka"] {
+  --course-brand-start: #3b1248;
+  --course-brand-end: #71335f;
+  --course-brand-accent: #f4d391;
+}
+
+/* Subject branding on the public entry and signed-in course. */
+body[data-course-brand] .site-header {
+  background-image: linear-gradient(112deg, var(--course-brand-start), var(--course-brand-end));
+  border-bottom-color: var(--course-brand-end);
+}
+
+body[data-course-brand="taryh"] .site-header {
+  background-image: linear-gradient(112deg, #faf3e7, #eee1cc);
+  border-bottom-color: #ddc8aa;
+}
+
+body.dark[data-course-brand="taryh"] .site-header {
+  background-image: linear-gradient(112deg, #31252a, #423332);
+  border-bottom-color: #72513a;
+}
+
+body[data-course-brand] #authGate {
+  background-image: radial-gradient(ellipse at 88% 0%, color-mix(in srgb, var(--course-brand-accent) 27%, transparent), transparent 58%);
+}
+
+body.dark[data-course-brand] #authGate {
+  background-image: radial-gradient(ellipse at 88% 0%, color-mix(in srgb, var(--course-brand-end) 42%, transparent), transparent 58%);
+}
+
+body[data-course-brand] .site-header .brand-ic {
+  width: clamp(36px, 7vw, 45px);
+  height: auto;
+  aspect-ratio: 1;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+body[data-course-brand] .course-brand-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (forced-colors: active) {
+  body[data-course-brand] .site-header,
+  body[data-course-brand] #authGate {
+    background-image: none;
+  }
+}
