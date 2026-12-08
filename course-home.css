@@ -1,0 +1,5 @@
+.course-home-bar{max-width:1320px;margin:0 auto;width:100%;padding-inline:clamp(14px,3vw,28px)}
+.course-home-link{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:.9375rem;font-weight:700;text-decoration:underline;text-underline-offset:.22em}
+.course-home-link:hover{color:var(--accent-2)}
+html[lang="ru"] .course-home-link[lang="ky"],html:not([lang="ru"]) .course-home-link[lang="ru"]{display:none}
+@media print{.course-home-bar{display:none}}
