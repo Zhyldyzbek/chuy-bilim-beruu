@@ -1,0 +1,138 @@
+/* «Музыка»: кочкул кара өрүк / слива жана алтын акцент.
+   Башка предметтик курстардын палитрасынан айырмаланат.
+   Тартип: course.css → informatika.css → blue.css → metodika.css → muzyka.css.
+   Текст түстөрү ак фондо жана караңгы фондо WCAG AA үчүн тандалган. */
+
+:root,body{
+  --navy:#3B1248; --royal:#6B2D5B; --sky:#7A5E16;
+  --prussian:#3B1248; --prussian-2:#6B2D5B; --dusty:#6B2D5B; --dusty-text:#6B2D5B; --gray-blue:#5C3D4E; --indigo:#3B1248;
+  --parchment:#FFFFFF; --ivory:#FFFFFF; --ink-brown:#241018; --terracotta:#7A5E16;
+  --gold:#7A5E16; --gold-2:#C4A35A; --gold-deep:#7A5E16; --gold-soft:#F8F1DE;
+  --bg:#FFFFFF; --bg-deep:#FBF7F8; --surface:#FFFFFF; --surface-2:#F6EEF3; --surface-3:#F8F1DE;
+  --ink:#241018; --ink-2:#241018; --muted:#5C3D4E; --line:#E4D0DC; --line-2:#C9A8BA;
+  --primary:#6B2D5B; --primary-2:#3B1248; --primary-ink:#FFFFFF; --primary-soft:#F6EEF3;
+  --accent:#7A5E16; --accent-2:#3B1248; --accent-soft:#F8F1DE;
+  --green:#7A5E16; --green-soft:#F8F1DE; --red:#6B2D5B; --red-soft:#F6EEF3; --amber:#7A5E16; --amber-soft:#F8F1DE;
+  --shadow-sm:0 1px 3px #3B124814; --shadow:0 15px 40px #3B124818; --shadow-lg:0 24px 60px #3B124828;
+  --c-ink:#241018; --c-blue:#3B1248; --c-gold:#7A5E16; --c-muted:#5C3D4E;
+  color-scheme:light;
+}
+body.dark{
+  --prussian:#3B1248; --prussian-2:#F0D0E4;
+  --navy:#F0D0E4; --royal:#F0D0E4; --sky:#E8C872;
+  --bg:#160C14; --bg-deep:#0E080C; --surface:#24141E; --surface-2:#321C2A; --surface-3:#2A2210;
+  --ink:#FBF7F8; --ink-2:#E4D0DC; --muted:#E4C9D6; --line:#5C3D4E; --line-2:#8A5A72;
+  --primary:#F6EEF3; --primary-2:#FBF7F8; --primary-ink:#241018; --primary-soft:#321C2A;
+  --accent:#F0D78C; --accent-2:#FBF7F8; --accent-soft:#2A2210;
+  --gold:#E8C872; --gold-2:#F0D78C; --gold-deep:#F0D78C; --gold-soft:#3A2418;
+  --green:#E8C872; --green-soft:#2A2210; --red:#F6EEF3; --red-soft:#3A2418; --amber:#E8C872; --amber-soft:#3A2418;
+  --shadow-sm:0 1px 3px #0E080C40; --shadow:0 15px 36px #0E080C55; --shadow-lg:0 24px 60px #0E080C70;
+  --c-ink:#241018; --c-blue:#3B1248; --c-gold:#E8C872; --c-muted:#E4C9D6;
+  color-scheme:dark;
+}
+
+::selection{background:#6B2D5B;color:#FFFFFF}
+.module:hover{border-color:var(--royal)}
+.module[data-state=started]::before{background:var(--sky)}
+.module[data-state=passed]::before,.module[data-state=complete]::before{background:var(--royal)}
+.module-num{color:var(--primary);background:#F6EEF3}
+body.dark .module-num{background:#321C2A;color:#F6EEF3}
+.pill,.tag{background:#F6EEF3;color:#241018}
+.tag{background:#F8F1DE;color:#7A5E16}
+body.dark .pill,body.dark .tag{background:#321C2A;color:#F6EEF3}
+body.dark .metric b{color:#E8C872}
+.metric{border-left-color:var(--sky)}
+.btn.secondary:hover{border-color:var(--royal)}
+input,select,textarea{border-color:#8A5A72}
+body.dark input,body.dark select,body.dark textarea{border-color:#8A5A72;background:#24141E;color:#FBF7F8}
+input:focus,select:focus,textarea:focus{border-color:var(--sky);box-shadow:0 0 0 4px #7A5E1629}
+.progress i{background:linear-gradient(90deg,var(--royal),#C4A35A)}
+.notice,.access-notice{background:#F6EEF3;border-color:#C9A8BA;color:#241018}
+body.dark .notice,body.dark .access-notice{background:#321C2A;border-color:#8A5A72;color:#FBF7F8}
+.callout{border-left-color:var(--sky)}
+.lec-meta{background:#F8F1DE;color:#7A5E16}
+body.dark .lec-meta{background:#2A2210;color:#F0D78C}
+.lec-sec[open]{border-left-color:var(--sky)}
+.sec-body li::marker{color:var(--sky)}
+.state.mid{background:#F6EEF3;color:#6B2D5B}
+body.dark .state.mid{background:#321C2A;color:#F0D0E4}
+.lesson-timeline .time{background:#F8F1DE;color:#7A5E16}
+body.dark .study-table thead th{background:#321C2A;color:#FBF7F8}
+body.dark .study-table tbody th{color:#F6EEF3}
+.study-bar-track>*{background:linear-gradient(90deg,var(--royal),#C4A35A)}
+.study-steps li::before{background:var(--royal);color:#fff}
+body.dark .entry-modules li::before,body.dark .step-num{background:#F6EEF3;color:#241018}
+body.dark .nav-item[aria-current=page]{background:#321C2A;color:#FBF7F8}
+body.dark .nav-item[aria-current=page] .nav-icon{color:#E8C872}
+body.dark .ext-miniicon{background:#321C2A;color:#E8C872}
+
+.site-header{background:#3B1248;border-bottom-color:#C4A35A}
+.site-header :focus-visible{outline-color:#E8C872}
+.brand-ic{background:#C4A35A;color:#241018}
+body.dark .brand-ic{background:#E8C872;color:#241018}
+.brand-ministry{color:#E4C9D6}
+.brand-sub{color:#FBF7F8}
+.header-name{color:#F8F1DE}
+.site-header .language-segment{border-color:#E8C872}
+.site-header .language-choice{color:#FBF7F8}
+.site-header .language-choice[aria-pressed=true]{background:#C4A35A;color:#241018}
+body.dark .site-header .language-choice[aria-pressed=true]{background:#E8C872;color:#241018}
+.site-header .icon-btn,.site-header .btn.secondary{border-color:#E4D0DC;color:#FBF7F8}
+.site-header .icon-btn:hover,.site-header .btn.secondary:hover{border-color:#FBF7F8}
+.footer{background:#3B1248;color:#FBF7F8}
+.footer-inner{color:#FBF7F8}
+.footer-inner .footer-org{color:#E4C9D6}
+
+.course-entry::before{background:radial-gradient(ellipse at 99% 98%,#F8F1DE,transparent 68%),linear-gradient(#6B2D5B18 1px,transparent 1px),linear-gradient(90deg,#6B2D5B18 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}
+body.dark .course-entry::before{background:radial-gradient(ellipse at 99% 98%,#2A2210,transparent 68%),linear-gradient(#E8C87222 1px,transparent 1px),linear-gradient(90deg,#E8C87222 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}
+.auth-content{align-items:start}
+.auth-card{border-top-color:var(--sky)}
+body.dark .auth-tabs button[aria-selected=true]{background:#321C2A;color:#FBF7F8}
+
+.hero::before{background:radial-gradient(ellipse at 99% 98%,#F8F1DE,transparent 68%),linear-gradient(#6B2D5B18 1px,transparent 1px),linear-gradient(90deg,#6B2D5B18 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}
+body.dark .hero::before{background:radial-gradient(ellipse at 99% 98%,#2A2210,transparent 68%),linear-gradient(#E8C87222 1px,transparent 1px),linear-gradient(90deg,#E8C87222 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}
+.hero-ring{background:conic-gradient(var(--sky) 0 var(--pct),#E4D0DC var(--pct) 100%)}
+body.dark .hero-ring{background:conic-gradient(#E8C872 0 var(--pct),#321C2A var(--pct) 100%)}
+body.dark .hero-ring b{color:#E8C872}
+.lesson-hero{background:linear-gradient(120deg,#3B1248,#6B2D5B 62%,#7A5E16)}
+.lesson-hero::after{border-color:rgba(196,163,90,.45)}
+.lesson-hero p{color:#FBF7F8}
+
+.study-code,#pythonLab .lesson-code{background:#3B1248;color:#FBF7F8;border-left-color:#C4A35A}
+body.dark .study-code{background:#0E080C}
+
+.certificate{--c-ink:#241018;--c-blue:#3B1248;--c-gold:#7A5E16;--c-muted:#5C3D4E;background-color:#FBF7F8;background-image:radial-gradient(ellipse at 50% 115%,rgba(107,45,91,.16),transparent 58%),radial-gradient(ellipse at 50% -15%,rgba(122,94,22,.12),transparent 52%);color:#241018;border-color:#E4D0DC}
+.cert-border{border-color:#6B2D5B}
+.cert-border::before{border-color:rgba(196,163,90,.55)}
+.cert-logo{background:#3B1248;color:#E8C872}
+.cert-org,.cert-course,.cert-title{color:#241018}
+.cert-sub,.cert-school,.cert-text,.cert-modules{color:#5C3D4E}
+.cert-sub::after{background:linear-gradient(90deg,transparent,#C4A35A,transparent)}
+.cert-name{color:#241018;border-bottom-color:#7A5E16}
+.cert-modules li::before{color:#7A5E16}
+.cert-ornament{color:#7A5E16}
+.cert-seal{filter:drop-shadow(0 2px 3px rgba(36,16,24,.35))}
+
+.mk-hero{background:linear-gradient(135deg,#3B1248 0%,#6B2D5B 68%,#7A5E16 100%)}
+.mk-kicker{color:#F8F1DE}
+.mk-hero .mk-lead,.mk-stats span,.mk-progress .small{color:#FBF7F8}
+.mk-progress .progress i{background:#E8C872}
+.mk-card:focus-visible{outline-color:#C4A35A}
+.mk-lesson-hero{background:linear-gradient(135deg,#3B1248,#7A5E16)}
+.mk-lesson-hero .mk-lead{color:#FBF7F8}
+body.dark .mk-grade{color:#241018}
+
+#toast{background:#3B1248;color:#FBF7F8}
+body.dark #toast{background:#F6EEF3;color:#241018}
+
+.btn.gold,.course-register.btn{color:#FFFFFF;border-color:#7A5E16}
+body.dark .btn.gold,body.dark .course-register.btn{color:#3A2418}
+
+@media (max-width:680px){
+  .hero-pill{max-width:calc(100% - 96px);white-space:normal;line-height:1.35}
+}
+@media (max-width:420px){
+  .brand-sub{max-width:46vw}
+  .study-table{overflow-x:auto}
+  .works-table-wrap{overflow-x:auto}
+}
