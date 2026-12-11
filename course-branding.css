@@ -70,6 +70,12 @@ body[data-course-brand="muzyka"] {
   --course-brand-accent: #f4d391;
 }
 
+body[data-course-brand="surot-iskusstvo-tehnologiya"] {
+  --course-brand-start: #6b2a14;
+  --course-brand-end: #c45c26;
+  --course-brand-accent: #ffe7a3;
+}
+
 /* Subject branding on the public entry and signed-in course. */
 body[data-course-brand] .site-header {
   background-image: linear-gradient(112deg, var(--course-brand-start), var(--course-brand-end));
