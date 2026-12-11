@@ -83,7 +83,8 @@ body.dark .site-header .language-choice[aria-pressed=true]{background:#F0C36A;co
 
 .course-entry::before{background:radial-gradient(ellipse at 99% 98%,#FFF4DE,transparent 68%),linear-gradient(#C45C2618 1px,transparent 1px),linear-gradient(90deg,#C45C2618 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}
 body.dark .course-entry::before{background:radial-gradient(ellipse at 99% 98%,#3A2A12,transparent 68%),linear-gradient(#F0C36A22 1px,transparent 1px),linear-gradient(90deg,#F0C36A22 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}
-.auth-content{align-items:start}
+.auth-content{align-items:stretch}
+.course-entry h1{margin-bottom:0}
 .auth-card{border-top-color:var(--sky)}
 body.dark .auth-tabs button[aria-selected=true]{background:#3A2216;color:#FFF9F3}
 
@@ -126,9 +127,6 @@ body.dark #toast{background:#FFF4DE;color:#2A140C}
 .btn.gold,.course-register.btn{color:#FFFFFF;border-color:#8A5A12}
 body.dark .btn.gold,body.dark .course-register.btn{color:#3A2A12}
 
-.hero-palette{margin:22px 0 0;width:min(100%,460px);border:1px solid #D4B39A;border-radius:16px;overflow:hidden;background:#FFF9F3;box-shadow:0 13px 28px #6B2A1420}
-.hero-palette .palette-head{display:flex;justify-content:space-between;gap:8px;padding:10px 14px;background:#6B2A14;color:#FFF4DE;font-weight:700}
-.hero-palette .palette-body{padding:14px}
 .harmony-row{display:flex;flex-wrap:wrap;gap:8px}
 .harmony-row button{min-height:40px}
 .swatch-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}

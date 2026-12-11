@@ -1,4 +1,4 @@
-/* Түс айкалышы жана композиция: катталуу бетиндеги көрүнүш жана сабактагы студия.
+/* Түс айкалышы жана композиция: сабактагы студия.
  * Жыйынтык ушул браузердеги прогрессте сакталат. Серверге эч нерсе жиберилбейт. */
 (function () {
   'use strict';
@@ -10,7 +10,6 @@
       kicker: 'Түс жана композиция',
       title: 'Сабакка даяр түс тактасы',
       lead: 'Төрт кыска иш: карама-каршы түс, жакын түс, үчилтик жана жылуу такта. Ар бири сакталганда көнүгүүлөрдүн эсебине кошулат.',
-      hero: 'Түс айкалышы',
       complement: 'Карама-каршы',
       analogous: 'Жакын',
       triad: 'Үчилтик',
@@ -30,7 +29,6 @@
       kicker: 'Цвет и композиция',
       title: 'Цветовая доска к уроку',
       lead: 'Четыре короткие работы: противоположный цвет, соседние цвета, триада и тёплая доска. Каждая сохранённая работа добавляется к счётчику упражнений.',
-      hero: 'Цветовая гармония',
       complement: 'Противоположный',
       analogous: 'Соседние',
       triad: 'Триада',
@@ -97,38 +95,6 @@
     stage.setAttribute('aria-label', t().focal);
   }
 
-  function renderHero() {
-    const host = document.getElementById('heroPalette');
-    if (!host) return;
-    const L = t();
-    const state = readDraft();
-    if (!harmonies.includes(state.harmony)) state.harmony = 'complement';
-    host.replaceChildren();
-    const head = el('div', 'palette-head');
-    head.append(el('span', '', L.hero), el('span', '', L[state.harmony]));
-    const body = el('div', 'palette-body');
-    const row = el('div', 'harmony-row');
-    harmonies.forEach(key => {
-      const button = el('button', 'btn secondary smallbtn', L[key]);
-      button.type = 'button';
-      button.setAttribute('aria-pressed', String(state.harmony === key));
-      button.onclick = () => { state.harmony = key; writeDraft(state); renderHero(); };
-      row.append(button);
-    });
-    const colors = palette(state.harmony, Number(state.hue) || 18);
-    const swatches = el('div', 'swatch-row');
-    colors.forEach((color, index) => {
-      const chip = el('div', 'swatch');
-      chip.style.background = color;
-      chip.append(el('span', '', L.names[index]));
-      swatches.append(chip);
-    });
-    const stage = el('div', 'comp-stage');
-    paintStage(stage, colors);
-    body.append(row, swatches, stage);
-    host.append(head, body);
-  }
-
   function renderLab() {
     const host = document.getElementById(hostId);
     if (!host || typeof user === 'undefined' || !user) return;
@@ -193,8 +159,6 @@
     if (typeof screen !== 'undefined' && screen === 'python') renderLab();
   });
   document.addEventListener('history:language', () => {
-    renderHero();
     if (typeof screen !== 'undefined' && screen === 'python') renderLab();
   });
-  renderHero();
 })();
