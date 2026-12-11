@@ -53,7 +53,8 @@
 <div class="auth-copy course-entry">
   <div class="course-entry-copy" data-user-content>
     <span class="entry-eyebrow" data-entry-copy="eyebrow">Мугалимдердин кесиптик өнүгүүсү</span>
-    <h1 data-entry-copy="title">Сүрөт искусство жана технология</h1>
+    <h1 data-entry-copy="title">Сүрөт искусство жана технологияны практикада үйрөтүү</h1>
+    <button type="button" class="btn course-register" id="courseRegister" data-entry-copy="register">Курска катталуу</button>
   </div>
 </div>
 <article class="auth-card card"><div class="auth-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" aria-controls="loginForm" id="loginTab">Кирүү</button><button type="button" role="tab" aria-selected="false" aria-controls="registerForm" id="registerTab">Катталуу</button></div><h2 id="authTitle">Жеке кабинетке кирүү</h2><p class="intro" id="authIntro">Аты-жөнүңүз же электрондук почтаңыз жана сыр сөзүңүз менен кириңиз.</p>
@@ -113,6 +114,7 @@
     </div>
     <div class="hero-ring" id="homeRing" style="--pct:0%" aria-hidden="true"><b id="homeRingValue">0%</b><small>аткарылды</small></div>
   </div>
+  <div class="metrics"><div class="metric"><label>Аяктаган модулдар</label><b id="homeDone">0/6</b><small>Бардыгы 6 модуль</small></div><div class="metric"><label>Орточо тест</label><b id="homeAverage">—</b><small>Аяктаган тесттер боюнча</small></div><div class="metric"><label>Көнүгүүлөр</label><b id="homeRead">0</b><small>Окуу + түс</small></div><div class="metric"><label>Жалпы аракет</label><b id="homeAttempts">0</b><small>Тест + окуу</small></div></div>
     <div class="ext-next-step"><div class="ext-next-icon" aria-hidden="true"><svg><use href="#tunduk"/></svg></div><div class="ext-next-copy"><span data-i18n-ext="nextLabel"></span><h3 id="extNextTitle"></h3><p id="extNextDesc"></p></div><button class="btn earth" id="extContinue" type="button" data-i18n-ext="continueBtn"></button></div>
   <div class="section-title"><div><h2>Окуу модулдары</h2><p>Материалды окуңуз, практикалык ишти аткарыңыз жана тест менен билимиңизди текшериңиз.</p></div><button class="btn secondary smallbtn" type="button" data-go="modules">Баарын көрүү</button></div>
   <div class="modules" id="homeModules"></div>
@@ -262,6 +264,7 @@
 </section>
 
 <section id="screen-stats" class="screen" hidden>
+  <div class="metrics" style="margin-top:0"><div class="metric"><label>Модуль бүткөрүлдү</label><b id="statDone">0/6</b></div><div class="metric"><label>Орточо тактык</label><b id="statAverage">—</b></div><div class="metric"><label>Тест тапшырылды</label><b id="statQuizzes">0</b></div><div class="metric"><label>Окуу жана түс көнүгүүлөрү</label><b id="statReading">0</b></div></div>
     <section class="card works-card" aria-labelledby="worksTitle">
     <div class="between"><h3 id="worksTitle">Менин жумуштарым</h3><button type="button" class="btn secondary smallbtn" id="worksPrint">Басып чыгаруу</button></div>
     <div class="works-table-wrap"><table class="works-table" id="worksTable" data-user-content></table></div>
@@ -307,6 +310,7 @@
   </div>
   <div class="section-title ext-section-title"><div><h2 data-i18n-ext="learningPath"></h2><p data-i18n-ext="learningPathDesc"></p></div><span class="pill" id="extPathCount">0 / 6</span></div>
   <div class="ext-path" id="extPathCards"></div>
+  <div class="ext-note-flex"><div><strong data-i18n-ext="caseTitle"></strong><p data-i18n-ext="caseDesc"></p></div><button class="btn earth" type="button" data-go="resources" data-i18n-ext="viewMaterials"></button></div>
 </section>
 <section id="screen-settings" class="screen" hidden><div class="card settings-card"><h2>Орнотуулар жана жекелештирүү</h2><div class="setting-line"><div><label>Жеке маалымат</label><p>Аты-жөнүңүздү жана мектебиңизди жаңырта аласыз</p></div><button type="button" class="btn secondary smallbtn" data-go="profile">Менин профилим</button></div><div class="setting-line"><div><label for="settingLanguage">Интерфейстин тили / Язык интерфейса</label><p>Кыргызча · Русский</p></div><select id="settingLanguage"><option value="ky">Кыргызча</option><option value="ru">Русский</option></select></div><div class="setting-line"><div><label for="settingDark">Түнкү режим</label><p>Караңгы интерфейсти колдонуу</p></div><input type="checkbox" id="settingDark"></div><div class="setting-line"><div><label for="settingFont">Окуу текстинин өлчөмү</label><p id="fontIndicator">20px</p></div><input type="range" id="settingFont" min="0" max="10" step="1"></div><div class="setting-line"><div><label for="settingSpeed">Үн чыгарып окуунун ылдамдыгы</label><p>Түзмөктө тандалган тил үчүн үн орнотулган болсо иштейт</p></div><select id="settingSpeed"><option value="0.75">Жай</option><option value="0.95">Кадимки</option><option value="1.15">Тез</option></select></div><div class="setting-line"><div><label>Жыйынтыктарды сактоо</label><p>Өзүңүздүн статистикаңызды JSON файлына көчүрүңүз</p></div><button type="button" class="btn secondary smallbtn" id="exportBtn">Экспорт</button></div><div class="setting-line"><div><label for="importFile" id="importLabel" data-user-content></label><p id="importHelp" data-user-content></p></div><input id="importFile" type="file" accept="application/json,.json"></div><div class="setting-line"><div><label>Бардык аракеттердин тарыхы</label><p>Окуу жана тест жыйынтыктарын өчүрүү</p></div><button type="button" class="btn danger smallbtn" id="clearProgressBtn">Тазалоо</button></div></div></section>
 <section id="screen-admin" class="screen" data-user-content hidden>
