@@ -1,0 +1,136 @@
+/* «Диндердин өнүгүү тарыхы»: сыя көк жана эски коло.
+   Тартип: course.css → informatika.css → blue.css → metodika.css → dinder.css. */
+
+:root,body{
+  --navy:#243044; --royal:#3E5670; --sky:#7A5A32;
+  --prussian:#243044; --prussian-2:#3E5670; --dusty:#3E5670; --dusty-text:#243044; --gray-blue:#4E5C6B; --indigo:#243044;
+  --parchment:#FFFFFF; --ivory:#FFFFFF; --ink-brown:#1C2430; --terracotta:#7A5A32;
+  --gold:#7A5A32; --gold-2:#E4D2A8; --gold-deep:#7A5A32; --gold-soft:#F7F1E6;
+  --bg:#FFFFFF; --bg-deep:#F6F3EE; --surface:#FFFFFF; --surface-2:#E8EEF3; --surface-3:#F7F1E6;
+  --ink:#1C2430; --ink-2:#1C2430; --muted:#4E5C6B; --line:#D5D0C6; --line-2:#C4BDB0;
+  --primary:#243044; --primary-2:#243044; --primary-ink:#FFFFFF; --primary-soft:#E8EEF3;
+  --accent:#7A5A32; --accent-2:#243044; --accent-soft:#F7F1E6;
+  --green:#7A5A32; --green-soft:#F7F1E6; --red:#243044; --red-soft:#E8EEF3; --amber:#7A5A32; --amber-soft:#F7F1E6;
+  --shadow-sm:0 1px 3px #24304414; --shadow:0 15px 40px #24304418; --shadow-lg:0 24px 60px #24304428;
+  --c-ink:#1C2430; --c-blue:#243044; --c-gold:#7A5A32; --c-muted:#4E5C6B;
+  color-scheme:light;
+}
+body.dark{
+  --prussian:#243044; --prussian-2:#E4D2A8;
+  --navy:#F6F3EE; --royal:#E4D2A8; --sky:#C4A36A;
+  --bg:#12161E; --bg-deep:#0C1016; --surface:#1C2430; --surface-2:#243044; --surface-3:#2C3544;
+  --ink:#F6F3EE; --ink-2:#E4D2A8; --muted:#D5D0C6; --line:#4E5C6B; --line-2:#7D8B98;
+  --primary:#F7F1E6; --primary-2:#F6F3EE; --primary-ink:#1C2430; --primary-soft:#243044;
+  --accent:#E4D2A8; --accent-2:#F6F3EE; --accent-soft:#2C3544;
+  --gold:#C4A36A; --gold-2:#E4D2A8; --gold-deep:#E4D2A8; --gold-soft:#2C3544;
+  --green:#C4A36A; --green-soft:#2C3544; --red:#F7F1E6; --red-soft:#2C3544; --amber:#C4A36A; --amber-soft:#2C3544;
+  --shadow-sm:0 1px 3px #0C101640; --shadow:0 15px 36px #0C101655; --shadow-lg:0 24px 60px #0C101670;
+  --c-ink:#1C2430; --c-blue:#243044; --c-gold:#C4A36A; --c-muted:#D5D0C6;
+  color-scheme:dark;
+}
+
+::selection{background:#3E5670;color:#FFFFFF}
+.module:hover{border-color:var(--royal)}
+.module[data-state=started]::before{background:var(--sky)}
+.module[data-state=passed]::before,.module[data-state=complete]::before{background:var(--royal)}
+.module-num{color:var(--primary);background:#E8EEF3}
+body.dark .module-num{background:#243044;color:#F7F1E6}
+.pill,.tag{background:#E8EEF3;color:#1C2430}
+.tag{background:#F7F1E6;color:#7A5A32}
+body.dark .pill,body.dark .tag{background:#243044;color:#F7F1E6}
+body.dark .metric b{color:#C4A36A}
+.metric{border-left-color:var(--sky)}
+.btn.secondary:hover{border-color:var(--royal)}
+input,select,textarea{border-color:#7D8B98}
+body.dark input,body.dark select,body.dark textarea{border-color:#7D8B98;background:#1C2430;color:#F6F3EE}
+input:focus,select:focus,textarea:focus{border-color:var(--sky);box-shadow:0 0 0 4px #7A5A3229}
+.progress i{background:linear-gradient(90deg,var(--royal),#C4A36A)}
+.notice,.access-notice{background:#E8EEF3;border-color:#C4BDB0;color:#1C2430}
+body.dark .notice,body.dark .access-notice{background:#243044;border-color:#7D8B98;color:#F6F3EE}
+.callout{border-left-color:var(--sky)}
+.lec-meta{background:#F7F1E6;color:#7A5A32}
+body.dark .lec-meta{background:#2C3544;color:#E4D2A8}
+.lec-sec[open]{border-left-color:var(--sky)}
+.sec-body li::marker{color:var(--sky)}
+.state.mid{background:#E8EEF3;color:#243044}
+body.dark .state.mid{background:#243044;color:#E4D2A8}
+.lesson-timeline .time{background:#F7F1E6;color:#7A5A32}
+body.dark .study-table thead th{background:#243044;color:#F6F3EE}
+body.dark .study-table tbody th{color:#E4D2A8}
+.study-bar-track>*{background:linear-gradient(90deg,var(--royal),#C4A36A)}
+.study-steps li::before{background:var(--royal);color:#fff}
+body.dark .entry-modules li::before,body.dark .step-num{background:#F7F1E6;color:#1C2430}
+body.dark .nav-item[aria-current=page]{background:#243044;color:#F6F3EE}
+body.dark .nav-item[aria-current=page] .nav-icon{color:#C4A36A}
+body.dark .ext-miniicon{background:#243044;color:#C4A36A}
+
+.site-header{background:#243044;border-bottom-color:#C4A36A}
+.site-header :focus-visible{outline-color:#C4A36A}
+.brand-ic{background:#E4D2A8;color:#1C2430}
+body.dark .brand-ic{background:#E4D2A8;color:#1C2430}
+.brand-ministry{color:#D5D0C6}
+.brand-sub{color:#F6F3EE}
+.header-name{color:#F7F1E6}
+.site-header .language-segment{border-color:#C4A36A}
+.site-header .language-choice{color:#F6F3EE}
+.site-header .language-choice[aria-pressed=true]{background:#E4D2A8;color:#1C2430}
+body.dark .site-header .language-choice[aria-pressed=true]{background:#E4D2A8;color:#1C2430}
+.site-header .icon-btn,.site-header .btn.secondary{border-color:#D5D0C6;color:#F6F3EE}
+.site-header .icon-btn:hover,.site-header .btn.secondary:hover{border-color:#F6F3EE}
+.footer{background:#243044;color:#F6F3EE}
+.footer-inner{color:#F6F3EE}
+.footer-inner .footer-org{color:#D5D0C6}
+
+.course-entry::before{background:radial-gradient(ellipse at 99% 98%,#F7F1E6,transparent 68%),linear-gradient(#3E567018 1px,transparent 1px),linear-gradient(90deg,#3E567018 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}
+body.dark .course-entry::before{background:radial-gradient(ellipse at 99% 98%,#2C3544,transparent 68%),linear-gradient(#C4A36A22 1px,transparent 1px),linear-gradient(90deg,#C4A36A22 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}
+.auth-content{align-items:start}
+.auth-card{border-top-color:var(--royal)}
+body.dark .auth-tabs button[aria-selected=true]{background:#243044;color:#F6F3EE}
+
+.hero::before{background:radial-gradient(ellipse at 99% 98%,#F7F1E6,transparent 68%),linear-gradient(#3E567018 1px,transparent 1px),linear-gradient(90deg,#3E567018 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}
+body.dark .hero::before{background:radial-gradient(ellipse at 99% 98%,#2C3544,transparent 68%),linear-gradient(#C4A36A22 1px,transparent 1px),linear-gradient(90deg,#C4A36A22 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}
+.hero-ring{background:conic-gradient(var(--sky) 0 var(--pct),#D5D0C6 var(--pct) 100%)}
+body.dark .hero-ring{background:conic-gradient(#C4A36A 0 var(--pct),#243044 var(--pct) 100%)}
+body.dark .hero-ring b{color:#C4A36A}
+.lesson-hero{background:linear-gradient(120deg,#243044,#3E5670 62%,#7A5A32)}
+.lesson-hero::after{border-color:rgba(196,163,106,.55)}
+.lesson-hero p{color:#F6F3EE}
+
+.study-code,#pythonLab .lesson-code{background:#243044;color:#F6F3EE;border-left-color:#C4A36A}
+body.dark .study-code{background:#0C1016}
+
+.certificate{--c-ink:#1C2430;--c-blue:#243044;--c-gold:#7A5A32;--c-muted:#4E5C6B;background-color:#F6F3EE;background-image:radial-gradient(ellipse at 50% 115%,rgba(62,86,112,.16),transparent 58%),radial-gradient(ellipse at 50% -15%,rgba(122,90,50,.12),transparent 52%);color:#1C2430;border-color:#D5D0C6}
+.cert-border{border-color:#3E5670}
+.cert-border::before{border-color:rgba(196,163,106,.55)}
+.cert-logo{background:#243044;color:#C4A36A}
+.cert-org,.cert-course,.cert-title{color:#1C2430}
+.cert-sub,.cert-school,.cert-text,.cert-modules{color:#4E5C6B}
+.cert-sub::after{background:linear-gradient(90deg,transparent,#C4A36A,transparent)}
+.cert-name{color:#1C2430;border-bottom-color:#7A5A32}
+.cert-modules li::before{color:#7A5A32}
+.cert-ornament{color:#7A5A32}
+.cert-seal{filter:drop-shadow(0 2px 3px rgba(28,36,48,.35))}
+
+.mk-hero{background:linear-gradient(135deg,#243044 0%,#3E5670 68%,#7A5A32 100%)}
+.mk-kicker{color:#F7F1E6}
+.mk-hero .mk-lead,.mk-stats span,.mk-progress .small{color:#F6F3EE}
+.mk-progress .progress i{background:#C4A36A}
+.mk-card:focus-visible{outline-color:#C4A36A}
+.mk-lesson-hero{background:linear-gradient(135deg,#243044,#7A5A32)}
+.mk-lesson-hero .mk-lead{color:#F6F3EE}
+body.dark .mk-grade{color:#1C2430}
+
+#toast{background:#243044;color:#F6F3EE}
+body.dark #toast{background:#F7F1E6;color:#1C2430}
+
+.btn.gold,.course-register.btn{color:#1C2430;background:#E4D2A8;background-image:none;border-color:#7A5A32}
+body.dark .btn.gold,body.dark .course-register.btn{color:#1C2430;background:#E4D2A8}
+
+@media (max-width:680px){
+  .hero-pill{max-width:calc(100% - 96px);white-space:normal;line-height:1.35}
+}
+@media (max-width:420px){
+  .brand-sub{max-width:46vw}
+  .study-table{overflow-x:auto}
+  .works-table-wrap{overflow-x:auto}
+}

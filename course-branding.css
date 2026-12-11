@@ -127,3 +127,9 @@ body[data-course-brand="bashtalgych-klass"] {
   --course-brand-end: #2e86ab;
   --course-brand-accent: #f6d56a;
 }
+
+body[data-course-brand="dinderdin-onuguu-taryhy"] {
+  --course-brand-start: #243044;
+  --course-brand-end: #3e5670;
+  --course-brand-accent: #e4d2a8;
+}
