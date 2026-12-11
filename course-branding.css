@@ -121,3 +121,9 @@ body[data-course-brand] .course-brand-logo {
     background-image: none;
   }
 }
+
+body[data-course-brand="bashtalgych-klass"] {
+  --course-brand-start: #1a5276;
+  --course-brand-end: #2e86ab;
+  --course-brand-accent: #f6d56a;
+}
