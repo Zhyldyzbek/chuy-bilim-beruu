@@ -83,9 +83,8 @@ body.dark .site-header .language-choice[aria-pressed=true]{background:#F0C36A;co
 
 .course-entry::before{background:radial-gradient(ellipse at 99% 98%,#FFF4DE,transparent 68%),linear-gradient(#C45C2618 1px,transparent 1px),linear-gradient(90deg,#C45C2618 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}
 body.dark .course-entry::before{background:radial-gradient(ellipse at 99% 98%,#3A2A12,transparent 68%),linear-gradient(#F0C36A22 1px,transparent 1px),linear-gradient(90deg,#F0C36A22 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}
-.auth-content{align-items:stretch}
-.course-entry h1{margin-bottom:0}
-.auth-card{border-top-color:var(--sky)}
+.auth-content{align-items:start}
+.auth-card{border-top-color:var(--royal)}
 body.dark .auth-tabs button[aria-selected=true]{background:#3A2216;color:#FFF9F3}
 
 .hero::before{background:radial-gradient(ellipse at 99% 98%,#FFF4DE,transparent 68%),linear-gradient(#C45C2618 1px,transparent 1px),linear-gradient(90deg,#C45C2618 1px,transparent 1px);background-size:auto,33px 33px,33px 33px}

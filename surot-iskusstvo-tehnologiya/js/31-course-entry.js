@@ -4,13 +4,15 @@
   const messages = {
     ky: {
       eyebrow: 'Мугалимдердин кесиптик өнүгүүсү',
-      title: 'Сүрөт искусство жана технология',
+      title: 'Сүрөт искусство жана технологияны практикада үйрөтүү',
+      register: 'Курска катталуу',
       footer: 'ЧОББИ · Сүрөт искусство жана технология мугалимдеринин кесиптик өнүгүү курсу',
       burana: 'Түс жана композиция',
     },
     ru: {
       eyebrow: 'Профессиональное развитие учителей',
-      title: 'Изобразительное искусство и технология',
+      title: 'Изобразительное искусство и технология через практику',
+      register: 'Записаться на курс',
       footer: 'ЧОИО · Курс профессионального развития учителей изобразительного искусства и технологии',
       burana: 'Цвет и композиция',
     },
@@ -23,6 +25,13 @@
     });
   }
 
+  const courseRegister = $('courseRegister');
+  if (courseRegister) courseRegister.onclick = () => {
+    tab('register');
+    const card = document.querySelector('#authGate .auth-card');
+    if (card) card.scrollIntoView({behavior: 'smooth', block: 'start'});
+    $('regName').focus();
+  };
   $('buranaPracticeOpen').onclick = () => {
     if (!user) return;
     if (typeof window.openPythonPractice === 'function') window.openPythonPractice();
