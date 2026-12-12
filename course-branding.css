@@ -52,6 +52,12 @@ body[data-course-brand="himiya"] {
   --course-brand-accent: #c7f2aa;
 }
 
+body[data-course-brand="biologiya"] {
+  --course-brand-start: #0e3b2e;
+  --course-brand-end: #1b6b45;
+  --course-brand-accent: #e4c56a;
+}
+
 body[data-course-brand="geografiya"] {
   --course-brand-start: #4a2c1a;
   --course-brand-end: #775536;
