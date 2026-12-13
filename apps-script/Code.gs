@@ -37,21 +37,369 @@
  * түзүлүшү менен түшөт: «Катышуучулар» (Кирүү абалы, Сыр сөздү жаңыртуу), «Тапшырмалар», «Аракеттер»,
  * «Прогресс», «Практика баалары». Тарых таблицасына эч нерсе тийбейт.
  * Биринчи жолу редактордон `setupInformatika` функциясын бир жолу иштетиңиз.
+ *
+ * ЖАҢЫ (v5): БАРДЫК 20 КУРС бир скрипт менен иштейт. Скрипт «00. Бардык курстардын базалары — шилтемелер
+ * тизмеси» таблицасына (INDEX_SHEET_ID) байланат жана ар бир курс өз таблицасына (COURSE_SHEETS) жазат.
+ * Сайттар ?course=<slug> жөнөтөт (мисалы ?course=matematika). Текшерүү: .../exec?action=ping
+ * Биринчи жолу: редактордон setupAllCourses иштетиңиз (же меню «ЧОББИ курстары → Бардык курстарды даярдоо»).
+ * Deploy → New deployment → Web app → Execute as: Me, Who has access: Anyone.
  */
-const SHEET_ID = '1Ywe8FDHKR3jfQvFGmanNsIoZIUonkrZ-C4nuT0eIiOg';
-// Информатика мугалимдеринин курсунун таблицасы (ошол эле түзүлүш, өз барактары).
-const INFORMATIKA_SHEET_ID = '1vMu4QjqwCzKNAf4_FMJtOB68xXb2Ri4NOOLRgbUL19A';
-// Ушул суроо кайсы курска тиешелүү: тарых (демейки) же информатика.
-let ACTIVE_SHEET_ID = SHEET_ID;
-let ACTIVE_COURSE = 'taryh';
+/* =====================================================================
+ *  v5: 20 КУРСТУН БИРДИКТҮҮ РЕЕСТРИ («ЧОББИ — Курстардын базалары» папкасы)
+ *  Ар бир курс өз таблицасына жазат. Сайт ?course=<slug> (же POST денесинде course) жөнөтөт.
+ *  Таблицалардын тизмеси: «00. Бардык курстардын базалары — шилтемелер тизмеси»
+ *  https://docs.google.com/spreadsheets/d/1P6a-3I0ZwQ-_YUjvSL2HT85pn_ZnNY3o3XUvdtBynRo/edit
+ * ===================================================================== */
+const INDEX_SHEET_ID = '1P6a-3I0ZwQ-_YUjvSL2HT85pn_ZnNY3o3XUvdtBynRo';
+const DEFAULT_COURSE = 'taryh';
+// Эски (v4) базалар — маалымат үчүн гана, жаңы жазуулар аларга түшпөйт.
+const LEGACY_HISTORY_SHEET_ID = '1Ywe8FDHKR3jfQvFGmanNsIoZIUonkrZ-C4nuT0eIiOg';
+const LEGACY_INFORMATIKA_SHEET_ID = '1vMu4QjqwCzKNAf4_FMJtOB68xXb2Ri4NOOLRgbUL19A';
 
-/** `course=informatika` болсо информатика таблицасына жана модулдарына өтөт, болбосо тарых. */
-function useCourse(params) {
-  const informatika = !!(params && params.course === 'informatika');
-  ACTIVE_COURSE = informatika ? 'informatika' : 'taryh';
-  ACTIVE_SHEET_ID = informatika ? INFORMATIKA_SHEET_ID : SHEET_ID;
-  MODULES = informatika ? INFORMATIKA_MODULES : HISTORY_MODULES;
+const COURSE_SHEETS = {
+  'kyrgyz-tili': {
+    no: '01',
+    title: "Кыргыз тили жана адабияты",
+    sheetId: '1SJTwomqgG_6KDBrC46PNxZZBjoNb_GbwpiFBmfiV2QQ',
+    modules: [
+      {id: "standard", roman: 'I', title: "Кыргыз тилин окутуунун максаты жана стандарт"},
+      {id: "system", roman: 'II', title: "Фонетика, лексика жана грамматиканы кепте окутуу"},
+      {id: "reading", roman: 'III', title: "Окуу сабаттуулугу жана текст менен иштөө"},
+      {id: "writing", roman: 'IV', title: "Жазуу иши: жат жазуу, баяндама, дил баян"},
+      {id: "literature", roman: 'V', title: "Адабий чыгарманы талдоо"},
+      {id: "assess", roman: 'VI', title: "Баалоо, кеп маданияты жана санариптик курал"},
+    ],
+  },
+  'angliis-tili': {
+    no: '02',
+    title: "Англис тили",
+    sheetId: '1RtPq4vI8ZIf-cCK1efTYcevcZeujmuS7WdalhRlVU3M',
+    modules: [
+      {id: "standard", roman: 'I', title: "Англис тилин окутуунун максаты, стандарт жана CEFR"},
+      {id: "approach", roman: 'II', title: "Коммуникативдик жана тапшырмага негизделген мамиле"},
+      {id: "receptive", roman: 'III', title: "Угуу жана окуу"},
+      {id: "productive", roman: 'IV', title: "Сүйлөө жана жазуу"},
+      {id: "system", roman: 'V', title: "Лексика, грамматика жана айтылыш контекстте"},
+      {id: "assess", roman: 'VI', title: "Баалоо, санариптик курал жана көп деңгээлдүү класс"},
+    ],
+  },
+  'orus-tili': {
+    no: '03',
+    title: "Орус тили жана адабияты",
+    sheetId: '1U5kvgdZsXfEG_qzHFiWSbMsM98vHMgVDUTI2npLjUh8',
+    modules: [
+      {id: "standard", roman: 'I', title: "Предметтин максаты, стандарт жана программа"},
+      {id: "approach", roman: 'II', title: "Коммуникативдик-ишмердүүлүк мамиле"},
+      {id: "receptive", roman: 'III', title: "Окуу, угуу жана текст менен иштөө"},
+      {id: "speech", roman: 'IV', title: "Сүйлөө жана жазуу, кеп маданияты"},
+      {id: "literature", roman: 'V', title: "Адабиятты окутуу: көркөм текстти талдоо"},
+      {id: "assess", roman: 'VI', title: "Баалоо, санариптик курал жана көп деңгээлдүү класс"},
+    ],
+  },
+  'taryh': {
+    no: '04',
+    title: "Тарых",
+    sheetId: '1lOrpHHkeRZPyb0_JRbIrXbDqRQJw_mcgtoRn4GjjtPA',
+    modules: [
+      {id: "goals", roman: 'I', title: "Тарых сабагынын максаты жана стандарты"},
+      {id: "sources", roman: 'II', title: "Тарыхый булактар жана далилдер"},
+      {id: "chronology", roman: 'III', title: "Хронология жана тарыхый өзгөрүү"},
+      {id: "maps", roman: 'IV', title: "Тарыхый карта жана мейкиндик"},
+      {id: "methods", roman: 'V', title: "Окутуунун ыкмалары жана калыптандыруучу баалоо"},
+      {id: "balasagun", roman: 'VI', title: "Жыйынтык долбоор · Тарыхый изилдөө", project: true},
+    ],
+  },
+  'adam-jana-koom': {
+    no: '05',
+    title: "Адам жана коом",
+    sheetId: '13WveOnR4CtD7vVKx9xwCrNxBxfIhxrhBLWzHDWRC9oA',
+    modules: [
+      {id: "person", roman: 'I', title: "Инсан, социалдашуу жана «Кыргыз жараны»"},
+      {id: "culture", roman: 'II', title: "Коом, маданият жана көп түрдүүлүк"},
+      {id: "rights", roman: 'III', title: "Укук, адам укуктары жана милдет"},
+      {id: "state", roman: 'IV', title: "Мамлекет, демократия жана жарандык коом"},
+      {id: "economy", roman: 'V', title: "Экономика жана каржылык сабаттуулук"},
+      {id: "global", roman: 'VI', title: "Туруктуу өнүгүү жана глобалдык маселелер"},
+    ],
+  },
+  'dinderdin-onuguu-taryhy': {
+    no: '06',
+    title: "Диндердин өнүгүү тарыхы",
+    sheetId: '1_7xNt1nj7OZFIDsbe7itxB62iP7F-j8LLjEWGtM_fF8',
+    modules: [
+      {id: "secular", roman: 'I', title: "Мектептеги светтик дин таануу: укуктук алкак жана академиялык бейтараптык"},
+      {id: "heritage", roman: 'II', title: "Байыркы ишеним, салт жана Борбордук Азиянын руханий мурасы"},
+      {id: "world", roman: 'III', title: "Дүйнөлүк диндер: буддизм жана христианчылык"},
+      {id: "islam", roman: 'IV', title: "Ислам дүйнөлүк тарыхта жана Борбордук Азияда"},
+      {id: "dialogue", roman: 'V', title: "Диндер аралык диалог, толеранттуулук, медиасабаттуулук жана радикализмдин алдын алуу"},
+      {id: "assess", roman: 'VI', title: "Окутуунун методикасы: сезимтал талкуу, баалоо жана сабактын долбоору"},
+    ],
+  },
+  'matematika': {
+    no: '07',
+    title: "Математика",
+    sheetId: '1hJJMNjkaOubWNLR7X40aY1aOP0RZnHJTbD83fHo6sBA',
+    modules: [
+      {id: "standard", roman: 'I', title: "Предметтин максаты, стандарт жана программа"},
+      {id: "literacy", roman: 'II', title: "Математикалык сабаттуулук жана маселе чыгаруу"},
+      {id: "algebra", roman: 'III', title: "Сандар, алгебра жана функцияларды окутуу"},
+      {id: "geometry", roman: 'IV', title: "Геометрия жана өлчөөлөр"},
+      {id: "data", roman: 'V', title: "Маалыматтар, ыктымалдуулук жана турмуштагы колдонуу"},
+      {id: "assess", roman: 'VI', title: "Баалоо, санариптик курал жана көп деңгээлдүү класс"},
+    ],
+  },
+  'informatika': {
+    no: '08',
+    title: "Информатика",
+    sheetId: '1_54Hnq-jFVJasbW_PpsRtbmhXzQK1HlAgl0q6RMFPs8',
+    modules: [
+      {id: "planning", roman: 'I', title: "Стандарт жана сабакты пландоо"},
+      {id: "algorithms", roman: 'II', title: "Алгоритмдер жана Scratch"},
+      {id: "python", roman: 'III', title: "Python менен программалоо"},
+      {id: "data", roman: 'IV', title: "Таблицалар жана маалымат талдоо"},
+      {id: "safety", roman: 'V', title: "Санариптик коопсуздук жана ЖИ"},
+      {id: "project", roman: 'VI', title: "Веб жана жыйынтык долбоор", project: true},
+    ],
+  },
+  'fizika': {
+    no: '09',
+    title: "Физика",
+    sheetId: '1jzjY2Iln83W_6Jwg7SRR69PVhMExrlq-sDcRO37r56k',
+    modules: [
+      {id: "standard", roman: 'I', title: "Предметтин максаты, стандарт жана программа"},
+      {id: "inquiry", roman: 'II', title: "Изилдөөгө негизделген окутуу жана илимий сабаттуулук"},
+      {id: "mechanics", roman: 'III', title: "Механиканы окутуу"},
+      {id: "heat", roman: 'IV', title: "Жылуулук, электр жана магнетизм"},
+      {id: "waves", roman: 'V', title: "Термелүүлөр, толкундар, оптика жана азыркы физика"},
+      {id: "lab", roman: 'VI', title: "Лаборатория, баалоо, санариптик курал жана коопсуздук"},
+    ],
+  },
+  'himiya': {
+    no: '10',
+    title: "Химия",
+    sheetId: '1rGr9FfdSMOP-4S9wIn-cd2YUZqfo7Ji_Pq4WyTOREFY',
+    modules: [
+      {id: "standard", roman: 'I', title: "Предметтин максаты, стандарт жана программа"},
+      {id: "inquiry", roman: 'II', title: "Изилдөөгө негизделген окутуу жана илимий сабаттуулук"},
+      {id: "structure", roman: 'III', title: "Заттын түзүлүшү, периоддук система жана химиялык байланыш"},
+      {id: "reaction", roman: 'IV', title: "Химиялык реакциялар, теңдемелер жана эсептөөлөр"},
+      {id: "matter", roman: 'V', title: "Аралашмалар, эритмелер, органикалык химия жана турмуштагы химия"},
+      {id: "lab", roman: 'VI', title: "Лабораториялык иш, коопсуздук, баалоо жана санариптик курал (PhET ж.б.)"},
+    ],
+  },
+  'biologiya': {
+    no: '11',
+    title: "Биология",
+    sheetId: '132PzBHw8Y0nSiBvISoOX8b5U9x5ernEOovNh40U7fYk',
+    modules: [
+      {id: "standard", roman: 'I', title: "12 жылдык билим берүү («Алтын Казык») жана Биологиянын жаңы стандарты"},
+      {id: "cell", roman: 'II', title: "Клетка, молекулалык биология жана генетиканы изилдөөчү метод менен окутуу"},
+      {id: "stem", roman: 'III', title: "STEM, лабораториялык тажрыйба жана санарип микроскопия"},
+      {id: "eco", roman: 'IV', title: "Кыргызстандын экосистемалары, биоартүрдүүлүк жана экологиялык сабаттуулук"},
+      {id: "health", roman: 'V', title: "Адамдын анатомиясы, физиологиясы, ден соолук маданияты жана PISA"},
+      {id: "design", roman: 'VI', title: "Формативдик баалоо, 8-класстагы предпрофилдик багыттоо жана сабактын схемасы"},
+    ],
+  },
+  'geografiya': {
+    no: '12',
+    title: "География",
+    sheetId: '11RBW0th1U_uHvBnHjzTKYlgksCe2xWpP-Vq-ZjGvd_U',
+    modules: [
+      {id: "standard", roman: 'I', title: "Предметтин максаты, стандарт жана программа"},
+      {id: "inquiry", roman: 'II', title: "Географиялык ой жүгүртүү жана изилдөөгө негизделген окутуу"},
+      {id: "map", roman: 'III', title: "Карта менен иштөө жана ГИС"},
+      {id: "nature", roman: 'IV', title: "Физикалык география жана жаратылыш"},
+      {id: "society", roman: 'V', title: "Коомдук жана экономикалык география, Кыргызстандын географиясы"},
+      {id: "field", roman: 'VI', title: "Талаадагы иш, баалоо, санариптик курал жана туруктуу өнүгүү"},
+    ],
+  },
+  'dene-tarbiya': {
+    no: '13',
+    title: "Дене тарбия",
+    sheetId: '1SNYELzoGkI9ydDTAWhlko6cpmYf1T7WNSncHpjXgPpI',
+    modules: [
+      {id: "aim", roman: 'I', title: "Предметтин максаты, стандарт жана программа"},
+      {id: "lesson", roman: 'II', title: "Дене тарбия сабагынын түзүлүшү жана жүктөмдү башкаруу"},
+      {id: "move", roman: 'III', title: "Жеңил атлетика, гимнастика жана негизги кыймылдар"},
+      {id: "games", roman: 'IV', title: "Спорттук жана улуттук оюндар"},
+      {id: "health", roman: 'V', title: "Ден соолук, физикалык сапаттар жана инклюзивдик дене тарбия"},
+      {id: "safe", roman: 'VI', title: "Коопсуздук, биринчи жардам, баалоо жана санариптик курал"},
+    ],
+  },
+  'surot-iskusstvo-tehnologiya': {
+    no: '14',
+    title: "Сүрөт искусство жана технология",
+    sheetId: '1x2e4LJGAzfeGJwKoxwqr1S64lzIPmLYdtMh8Uue-IoU',
+    modules: [
+      {id: "method", roman: 'I', title: "Методика, стандарт жана сабакты пландоо"},
+      {id: "color", roman: 'II', title: "Сүрөт, живопись, композиция жана түс"},
+      {id: "craft", roman: 'III', title: "Кыргыз кол өнөрчүлүгү жана оймо-чийме"},
+      {id: "make", roman: 'IV', title: "Технология, дизайн-ойлом жана устакана коопсуздугу"},
+      {id: "digital", roman: 'V', title: "Санарип сүрөт жана заманбап куралдар"},
+      {id: "assess", roman: 'VI', title: "Баалоо, рубрика жана жыйынтык долбоор", project: true},
+    ],
+  },
+  'muzyka': {
+    no: '15',
+    title: "Музыка",
+    sheetId: '1S5D8cECp_1fhwiV1igf4s-8LL1H9Frags3u22Jo01JI',
+    modules: [
+      {id: "aim", roman: 'I', title: "Предметтин максаты, стандарт жана программа"},
+      {id: "lesson", roman: 'II', title: "Музыка сабагынын түзүлүшү жана ыкмалары"},
+      {id: "sing", roman: 'III', title: "Ырдоо, хор жана үн маданияты"},
+      {id: "listen", roman: 'IV', title: "Музыканы угуу жана талдоо, музыкалык сабаттуулук"},
+      {id: "folk", roman: 'V', title: "Кыргыз элдик музыкасы, комуз жана улуттук аспаптар"},
+      {id: "include", roman: 'VI', title: "Инклюзия, баалоо жана санариптик куралдар"},
+    ],
+  },
+  'askerge-cheiinki-dayardyk': {
+    no: '16',
+    title: "Аскерге чейинки даярдык",
+    sheetId: '1ygs-ALK-VqP72JIhH-u7aNJPjNan22tB9_n0MABmiHk',
+    modules: [
+      {id: "achd-m1", roman: 'I', title: "АЧД предметинин укуктук негиздери жана заманбап кабинет"},
+      {id: "achd-m2", roman: 'II', title: "Саптык даярдык жана уставдык тартип"},
+      {id: "achd-m3", roman: 'III', title: "Ок атуу даярдыгынын негиздери, коопсуздук жана топография"},
+      {id: "achd-m4", roman: 'IV', title: "Жарандык коргонуу, өзгөчө кырдаалдар жана эвакуация"},
+      {id: "achd-m5", roman: 'V', title: "Медициналык билимдин негиздери жана биринчи жардам"},
+      {id: "achd-m6", roman: 'VI', title: "Дене даярдыгы, аскердик-спорттук оюндар жана баалоо"},
+    ],
+  },
+  'bashtalgych-klass': {
+    no: '17',
+    title: "Башталгыч класс мугалимдери",
+    sheetId: '1zWOSzs-hy0JzA5q7OXuXQQ-Q1tkG4EsncSszlUw1m9Q',
+    modules: [
+      {id: "program", roman: 'I', title: "Заманбап башталгыч программа жана курак психологиясы"},
+      {id: "literacy", roman: 'II', title: "Окуу-жазуу сабаттуулугу жана эрте түшүнүү"},
+      {id: "math", roman: 'III', title: "Башталгыч математика жана логикалык ой жүгүртүү"},
+      {id: "assess", roman: 'IV', title: "Калыптандыруучу баалоо жана дифференцияланган окутуу"},
+      {id: "play", roman: 'V', title: "Оюн жана долбоор аркылуу окутуу"},
+      {id: "family", roman: 'VI', title: "Санарип курал жана ата-эне менен өнөктөштүк"},
+    ],
+  },
+  'bala-bakcha': {
+    no: '18',
+    title: "Бала бакча тарбиячылары",
+    sheetId: '1MppU_E2daUs6WYcugI93Y5Yzf3K4DGP6m_HrcBBp0Xk',
+    modules: [
+      {id: "bbt-m1", roman: 'I', title: "Мамлекеттик стандарт, «Алтын Казык» көпүрөсү жана өнүктүрүү чөйрөсү"},
+      {id: "bbt-m2", roman: 'II', title: "Оюн — мектепке чейинки курактагы негизги ишмердүүлүк"},
+      {id: "bbt-m3", roman: 'III', title: "Кеп өстүрүү, көп тилдүүлүк жана эрте сабаттуулук"},
+      {id: "bbt-m4", roman: 'IV', title: "Таанып-билүү, эрте математика жана STEM изилдөө"},
+      {id: "bbt-m5", roman: 'V', title: "Социалдык-эмоционалдык өнүктүрүү, чыгармачылык жана коопсуздук"},
+      {id: "bbt-m6", roman: 'VI', title: "Байкоо жүргүзүү, портфолио жана ата-энелер менен өнөктөштүк"},
+    ],
+  },
+  'inklyuzivdik-bilim-beruu': {
+    no: '19',
+    title: "Инклюзивдик билим берүү",
+    sheetId: '16-FuOHGRwIikAXvZ4pzXDm_3XYphcJNZXHIK-L69SSo',
+    modules: [
+      {id: "ink-m1", roman: 'I', title: "Инклюзия философиясы, укуктук негиздер жана этика"},
+      {id: "ink-m2", roman: 'II', title: "Билим берүүнүн универсалдуу дизайны (UDL) жана дифференциация"},
+      {id: "ink-m3", roman: 'III', title: "Жекече окуу планы (ЖОП / ИУП) жана ПМПК сунуштары"},
+      {id: "ink-m4", roman: 'IV', title: "Ар кандай өзгөчөлүктөрү бар балдарды педагогикалык колдоо"},
+      {id: "ink-m5", roman: 'V', title: "Позитивдүү жүрүм-турумду колдоо, буллингге каршы күрөш жана тьютордук"},
+      {id: "ink-m6", roman: 'VI', title: "Инклюзивдик баалоо, портфолио жана ата-энелер, адистер менен өнөктөштүк"},
+    ],
+  },
+  'kitepkana': {
+    no: '20',
+    title: "Китепкана башчылары",
+    sheetId: '1KESk0aJkfWJK4C57q4LWKfmd3DmuS4Ss-uxzYrx01-s',
+    modules: [
+      {id: "kit-m1", roman: 'I', title: "Заманбап мектеп китепканасы — билим берүү жана маалымат борбору"},
+      {id: "kit-m2", roman: 'II', title: "Китеп фондун эсепке алуу, толуктоо, сактоо жана эсептен чыгаруу"},
+      {id: "kit-m3", roman: 'III', title: "Каталогдоштуруу, ББК негиздери жана санарип базалар"},
+      {id: "kit-m4", roman: 'IV', title: "Маалыматтык сабаттуулук, медиа коопсуздук жана окуу маданияты"},
+      {id: "kit-m5", roman: 'V', title: "Массалык иш-чаралар, долбоордук ишмердүүлүк жана мугалимдер менен өнөктөштүк"},
+      {id: "kit-m6", roman: 'VI', title: "Пландаштыруу, статистикалык отчет жана коопсуз китепкана мейкиндиги"},
+    ],
+  },
+};
+
+// Кошумча аталыштар (сайт барактарынын аты, cabinet.html коддору, курс маалыматындагы id).
+const COURSE_ALIASES = {
+  'kyrgyz': 'kyrgyz-tili',
+  'kyrgyz-tili-mugalimderi': 'kyrgyz-tili',
+  'anglis-tili': 'angliis-tili',
+  'english': 'angliis-tili',
+  'angliis-tili-mugalimderi': 'angliis-tili',
+  'russian': 'orus-tili',
+  'orus-tili-mugalimderi': 'orus-tili',
+  'history': 'taryh',
+  'taryh-mugalimderi': 'taryh',
+  'adam-zhana-koom': 'adam-jana-koom',
+  'koom': 'adam-jana-koom',
+  'adam-jana-koom-mugalimderi': 'adam-jana-koom',
+  'religion': 'dinderdin-onuguu-taryhy',
+  'dinderdin-onuguu-taryhy-mugalimderi': 'dinderdin-onuguu-taryhy',
+  'math': 'matematika',
+  'matematika-mugalimderi': 'matematika',
+  'informatika-mugalimderi': 'informatika',
+  'physics': 'fizika',
+  'fizika-mugalimderi': 'fizika',
+  'chemistry': 'himiya',
+  'himiya-mugalimderi': 'himiya',
+  'biology': 'biologiya',
+  'biologiya-mugalimderi': 'biologiya',
+  'geography': 'geografiya',
+  'geografiya-mugalimderi': 'geografiya',
+  'denetarbiya': 'dene-tarbiya',
+  'dene-tarbiya-mugalimderi': 'dene-tarbiya',
+  'surot': 'surot-iskusstvo-tehnologiya',
+  'surot-iskusstvo-tehnologiya-mugalimderi': 'surot-iskusstvo-tehnologiya',
+  'music': 'muzyka',
+  'muzyka-mugalimderi': 'muzyka',
+  'askerge-cheiinki-dayardyk-mugalimderi': 'askerge-cheiinki-dayardyk',
+  'pre-military': 'askerge-cheiinki-dayardyk',
+  'bashtalgyych': 'bashtalgych-klass',
+  'bashtalgych-klass-mugalimderi': 'bashtalgych-klass',
+  'bala-bakcha-tarbiyachylary': 'bala-bakcha',
+  'preschool': 'bala-bakcha',
+  'balabakcha': 'bala-bakcha',
+  'inclusion': 'inklyuzivdik-bilim-beruu',
+  'inklyuziya': 'inklyuzivdik-bilim-beruu',
+  'kitepkana-bashchylary': 'kitepkana',
+  'libraries': 'kitepkana',
+};
+
+let ACTIVE_SHEET_ID = COURSE_SHEETS[DEFAULT_COURSE].sheetId;
+let ACTIVE_COURSE = DEFAULT_COURSE;
+
+/** Суроодогу course маанисин реестрдеги негизги slug'га айландырат. Бош болсо демейки, белгисиз болсо ''. */
+function resolveCourse_(value) {
+  const key = String(value == null ? '' : value).trim().toLowerCase().replace(/\.html$/, '');
+  if (!key) return DEFAULT_COURSE;
+  if (Object.prototype.hasOwnProperty.call(COURSE_SHEETS, key)) return key;
+  if (Object.prototype.hasOwnProperty.call(COURSE_ALIASES, key)) return COURSE_ALIASES[key];
+  return '';
 }
+
+/** Учурдагы суроо үчүн курсту, таблицаны жана модулдарды тандайт. Белгисиз курс болсо false. */
+function useCourse(params) {
+  const slug = resolveCourse_(params && params.course);
+  if (!slug) return false;
+  ACTIVE_COURSE = slug;
+  ACTIVE_SHEET_ID = COURSE_SHEETS[slug].sheetId;
+  MODULES = COURSE_SHEETS[slug].modules;
+  return true;
+}
+
+/** POST үчүн курс: URL'дагы ?course= биринчи, болбосо JSON денесиндеги course. */
+function postCourseParams_(e) {
+  const params = (e && e.parameter) || {};
+  if (params.course) return params;
+  try {
+    const data = readPayload(e);
+    if (data && typeof data === 'object' && data.course) return {course: data.course};
+  } catch (err) {
+    // Курс көрсөтүлбөсө демейки курс.
+  }
+  return params;
+}
+
 const PARTICIPANTS = 'Катышуучулар';
 const TASKS = 'Тапшырмалар';
 const STATUS_HEADER = 'Кирүү абалы';
@@ -70,7 +418,10 @@ function doPost(e) {
   // Эски информатика барагынын (localStorage версиясы) жазуулары мындан ары кабыл алынбайт:
   // ал барак жаңы системага алмашты, эски форматтагы катар жаңы барактарды бузбашы керек.
   if (e && e.parameter && e.parameter.course === 'informatics') return json({ok: false, error: 'moved'});
-  useCourse(e && e.parameter);
+  if (!useCourse(postCourseParams_(e))) return json({ok: false, error: 'unknownCourse'});
+  // v5: кайтарым байланыш (сурамжылоо) «Кайтарым байланыш / Отзывы» барагына.
+  const feedbackData = peekFeedback_(e);
+  if (feedbackData) return json(appendFeedback_(feedbackData));
   // v4: түзмөктөр аралык кирүү (сыр сөз, прогресс). Бул иштер төмөндө өз бөлүгүндө (crossDispatch_).
   const crossData = peekCross_(e);
   if (crossData) return crossDispatch_(crossData);
@@ -124,8 +475,9 @@ function doPost(e) {
 
 function doGet(e) {
   const params = e && e.parameter ? e.parameter : {};
-  if (params.course === 'informatics') return readInformaticsReceipt(params);
-  useCourse(params);
+  if (params.course === 'informatics') return json({ok: false, error: 'moved'});
+  if (params.action === 'ping') return json(pingInfo_());
+  if (!useCourse(params)) return json({ok: false, error: 'unknownCourse'});
   const callback = String(params.callback || '');
   if (params.action === 'reset') {
     const result = readReset(params);
@@ -148,7 +500,7 @@ function doGet(e) {
   } catch (err) {
     // The health check still answers if the column cannot be prepared.
   }
-  return json({ok: true, service: 'taryh-admin', course: ACTIVE_COURSE, accessGate: 1, resetGate: 1, registrationGate: 1, progressGate: 1, crossLogin: 1});
+  return json({ok: true, service: 'taryh-admin', version: 5, course: ACTIVE_COURSE, accessGate: 1, resetGate: 1, registrationGate: 1, progressGate: 1, crossLogin: 1});
 }
 
 function onOpen() {
@@ -456,24 +808,9 @@ const CONFIG = {
 };
 
 // Модулдар: id — сайттагы идентификатор, title — сайттагы кыргызча аталыш (эски «Тапшырмалар» жазуулары үчүн).
-const HISTORY_MODULES = [
-  {id: 'goals', roman: 'I', title: 'Тарых сабагынын максаты жана стандарты'},
-  {id: 'sources', roman: 'II', title: 'Тарыхый булактар жана далилдер'},
-  {id: 'chronology', roman: 'III', title: 'Хронология жана тарыхый өзгөрүү'},
-  {id: 'maps', roman: 'IV', title: 'Тарыхый карта жана мейкиндик'},
-  {id: 'methods', roman: 'V', title: 'Окутуунун ыкмалары жана калыптандыруучу баалоо'},
-  {id: 'balasagun', roman: 'VI', title: 'Жыйынтык долбоор · Тарыхый изилдөө', project: true},
-];
-
-// Информатика курсунун модулдары (сайттагы id жана кыргызча аталыш).
-const INFORMATIKA_MODULES = [
-  {id: 'planning', roman: 'I', title: 'Стандарт жана сабакты пландоо'},
-  {id: 'algorithms', roman: 'II', title: 'Алгоритмдер жана Scratch'},
-  {id: 'python', roman: 'III', title: 'Python менен программалоо'},
-  {id: 'data', roman: 'IV', title: 'Таблицалар жана маалымат талдоо'},
-  {id: 'safety', roman: 'V', title: 'Санариптик коопсуздук жана ЖИ'},
-  {id: 'project', roman: 'VI', title: 'Веб жана жыйынтык долбоор', project: true},
-];
+// Модулдар ар бир курстун COURSE_SHEETS[slug].modules тизмесинде (сайттагы id жана кыргызча аталыш).
+const HISTORY_MODULES = COURSE_SHEETS.taryh.modules;
+const INFORMATIKA_MODULES = COURSE_SHEETS.informatika.modules;
 
 // Учурдагы суроонун модулдары (useCourse алмаштырат).
 let MODULES = HISTORY_MODULES;
@@ -504,6 +841,16 @@ const ACTIVITY_TYPES = {
   python: 'Python көнүгүүсү',
   rereg: 'Кайра каттоо',
 };
+
+/** Курстун упай схемасы: долбоор модулу жок курста долбоордун 10 упайы практикаларга кошулат (жалпы 100). */
+function points_() {
+  const hasProject = MODULES.some(function (m) { return !!m.project; });
+  return {
+    TESTS: CONFIG.POINTS.TESTS,
+    PRACTICES: CONFIG.POINTS.PRACTICES + (hasProject ? 0 : CONFIG.POINTS.PROJECT),
+    PROJECT: hasProject ? CONFIG.POINTS.PROJECT : 0,
+  };
+}
 
 function safely(fn) {
   try { return fn(); } catch (err) { console.error(String(err && err.stack || err)); return null; }
@@ -613,8 +960,8 @@ function ensureProgressSheet() {
   sheet.setColumnWidth(pcol('Курстун абалы'), 130);
   sheet.getRange(1, 1).setNote('Бул барак автоматтык толтурулат. Колдон өзгөртпөңүз: кийинки жаңыртууда жазылганы өчөт. ' +
     'Баанын эрежелери Apps Script ичиндеги CONFIG блогунда.');
-  sheet.getRange(1, pcol('Жалпы упай')).setNote('Тест ' + CONFIG.POINTS.TESTS + ' + практика ' + CONFIG.POINTS.PRACTICES +
-    ' + долбоор ' + CONFIG.POINTS.PROJECT + ' = ' + (CONFIG.POINTS.TESTS + CONFIG.POINTS.PRACTICES + CONFIG.POINTS.PROJECT) + ' упай.');
+  sheet.getRange(1, pcol('Жалпы упай')).setNote('Тест ' + points_().TESTS + ' + практика ' + points_().PRACTICES +
+    ' + долбоор ' + points_().PROJECT + ' = ' + (points_().TESTS + points_().PRACTICES + points_().PROJECT) + ' упай.');
   sheet.getRange(1, pcol('Азыркы баа')).setNote('Азыркы упайдын негизинде убактылуу баа. Жыйынтык баа бардык модул бүткөндө коюлат.');
   sheet.getRange('D2:D').setNumberFormat('dd.MM.yyyy');
   sheet.getRange('F2:F').setNumberFormat('dd.MM.yyyy HH:mm');
@@ -672,10 +1019,10 @@ function applyProgressFormat(sheet) {
 }
 
 function addProgressMenu() {
-  SpreadsheetApp.getUi().createMenu('Тарых курсу')
-    .addItem('Прогрессти кайра эсептөө', 'rebuildProgress')
-    .addItem('Эски «Тапшырмалар» жазууларын «Аракеттерге» көчүрүү', 'importLegacyTasks')
-    .addItem('Баарын даярдоо (биринчи жолу)', 'setupProgress')
+  SpreadsheetApp.getUi().createMenu('ЧОББИ курстары')
+    .addItem('Бардык курстарды даярдоо (биринчи жолу)', 'setupAllCourses')
+    .addItem('Бардык курстардын прогрессин кайра эсептөө', 'rebuildAllProgress')
+    .addItem('Таблицалардын байланышын текшерүү', 'checkAllCourses')
     .addToUi();
 }
 
@@ -894,11 +1241,11 @@ function passed(score, total) {
 
 function practiceMax(project) {
   const normal = MODULES.filter(function (m) { return !m.project; }).length;
-  return project ? CONFIG.POINTS.PROJECT : Math.round(CONFIG.POINTS.PRACTICES / Math.max(normal, 1) * 100) / 100;
+  return project ? points_().PROJECT : Math.round(points_().PRACTICES / Math.max(normal, 1) * 100) / 100;
 }
 
 function gradeFor(points) {
-  const total = CONFIG.POINTS.TESTS + CONFIG.POINTS.PRACTICES + CONFIG.POINTS.PROJECT;
+  const total = points_().TESTS + points_().PRACTICES + points_().PROJECT;
   const percent = points / total * 100;
   const list = CONFIG.GRADES.slice().sort(function (a, b) { return b.min - a.min; });
   for (let i = 0; i < list.length; i++) if (percent >= list[i].min - 1e-9) return list[i].grade;
@@ -954,7 +1301,7 @@ function computeProgress(rows, manual, email) {
     }
   });
   let testPoints = 0, practicePoints = 0, projectPoints = 0, practices = 0, done = 0;
-  const testPer = CONFIG.POINTS.TESTS / MODULES.length;
+  const testPer = points_().TESTS / MODULES.length;
   const modCells = [];
   MODULES.forEach(function (m, i) {
     const s = mod[i];
@@ -1478,4 +1825,116 @@ function crossPutSnap_(data) {
   if (found) sheet.getRange(found.row, 1, 1, width).setValues([row]);
   else sheet.appendRow(row);
   return {ok: true, result: 'saved', stamp: stamp};
+}
+
+/* =====================================================================
+ *  v5: 20 курсту даярдоо, текшерүү, кайтарым байланыш
+ * ===================================================================== */
+const FEEDBACK_SHEET = 'Кайтарым байланыш / Отзывы';
+
+function pingInfo_() {
+  return {
+    ok: true,
+    service: 'chyi-courses',
+    version: 5,
+    courses: Object.keys(COURSE_SHEETS).length,
+    slugs: Object.keys(COURSE_SHEETS),
+    crossLogin: 1,
+  };
+}
+
+function peekFeedback_(e) {
+  try {
+    const data = readPayload(e);
+    if (data && typeof data === 'object' && data.action === 'feedback') return data;
+  } catch (err) {
+    // Кадимки агым.
+  }
+  return null;
+}
+
+/** Сайттагы сурамжылоонун жооптору: [убакыт, 4 баа (1–5), 3 текст жооп] «Кайтарым байланыш / Отзывы» барагына. */
+function appendFeedback_(data) {
+  const answers = Array.isArray(data.answers) ? data.answers.slice(0, 7) : [];
+  if (!answers.length) return {ok: false, error: 'missing'};
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const ss = book();
+    let sheet = ss.getSheetByName(FEEDBACK_SHEET);
+    if (!sheet) sheet = ss.insertSheet(FEEDBACK_SHEET);
+    const row = [new Date()].concat(answers.map(function (v) { return safeCell(String(v == null ? '' : v).slice(0, 2000)); }));
+    while (row.length < 8) row.push('');
+    sheet.appendRow(row);
+    return {ok: true};
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Бир курстун таблицасын даярдайт (барактар, тилкелер, прогресс). Мисалы: setupCourse('matematika'). */
+function setupCourse(slug) {
+  if (!useCourse({course: slug})) throw new Error('Белгисиз курс: ' + slug);
+  const ss = book();
+  archiveOldInformatikaSheet_(ss, PARTICIPANTS);
+  const people = prepareSheet_(ss, PARTICIPANTS, PARTICIPANT_HEADERS, [150, 200, 200, 230, 110, 120, 110, 150, 160, 160, 120]);
+  people.getRange('A2:A').setNumberFormat('dd.MM.yyyy HH:mm:ss');
+  people.getRange('H2:H').setNumberFormat('dd.MM.yyyy HH:mm:ss');
+  ensureAccessColumn(people);
+  ensureResetColumn(people);
+  applyStatusColors(people);
+  applyResetFormat(people);
+  safely(function () { people.hideColumns(REGISTRATION_COLUMN); });
+  const tasks = prepareSheet_(ss, TASKS, TASK_HEADERS, [150, 200, 230, 260, 160, 80, 380, 150]);
+  tasks.getRange('A2:A').setNumberFormat('dd.MM.yyyy HH:mm:ss');
+  crossSnapSheet_(true);
+  setupProgress();
+  return slug;
+}
+
+/** Бардык 20 курсту даярдайт. 6 мүнөттөн ашса, кайра иштетиңиз (даяр курстар бузулбайт). */
+function setupAllCourses() {
+  const report = [];
+  Object.keys(COURSE_SHEETS).forEach(function (slug) {
+    try {
+      setupCourse(slug);
+      report.push('✓ ' + COURSE_SHEETS[slug].no + ' ' + slug);
+    } catch (err) {
+      report.push('✗ ' + COURSE_SHEETS[slug].no + ' ' + slug + ': ' + err);
+    }
+  });
+  Logger.log(report.join('\n'));
+  return report;
+}
+
+function rebuildAllProgress() {
+  const report = [];
+  Object.keys(COURSE_SHEETS).forEach(function (slug) {
+    try {
+      useCourse({course: slug});
+      rebuildProgress();
+      report.push('✓ ' + slug);
+    } catch (err) {
+      report.push('✗ ' + slug + ': ' + err);
+    }
+  });
+  Logger.log(report.join('\n'));
+  return report;
+}
+
+/** Ар бир таблица ачылабы жана «Катышуучулар» барагы барбы — текшерет (эч нерсе жазбайт). */
+function checkAllCourses() {
+  const report = [];
+  Object.keys(COURSE_SHEETS).forEach(function (slug) {
+    const info = COURSE_SHEETS[slug];
+    try {
+      const ss = SpreadsheetApp.openById(info.sheetId);
+      const people = ss.getSheetByName(PARTICIPANTS);
+      report.push('✓ ' + info.no + ' ' + slug + ' — ' + ss.getName() + (people ? ' (катышуучу: ' + Math.max(people.getLastRow() - 1, 0) + ')' : ' (Катышуучулар барагы жок!)'));
+    } catch (err) {
+      report.push('✗ ' + info.no + ' ' + slug + ': ' + err);
+    }
+  });
+  Logger.log(report.join('\n'));
+  return report;
 }

@@ -337,7 +337,7 @@ const serverMode = document.querySelector('meta[name="history-mode"]').content =
  * Жарыяланган Apps Script веб-колдонмосу. Кирүү абалы ушул даректен окулат,
  * каттоо менен жыйынтык да ушул дарекке жазылат. Даректи алмаштырбаңыз.
  */
-const HISTORY_ADMIN_WEB_APP_URL = '';
+const HISTORY_ADMIN_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz_uQlwub1I2hbHWoQi-YTh8w6tW2kqSHKDMYVx8qrPslKGFTOFRSKQkB9A-PuuLCoj/exec?course=himiya';
 const ACCESS_CACHE_KEY = 'himiya_access_v1';
 const ACCESS_VALUES = new Set(['approved', 'pending', 'removed', 'unknown']);
 const uiCopy = {
