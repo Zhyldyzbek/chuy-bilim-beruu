@@ -288,8 +288,7 @@ function isStrictKyrgyzPin(value) {
   (function installSharedApproval() {
     try {
       if (typeof uiCopy === 'object' && uiCopy && uiCopy.accessPending) {
-        uiCopy.accessPending = ['Администрация уруксат бергенче күтүңүз. Уруксат бир жолу берилет, андан кийин бардык курстар ачылат.',
-          'Дождитесь разрешения администрации. Разрешение выдаётся один раз, после этого откроются все курсы.'];
+        uiCopy.accessPending = ['Каттоо кабыл алынды, администрация тастыктагандан кийин курс ачылат.', 'Заявка принята. Курс откроется после подтверждения администрацией.'];
       }
     } catch (e) {}
     try {
@@ -830,7 +829,7 @@ function isStrictKyrgyzPin(value) {
       if (errEl) errEl.textContent = '';
     }
 
-    async function completeCourseSignIn(account, errEl) {
+    async function completeCourseSignIn(account, errEl, automatic) {
       if (typeof decideCourseAccess === 'function') {
         var access = await decideCourseAccess(account);
         var block = typeof courseAccessBlock === 'function' ? courseAccessBlock(access) : '';
@@ -840,7 +839,7 @@ function isStrictKyrgyzPin(value) {
             try { sessionStorage.removeItem(KEYS.session); } catch (e) {}
           }
           if (errEl && errEl.textContent === txt('pinChecking')) errEl.textContent = '';
-          if (typeof showAccessNotice === 'function') showAccessNotice(block);
+          if (typeof showAccessNotice === 'function') showAccessNotice(block, automatic === true);
           else if (errEl) errEl.textContent = block;
           return false;
         }
@@ -850,7 +849,7 @@ function isStrictKyrgyzPin(value) {
       return true;
     }
 
-    async function signInWithPortalProfile(prof, errEl) {
+    async function signInWithPortalProfile(prof, errEl, automatic) {
       var cleanPin = normalizePin(prof.pin);
       if (cleanPin && !isStrictKyrgyzPin(cleanPin)) {
         if (errEl) errEl.textContent = txt('pinInvalid');
@@ -903,7 +902,7 @@ function isStrictKyrgyzPin(value) {
       saveUsers(accounts);
       writePortalProfile(account);
       if (errEl) errEl.textContent = '';
-      return completeCourseSignIn(account, errEl);
+      return completeCourseSignIn(account, errEl, automatic);
     }
 
     // Hook submitAuth cleanly (cooperates with 46-crossdevice.js if loaded earlier)
@@ -911,6 +910,7 @@ function isStrictKyrgyzPin(value) {
     if (prevSubmitAuth) {
       var wrappedSubmitAuth = async function (event, registering) {
         event.preventDefault();
+        if (!authPending && $('accessNotice') && $('accessNotice').dataset.accessKey === 'accessPending') clearAccessNotice();
         event = {preventDefault: function () {}, currentTarget: document.getElementById(registering ? 'registerForm' : 'loginForm')};
         if (registering) {
           event.preventDefault();
@@ -1321,6 +1321,14 @@ function isStrictKyrgyzPin(value) {
       });
     }
 
+    ['loginTab', 'registerTab', 'courseRegister'].forEach(function (id) {
+      var button = $(id);
+      if (button) button.addEventListener('click', function () {
+        var notice = $('accessNotice');
+        if (notice && notice.dataset.accessKey === 'accessPending') clearAccessNotice();
+      }, true);
+    });
+
     if (typeof tab === 'function') {
       var baseTab = tab;
       tab = function () {
@@ -1371,7 +1379,7 @@ function isStrictKyrgyzPin(value) {
         account = users()[alias] || null;
       }
       if (account) {
-        var entered = await completeCourseSignIn(account, $('loginError'));
+        var entered = await completeCourseSignIn(account, $('loginError'), true);
         if (entered) writePortalProfile(account);
         return;
       }
@@ -1380,7 +1388,7 @@ function isStrictKyrgyzPin(value) {
         var remote = await global.crossDevice.loginWithPinRemote(pin, realEmail(prof.email));
         if (getCurrentUser()) return;
         if (remote.result === 'ok') {
-          if (await completeCourseSignIn(remote.account, $('loginError'))) writePortalProfile(remote.account);
+          if (await completeCourseSignIn(remote.account, $('loginError'), true)) writePortalProfile(remote.account);
           return;
         }
         if (remote.result === 'locked') return;
@@ -1388,7 +1396,7 @@ function isStrictKyrgyzPin(value) {
       if (!getCurrentUser()) {
         var checkLoggedOut = false;
         try { checkLoggedOut = localStorage.getItem('chyi_pin_logged_out_v1') === '1'; } catch(e) {}
-        if (!checkLoggedOut || incomingProfileOnLoad) await signInWithPortalProfile(Object.assign({}, prof), $('loginError'));
+        if (!checkLoggedOut || incomingProfileOnLoad) await signInWithPortalProfile(Object.assign({}, prof), $('loginError'), true);
       }
     }
   }

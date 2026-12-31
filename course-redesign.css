@@ -3226,3 +3226,28 @@ body.dark.course-redesign .learn-done-title { color: #f2f0fa; }
 body.dark.course-redesign .learn-done-list li { background: #1f2a24; }
 body.dark.course-redesign .learn-lesson-prog { background: #1e1b2e; border-color: rgba(255,255,255,.1); color: #d9d0ff; }
 body.dark.course-redesign .learn-mini-prog { background: #26223a; color: #d9d0ff; }
+
+/* Clean login and registration screens in both languages. */
+body #authGate .entry-stats,
+body #authGate #entryFacts,
+body #authGate #entryModules,
+body #authGate .cr-hero-stats,
+body #authGate .cr-stat-chip,
+body #authGate .ext-chips {
+  display: none !important;
+}
+body #authGate .auth-pending-status,
+body #authGate #accessNotice[data-access-key="accessPending"]:not([hidden]) {
+  display: block;
+  margin: 8px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+  text-align: center;
+}
+body #authGate #accessNotice[hidden] { display: none !important; }

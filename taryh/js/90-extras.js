@@ -72,7 +72,7 @@
   /* ---------- Public entry page ---------- */
   function renderEntry() {
     const facts = $id('entryFacts');
-    if (facts) {
+    if (facts && !facts.closest('#authGate')) {
       facts.replaceChildren(...t('facts').map(([num, label]) => {
         const li = el('li');
         if (num) li.append(el('b', num), ' ' + label); else li.append('✦ ' + label);

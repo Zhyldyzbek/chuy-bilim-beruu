@@ -349,7 +349,7 @@ const uiCopy = {
   recoveryInvalid: ['Код жараксыз же мөөнөтү өтүп кеткен.', 'Код недействителен или срок его действия истёк.'],
   adminOnly: ['Бул бөлүм администрация үчүн.', 'Этот раздел доступен администратору.'],
   accountExists: ['Бул электрондук почта менен аккаунт мурда түзүлгөн.', 'Учётная запись с этим адресом уже существует.'],
-  accessPending: ['Каралууда. Администратор уруксат бергенден кийин кире аласыз.', 'Каралууда. Войти можно после разрешения администратора.'],
+  accessPending: ['Каттоо кабыл алынды, администрация тастыктагандан кийин курс ачылат.', 'Заявка принята. Курс откроется после подтверждения администрацией.'],
   accountRemoved: ['Бул каттоо жабылган. Жаңы катталуу үчүн «Катталуу» бөлүмүн ачыңыз.', 'Эта регистрация закрыта. Для новой заявки откройте раздел «Регистрация».'],
   accountReplaced: ['Бул почтага жаңы каттоо түзүлгөн. Жаңы катталган браузерден кириңиз же администраторго кайрылыңыз.', 'Для этой почты создана новая регистрация. Войдите в браузере, где вы подали заявку, или обратитесь к администратору.'],
   reregisterUnavailable: ['Кайра катталуу кызматы азыр жеткиликсиз. Администраторго кайрылыңыз.', 'Повторная регистрация сейчас недоступна. Обратитесь к администратору.'],
@@ -453,21 +453,52 @@ function resetPasswordFields(form) {
   });
 }
 
-function showAccessNotice(key) {
+let accessNoticeTimer = null;
+function showAccessNotice(key, automatic = false) {
   const notice = $('accessNotice');
   if (!notice) return;
+  clearTimeout(accessNoticeTimer);
+  accessNoticeTimer = null;
+  if (key === 'accessPending' && automatic) {
+    clearAccessNotice();
+    return;
+  }
   notice.dataset.accessKey = key;
   notice.textContent = uiText(key);
   notice.hidden = false;
+  if (key === 'accessPending') {
+    const form = $('registerForm') && !$('registerForm').hidden ? $('registerForm') : $('loginForm');
+    const button = form && form.querySelector('[type=submit]');
+    if (button) button.after(notice);
+    notice.setAttribute('role', 'status');
+    notice.removeAttribute('tabindex');
+    accessNoticeTimer = setTimeout(() => {
+      if (notice.dataset.accessKey === 'accessPending') clearAccessNotice();
+    }, 10000);
+    return;
+  }
+  restoreAccessNoticePosition(notice);
   try { notice.focus({preventScroll:true}); } catch { /* The message is still announced. */ }
+}
+
+function restoreAccessNoticePosition(notice) {
+  const login = $('loginForm');
+  if (login && login.parentNode && (notice.nextElementSibling !== login || notice.parentNode !== login.parentNode)) {
+    login.parentNode.insertBefore(notice, login);
+  }
+  notice.setAttribute('role', 'alert');
+  notice.setAttribute('tabindex', '-1');
 }
 
 function clearAccessNotice() {
   const notice = $('accessNotice');
   if (!notice) return;
+  clearTimeout(accessNoticeTimer);
+  accessNoticeTimer = null;
   notice.hidden = true;
   notice.textContent = '';
   delete notice.dataset.accessKey;
+  restoreAccessNoticePosition(notice);
 }
 
 function courseAccessBlock(access) {
@@ -725,7 +756,6 @@ async function submitAuth(event, registering) {
         resetPasswordFields(form);
         $('regConfirm').value = '';
         showAccessNotice('accessPending');
-        showToast('Каттоо кабыл алынды. Абалы: Каралууда.');
       }
     } else {
       const accounts = users();
@@ -930,7 +960,7 @@ async function recheckCourseAccess() {
     try { sessionStorage.removeItem(KEYS.session); try { localStorage.removeItem(KEYS.session + ':pinremember'); localStorage.removeItem(KEYS.session + ':pinremember-generation'); } catch (e) { /* Storage may be unavailable. */ } } catch { /* logout clears it too */ }
   }
   await logout();
-  if (!user) showAccessNotice(key);
+  if (!user) showAccessNotice(key, true);
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -1268,7 +1298,7 @@ async function restoreSession() {
         if (access === 'removed') {
           try { sessionStorage.removeItem(KEYS.session); try { localStorage.removeItem(KEYS.session + ':pinremember'); localStorage.removeItem(KEYS.session + ':pinremember-generation'); } catch (e) { /* Storage may be unavailable. */ } } catch { /* The notice explains the block. */ }
         } else if (access === 'unknown') queueUnknownRegistration(account);
-        showAccessNotice(courseAccessBlock(access));
+        showAccessNotice(courseAccessBlock(access), true);
       }
     }
   } catch (error) {
