@@ -3251,3 +3251,7 @@ body #authGate #accessNotice[data-access-key="accessPending"]:not([hidden]) {
   text-align: center;
 }
 body #authGate #accessNotice[hidden] { display: none !important; }
+
+/* «Район» тандоосу — каттоо формасы */
+#regDistrictField select#regDistrict{width:100%;min-height:48px;appearance:auto;-webkit-appearance:menulist;cursor:pointer}
+#regDistrictField select#regDistrict:invalid{color:inherit}

@@ -35,6 +35,9 @@
       loginPlaceholder: '20101199000123 же mugalim@mektep.kg',
       loginPassHint: 'Эгер ПИН башка курстан сакталган болсо, сыр сөздү бош калтырса болот.',
       emailOptional: 'Электрондук почта (Email, милдеттүү эмес)',
+      districtLabel: 'Район',
+      districtPlaceholder: 'Районду тандаңыз',
+      districtRequired: 'Районду тандаңыз.',
       pinInvalid: 'ПИН (ИЖН) так 14 цифрадан турушу керек.',
       pinOrEmailNeeded: '14 орундуу ПИН номерин же электрондук почтаңызды киргизиңиз.',
       emailInvalid: 'Электрондук почтанын форматын текшериңиз.',
@@ -54,6 +57,9 @@
       loginPlaceholder: '20101199000123 или mugalim@mektep.kg',
       loginPassHint: 'Если ПИН сохранён в другом курсе, поле пароля можно оставить пустым.',
       emailOptional: 'Электронная почта (Email, необязательно)',
+      districtLabel: 'Район',
+      districtPlaceholder: 'Выберите район',
+      districtRequired: 'Выберите район.',
       pinInvalid: 'ПИН (ИНН) должен состоять ровно из 14 цифр.',
       pinOrEmailNeeded: 'Укажите 14-значный ПИН или электронную почту.',
       emailInvalid: 'Проверьте формат электронной почты.',
@@ -342,12 +348,122 @@ function isStrictKyrgyzPin(value) {
       }
     }
 
+    /* «Район» — катталууда милдеттүү тандоо. Сервер кайра жарыяланганга чейин район
+       «Мектеп же аймак» талаасына «<Район> — <Мектеп>» болуп кошулуп жазылат. */
+    var DISTRICTS = [
+      {id: 'alamudun', ky: 'Аламүдүн району', ru: 'Аламединский район'},
+      {id: 'jaiyl', ky: 'Жайыл району', ru: 'Жайыльский район'},
+      {id: 'kemin', ky: 'Кемин району', ru: 'Кеминский район'},
+      {id: 'moscow', ky: 'Москва району', ru: 'Московский район'},
+      {id: 'panfilov', ky: 'Панфилов району', ru: 'Панфиловский район'},
+      {id: 'sokuluk', ky: 'Сокулук району', ru: 'Сокулукский район'},
+      {id: 'ysyk-ata', ky: 'Ысык-Ата району', ru: 'Ыссык-Атинский район'},
+      {id: 'chui', ky: 'Чүй району', ru: 'Чуйский район'},
+      {id: 'tokmok', ky: 'Токмок шаары', ru: 'г. Токмок'},
+      {id: 'bishkek', ky: 'Бишкек шаары', ru: 'г. Бишкек'}
+    ];
+    var DISTRICT_MAP_KEY = 'chyi_district_by_account_v1';
+    var DISTRICT_SEP = ' — ';
+    function districtById(id) {
+      id = String(id || '').trim();
+      for (var i = 0; i < DISTRICTS.length; i++) if (DISTRICTS[i].id === id) return DISTRICTS[i];
+      return null;
+    }
+    function districtByLabel(label) {
+      var l = String(label || '').trim().toLowerCase();
+      if (!l) return null;
+      for (var i = 0; i < DISTRICTS.length; i++) {
+        if (DISTRICTS[i].ky.toLowerCase() === l || DISTRICTS[i].ru.toLowerCase() === l) return DISTRICTS[i];
+      }
+      if (l === 'аламудунский район') return districtById('alamudun');
+      if (l === 'жайылский район') return districtById('jaiyl');
+      return null;
+    }
+    function districtIdOf(value) {
+      var d = districtById(value) || districtByLabel(value);
+      return d ? d.id : '';
+    }
+    function districtLabel(id, l) {
+      var d = districtById(id) || districtByLabel(id);
+      return d ? d[l || lang()] : '';
+    }
+    /* «Сокулук району — №1 мектеп» же «№1 мектеп · Сокулук району» → {id, school} */
+    function splitDistrictSchool(text) {
+      var s = String(text || '').trim();
+      var i = s.indexOf(DISTRICT_SEP);
+      if (i > 0) {
+        var d = districtByLabel(s.slice(0, i));
+        if (d) return {id: d.id, school: s.slice(i + DISTRICT_SEP.length).trim()};
+      }
+      var j = s.lastIndexOf(' · ');
+      if (j > 0) {
+        var d2 = districtByLabel(s.slice(j + 3));
+        if (d2) return {id: d2.id, school: s.slice(0, j).trim()};
+      }
+      var only = districtByLabel(s);
+      if (only) return {id: only.id, school: ''};
+      return {id: '', school: s};
+    }
+    function readDistrictMap() { return readJsonKey(DISTRICT_MAP_KEY, {}) || {}; }
+    function rememberDistrict(keys, id) {
+      id = districtIdOf(id);
+      if (!id) return;
+      try {
+        var map = readDistrictMap();
+        keys.forEach(function (k) { k = String(k || '').trim().toLowerCase(); if (k) map[k] = id; });
+        localStorage.setItem(DISTRICT_MAP_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+    function accountDistrict(account) {
+      if (!account) return '';
+      var own = districtIdOf(account.district);
+      if (own) return own;
+      var map = readDistrictMap();
+      var keys = [account.email, account.pin && ('pin:' + normalizePin(account.pin))];
+      for (var i = 0; i < keys.length; i++) {
+        var k = String(keys[i] || '').trim().toLowerCase();
+        if (k && map[k]) return map[k];
+      }
+      var prof = readPortalProfile();
+      var pin = normalizePin(account.pin || (isValidPin(account.email) ? account.email : ''));
+      if (prof.district && ((pin && prof.pin === pin) || (prof.email && prof.email === account.email))) return districtIdOf(prof.district);
+      return splitDistrictSchool(account.school).id;
+    }
+    function selectedDistrictId() {
+      var el = $('regDistrict');
+      return el ? districtIdOf(el.value) : '';
+    }
+    /* Серверге кеткен ар бир жазууда район кошулат (кийинки прогресс жазуулары аны өчүрбөшү үчүн). */
+    function installDistrictSender() {
+      if (typeof submitAdminForm !== 'function' || submitAdminForm.__district) return;
+      var base = submitAdminForm;
+      var wrapped = function (url, payload) {
+        try {
+          if (payload && typeof payload === 'object' && typeof payload.school === 'string') {
+            var acc = null;
+            try { acc = users()[String(payload.email || '').toLowerCase()] || null; } catch (e) {}
+            var parts = splitDistrictSchool(payload.school);
+            var id = districtIdOf(payload.district) || accountDistrict(acc || {email: payload.email, school: payload.school}) || parts.id;
+            if (id) {
+              var label = districtLabel(id, 'ky');
+              var school = parts.id ? parts.school : String(payload.school || '').trim();
+              payload = Object.assign({}, payload, {district: label, school: (school ? label + DISTRICT_SEP + school : label).slice(0, 160)});
+            }
+          }
+        } catch (e) {}
+        return base.call(this, url, payload);
+      };
+      wrapped.__district = true;
+      try { submitAdminForm = wrapped; } catch (e) {}
+      global.submitAdminForm = wrapped;
+    }
+
     function readPortalProfile() {
       var raw = readJsonKey(PROFILE_KEY, {});
       return {
         name: typeof raw.name === 'string' ? raw.name.trim() : '',
         pin: typeof raw.pin === 'string' ? normalizePin(raw.pin) : '',
-        district: typeof raw.district === 'string' ? raw.district : '',
+        district: typeof raw.district === 'string' ? (districtIdOf(raw.district) || raw.district) : '',
         school: typeof raw.school === 'string' ? raw.school.trim() : '',
         subject: typeof raw.subject === 'string' ? raw.subject : '',
         email: typeof raw.email === 'string' ? raw.email.trim() : '',
@@ -381,7 +497,7 @@ function isStrictKyrgyzPin(value) {
       localStorage.setItem(PROFILE_KEY, JSON.stringify({
         name: String(incoming.name || prev.name || '').trim(),
         pin: nextPin,
-        district: String(incoming.district || prev.district || ''),
+        district: String(districtIdOf(incoming.district) || districtIdOf(prev.district) || incoming.district || prev.district || ''),
         school: String(incoming.school || prev.school || '').trim(),
         subject: String(prev.subject || incoming.subject || currentCourseId || ''),
         email: cleanEmail,
@@ -585,6 +701,17 @@ function isStrictKyrgyzPin(value) {
         }
       }
 
+      var regSchoolInput = $('regSchool');
+      if (regSchoolInput && !$('regDistrict')) {
+        var schoolField = regSchoolInput.closest('.field');
+        var distField = document.createElement('label');
+        distField.className = 'field';
+        distField.id = 'regDistrictField';
+        distField.setAttribute('data-user-content', '');
+        distField.innerHTML = '<span data-ais-t="districtLabel"></span><select id="regDistrict" autocomplete="off"></select>';
+        if (schoolField && schoolField.parentNode) schoolField.parentNode.insertBefore(distField, schoolField);
+      }
+
       var regEmail = $('regEmail');
       var regForm = $('registerForm');
       if (regEmail && regForm) {
@@ -713,6 +840,19 @@ function isStrictKyrgyzPin(value) {
         $('authIntro').textContent = txt($('registerForm') && !$('registerForm').hidden ? 'regSimple' : 'loginSimple');
       }
 
+      var distSel = $('regDistrict');
+      if (distSel) {
+        var prevDist = distSel.value;
+        var profDist = districtIdOf(readPortalProfile().district);
+        distSel.innerHTML = '<option value="">' + txt('districtPlaceholder') + '</option>' + DISTRICTS.map(function (d) {
+          return '<option value="' + d.id + '">' + d[lang()] + '</option>';
+        }).join('');
+        distSel.value = prevDist || (distSel.dataset.touched ? '' : profDist) || '';
+        if (!distSel.dataset.bound) {
+          distSel.dataset.bound = '1';
+          distSel.addEventListener('change', function () { distSel.dataset.touched = '1'; });
+        }
+      }
       var prof = readPortalProfile();
       var box = $('aisQuickBox');
       if (box) {
@@ -735,7 +875,7 @@ function isStrictKyrgyzPin(value) {
       if (!loggedOut) {
         if ($('regName') && !$('regName').value && prof.name) $('regName').value = prof.name;
         if ($('regPin') && !$('regPin').value && prof.pin) $('regPin').value = prof.pin;
-        if ($('regSchool') && !$('regSchool').value && prof.school) $('regSchool').value = prof.school;
+        if ($('regSchool') && !$('regSchool').value && prof.school) $('regSchool').value = splitDistrictSchool(prof.school).school || prof.school;
         if ($('regEmail') && !$('regEmail').value && prof.email) $('regEmail').value = prof.email;
       }
       if ($('loginEmail') && !$('loginEmail').value && rememberedLogin(prof)) {
@@ -787,7 +927,9 @@ function isStrictKyrgyzPin(value) {
       if (!p) return null;
       var name = String(p.name || '').trim();
       if (!name) return null;
-      return {name: name, school: String(p.school || '').trim()};
+      var rawSchool = String(p.school || '').trim();
+      var split = splitDistrictSchool(rawSchool);
+      return {name: name, school: rawSchool, district: districtIdOf(p.district) || split.id};
     }
     async function lookupPinElsewhere(pin) {
       if (!cloudBaseUrl() || typeof global.fetch !== 'function') return null;
@@ -886,6 +1028,7 @@ function isStrictKyrgyzPin(value) {
           pin: cleanPin,
           name: prof.name,
           school: prof.school || 'Чүй облусу',
+          district: districtIdOf(prof.district) || splitDistrictSchool(prof.school).id || districtIdOf(readPortalProfile().district),
           salt: salt,
           hash: hash,
           aisLinked: true,
@@ -896,10 +1039,12 @@ function isStrictKyrgyzPin(value) {
           name: prof.name || account.name,
           school: prof.school || account.school,
           pin: cleanPin || normalizePin(account.pin),
+          district: districtIdOf(prof.district) || splitDistrictSchool(prof.school).id || account.district || '',
         });
       }
       accounts[account.email] = account;
       saveUsers(accounts);
+      if (account.district) rememberDistrict([account.email, cleanPin && ('pin:' + cleanPin)], account.district);
       writePortalProfile(account);
       if (errEl) errEl.textContent = '';
       return completeCourseSignIn(account, errEl, automatic);
@@ -924,6 +1069,7 @@ function isStrictKyrgyzPin(value) {
             if ($('regPin')) $('regPin').focus();
             return;
           }
+          var chosenDistrict = selectedDistrictId();
           if (rawEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/u.test(rawEmail)) {
             if (regErr) regErr.textContent = txt('emailInvalid');
             if ($('regEmail')) $('regEmail').focus();
@@ -990,11 +1136,17 @@ function isStrictKyrgyzPin(value) {
               }
             }
           }
+          if (!chosenDistrict) {
+            if (regErr) regErr.textContent = txt('districtRequired');
+            if ($('regDistrict')) $('regDistrict').focus();
+            return;
+          }
           $('regPass').value = cleanPin;
           $('regConfirm').value = cleanPin;
           var origRegVal = rawEmail;
           var savedName = $('regName') ? $('regName').value.trim() : '';
           var savedSchool = $('regSchool') ? $('regSchool').value.trim() : '';
+          rememberDistrict([regKey, cleanPin && ('pin:' + cleanPin)], chosenDistrict);
           if (regErr) regErr.textContent = '';
           if ($('regEmail')) $('regEmail').value = regKey;
           var beforeRegistration = users()[regKey];
@@ -1006,6 +1158,8 @@ function isStrictKyrgyzPin(value) {
                 JSON.stringify(beforeRegistration) !== JSON.stringify(accs[regKey]))) {
               accs[regKey].pin = cleanPin;
               accs[regKey].aisLinked = Boolean(cleanPin);
+              if (chosenDistrict) accs[regKey].district = chosenDistrict;
+              rememberDistrict([regKey, cleanPin && ('pin:' + cleanPin)], chosenDistrict);
               saveUsers(accs);
               var curU = getCurrentUser();
               if (curU && curU.email === regKey) {
@@ -1013,7 +1167,7 @@ function isStrictKyrgyzPin(value) {
                 rememberTeacher(accs[regKey]);
               }
               linkRememberedPin(accs[regKey]);
-              writePortalProfile({ name: accs[regKey].name || savedName, pin: cleanPin, school: accs[regKey].school || savedSchool, email: origRegVal });
+              writePortalProfile({ name: accs[regKey].name || savedName, pin: cleanPin, district: chosenDistrict, school: accs[regKey].school || savedSchool, email: origRegVal });
             }
           } finally {
             if (!getCurrentUser() && $('regEmail')) $('regEmail').value = origRegVal;
@@ -1309,6 +1463,7 @@ function isStrictKyrgyzPin(value) {
       try { if (incomingProfile.pin) localStorage.setItem('chyi_pin_last_v1', incomingProfile.pin); } catch (e) {}
     }
     injectStyles();
+    installDistrictSender();
     ensureUiStructure();
     renderTextsAndQuickBox();
 
@@ -1346,9 +1501,10 @@ function isStrictKyrgyzPin(value) {
     document.addEventListener('history:logout', function () {
       incomingProfileOnLoad = false;
       legacyLogin = false;
-      ['regName','regPin','regSchool','regEmail','regPass','regConfirm','loginPass'].forEach(function (id) {
+      ['regName','regPin','regDistrict','regSchool','regEmail','regPass','regConfirm','loginPass'].forEach(function (id) {
         if ($(id)) $(id).value = '';
       });
+      if ($('regDistrict')) $('regDistrict').dataset.touched = '1';
       setTimeout(renderTextsAndQuickBox, 0);
     });
     if (getCurrentUser()) {

@@ -413,6 +413,9 @@ const RESET_ALLOWED = 'Уруксат';
 const RESET_COLUMN = 10;
 const REGISTRATION_COLUMN = 11;
 const REGISTRATION_HEADER = 'Каттоо нускасы';
+// «Район» — K тилкесинен кийинки бош L тилкеси. A–K тилкелеринин орду өзгөрбөйт.
+const DISTRICT_COLUMN = 12;
+const DISTRICT_HEADER = 'Район';
 
 function doPost(e) {
   // Эски информатика барагынын (localStorage версиясы) жазуулары мындан ары кабыл алынбайт:
@@ -460,6 +463,7 @@ function doPost(e) {
     }
     if (registration && !participant) return json({ok: false, error: 'registrationClosed'});
     upsertParticipant(sheet, participant, email, name, school, data);
+    safely(function () { writeDistrict_(sheet, participant ? participant.row : 0, email, data, school); });
     // Жаңы катталгандын дароо «Прогресс» барагына (биринчи көрүнгөн таб) да түшүшү үчүн.
     if (!participant) safely(function () { updateProgressFor(email); });
     if (Array.isArray(data.events)) {
@@ -580,6 +584,33 @@ function readPayload(e) {
   return e.parameter || null;
 }
 
+/** Районду аныктайт: payload.district, болбосо «<Район> — <Мектеп>» жазуусунун башы. */
+function districtFromData_(data, school) {
+  const direct = String((data && data.district) || '').replace(/\s+/g, ' ').trim();
+  if (direct) return direct.slice(0, 80);
+  const text = String(school || '');
+  const i = text.indexOf(' — ');
+  return i > 0 ? text.slice(0, i).trim().slice(0, 80) : '';
+}
+
+/** «Катышуучулар» барагынын L тилкесине районду жазат (башка тилкелерге тийбейт). */
+function writeDistrict_(sheet, row, email, data, school) {
+  const district = districtFromData_(data, school);
+  if (!district) return;
+  if (!row) {
+    const found = findParticipant(sheet, email);
+    if (!found) return;
+    row = found.row;
+  }
+  const columns = sheet.getMaxColumns();
+  if (columns < DISTRICT_COLUMN) sheet.insertColumnsAfter(columns, DISTRICT_COLUMN - columns);
+  const header = sheet.getRange(1, DISTRICT_COLUMN);
+  const title = String(header.getValue() || '').trim();
+  if (title && title !== DISTRICT_HEADER) return;
+  if (!title) header.setValue(DISTRICT_HEADER).setFontWeight('bold');
+  sheet.getRange(row, DISTRICT_COLUMN).setValue(sheetText(district));
+}
+
 function upsertParticipant(sheet, participant, email, name, school, data) {
   const now = new Date();
   const registered = participant ? participant.values[0] || now : now;
@@ -645,6 +676,7 @@ function renewParticipant(sheet, participant, email, name, school, registration)
   sheet.getRange(participant.row, 1, 1, REGISTRATION_COLUMN).setValues([
     [now, sheetText(name), sheetText(school), sheetText(email), '0/6', '', 0, now, STATUS_PENDING, '', registration],
   ]);
+  safely(function () { writeDistrict_(sheet, participant.row, email, {}, school); });
   return {ok: true, access: 'pending'};
 }
 
@@ -1700,6 +1732,7 @@ function crossProfile_(email, participant, cred) {
     email: email,
     name: String(participant.values[1] || ''),
     school: String(participant.values[2] || ''),
+    district: String(participant.values[DISTRICT_COLUMN - 1] || ''),
     salt: cred.salt,
     registration: cred.registration || '',
   };
@@ -2033,7 +2066,7 @@ function crossPinLookup_(data) {
   var pin = String(data.pin || '').replace(/[\s-]+/g, '');
   if (!isStrictKyrgyzPin(pin)) return {ok:false, error:'invalidPin'};
   var found = findPinProfileAnywhere_(pin);
-  if (found) return {ok:true, result:'ok', profile:{name: found.name, school: found.school}, course: found.course, approval: found.approval};
+  if (found) return {ok:true, result:'ok', profile:{name: found.name, school: found.school, district: found.district || ''}, course: found.course, approval: found.approval};
   return {ok:true, result:'none', approval:'none'};
 }
 
@@ -2061,7 +2094,7 @@ function findPinProfileAnywhere_(pin) {
         if (!participant && email !== pin) participant = crossParticipant_(pin);
         if (!participant || participant.access === 'removed') continue;
         var name = String(participant.values[1] || '').trim();
-        if (!found && name) found = {name: name, school: String(participant.values[2] || '').trim(), course: slug};
+        if (!found && name) found = {name: name, school: String(participant.values[2] || '').trim(), district: String(participant.values[DISTRICT_COLUMN - 1] || '').trim(), course: slug};
         if (participant.access === 'approved') approved = true;
       } catch (err) {
         // Бул курстун таблицасы ачылбаса, кийинкисин карайбыз.
@@ -2085,7 +2118,7 @@ function crossPinLogin_(data) {
   var email = mapped || alias;
   if (!mapped && !crossRead_(alias)) {
     var elsewhere = findPinProfileAnywhere_(pin);
-    if (elsewhere) return {ok:true, result:'ok', pin:pin, crossCourse:1, profile:{email:alias, name:elsewhere.name, school:elsewhere.school, salt:'', registration:''}, approval:elsewhere.approval, snapshot:null};
+    if (elsewhere) return {ok:true, result:'ok', pin:pin, crossCourse:1, profile:{email:alias, name:elsewhere.name, school:elsewhere.school, district:elsewhere.district || '', salt:'', registration:''}, approval:elsewhere.approval, snapshot:null};
   }
   if (mapped) {
     var cred = crossRead_(email);
