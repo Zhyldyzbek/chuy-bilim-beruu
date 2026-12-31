@@ -164,6 +164,199 @@
     });
   }
 
+  /* ===== Detailed learner progress (presentation only, 20261231prog1) ===== */
+  var progPrevDone = null;
+  var progDoneListOpen = false;
+
+  function progFmtDate(d) {
+    if (!d) return '';
+    var m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return '';
+    return m[3] + '.' + m[2] + '.' + m[1];
+  }
+
+  function progCurriculum() {
+    var el = document.getElementById('historyCurriculum');
+    if (!el) return [];
+    try {
+      var d = JSON.parse(el.textContent);
+      return Array.isArray(d.modules) ? d.modules : [];
+    } catch (e) { return []; }
+  }
+
+  function progStoredData() {
+    var email = null;
+    try {
+      var sk = null;
+      for (var j = 0; j < sessionStorage.length; j++) { var kk = sessionStorage.key(j); if (kk && /_session_v1$/.test(kk)) { sk = kk; break; } }
+      var sess = sk ? JSON.parse(sessionStorage.getItem(sk) || 'null') : null;
+      if (sess && sess.email) email = sess.email;
+    } catch (e) { email = null; }
+    if (!email) {
+      try {
+        for (var q = 0; q < localStorage.length; q++) {
+          var lk = localStorage.key(q);
+          if (lk && /_session_v1:pinremember$/.test(lk)) { var sv = JSON.parse(localStorage.getItem(lk) || 'null'); if (sv && sv.email) { email = sv.email; break; } }
+        }
+      } catch (e) { /* ignore */ }
+    }
+    var keys = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && /_data_v1_/.test(k)) keys.push(k);
+    }
+    var pick = null;
+    if (email) pick = keys.filter(function (k) { return k.slice(k.indexOf('_data_v1_') + 9).split(':')[0] === email; })[0] || null;
+    if (!pick && keys.length === 1) pick = keys[0];
+    if (!pick) return null;
+    try { return JSON.parse(localStorage.getItem(pick) || 'null'); } catch (e) { return null; }
+  }
+
+  function progThreshold(score, total) {
+    return total <= 3 ? score * 3 >= total * 2 : score * 5 >= total * 4;
+  }
+
+  function progInfo(mods) {
+    var cur = progCurriculum();
+    var data = progStoredData();
+    var items = mods.map(function (m, idx) {
+      var id = cur[idx] ? cur[idx].id : null;
+      var x = { idx: idx, id: id, title: m.title, done: m.done, locked: m.locked, steps: 0, test: false, score: null, date: '', known: false };
+      if (data && id) {
+        x.known = true;
+        var sc = (data.modules && data.modules[id]) || { attempts: 0, best: 0 };
+        var total = sc.bestTotal || 3;
+        x.test = !!sc.attempts && progThreshold(sc.best || 0, total);
+        var prac = Array.isArray(data.portfolio) ? data.portfolio.filter(function (p) { return p && p.id === 'course-practice-' + id; })[0] : null;
+        var read = data.read && data.read[id];
+        x.steps = (read ? 1 : 0) + (prac ? 1 : 0) + (x.test ? 1 : 0);
+        x.done = !!(x.test && prac);
+        if (sc.attempts) x.score = Math.round((sc.best || 0) / total * 100);
+        var dates = [];
+        if (prac && prac.date) dates.push(prac.date);
+        if (Array.isArray(data.history)) data.history.forEach(function (h) { if (h && h.id === id && h.date && (h.kind === 'module' || !h.kind)) dates.push(h.date); });
+        dates.sort();
+        if (dates.length) x.date = progFmtDate(dates[dates.length - 1]);
+      }
+      return x;
+    });
+    var total = items.length;
+    var done = items.filter(function (x) { return x.done; }).length;
+    var known = items.some(function (x) { return x.known; });
+    var tests = items.filter(function (x) { return x.test; }).length;
+    var nextIdx = items.findIndex(function (x) { return !x.done && !x.locked; });
+    if (nextIdx === -1) nextIdx = items.findIndex(function (x) { return !x.done; });
+    return { items: items, total: total, done: done, left: total - done, tests: tests, known: known, pct: total ? Math.round(done / total * 100) : 0, nextIdx: nextIdx, allDone: total > 0 && done >= total };
+  }
+
+  function progCardHtml(info, ru) {
+    var nums =
+      '<div class="learn-prog-nums">' +
+        '<div class="learn-prog-num is-done"><b>' + info.done + '</b><span>' + esc(ru ? 'Пройдено' : 'Окулду') + '</span></div>' +
+        '<div class="learn-prog-num is-left"><b>' + info.left + '</b><span>' + esc(ru ? 'Осталось' : 'Калды') + '</span></div>' +
+        '<div class="learn-prog-num"><b>' + info.total + '</b><span>' + esc(ru ? 'Всего' : 'Бардыгы') + '</span></div>' +
+      '</div>';
+    var nextHtml;
+    if (info.allDone) {
+      nextHtml = '<button type="button" class="learn-prog-next is-finish" data-prog-cert="1">🎉 ' + esc(ru ? 'Курс завершён! Сертификат →' : 'Курс бүттү! Сертификат →') + '</button>';
+    } else if (info.nextIdx >= 0) {
+      var nx = info.items[info.nextIdx];
+      nextHtml = '<button type="button" class="learn-prog-next" data-prog-next="' + info.nextIdx + '">' +
+        '<span class="learn-prog-next-k">' + esc(ru ? 'Следующий урок' : 'Кийинки сабак') + '</span>' +
+        '<span class="learn-prog-next-t">' + esc('Модуль ' + (info.nextIdx + 1) + ' — ' + nx.title) + ' →</span></button>';
+    } else nextHtml = '';
+    var doneItems = info.items.filter(function (x) { return x.done; });
+    var listHtml = '<details class="learn-done-list"' + (progDoneListOpen ? ' open' : '') + '>' +
+      '<summary>' + esc((ru ? 'Пройденные уроки (' : 'Окулган сабактар (') + doneItems.length + ')') + '</summary>' +
+      (doneItems.length
+        ? '<ul>' + doneItems.map(function (x) {
+            var meta = [x.score != null ? ('тест ' + x.score + '%') : '', x.date].filter(Boolean).join(' · ');
+            return '<li><span class="learn-done-check" aria-hidden="true">✓</span><span class="learn-done-title">' + esc('Модуль ' + (x.idx + 1) + '. ' + x.title) + '</span>' + (meta ? '<span class="learn-done-meta">' + esc(meta) + '</span>' : '') + '</li>';
+          }).join('') + '</ul>'
+        : '<p class="learn-done-empty">' + esc(ru ? 'Пока нет пройденных уроков.' : 'Азырынча окулган сабак жок.') + '</p>') +
+      '</details>';
+    return '<div class="learn-prog-head"><strong>' + esc(ru ? 'Мой прогресс' : 'Менин прогрессим') + '</strong>' +
+        (info.known ? '<span class="learn-prog-tests">' + esc((ru ? 'Тесты: ' : 'Тесттер: ') + info.tests + ' / ' + info.total) + '</span>' : '') + '</div>' +
+      '<div class="learn-prog-main">' +
+        '<div class="learn-prog-ring" style="--pct:' + info.pct + '" role="img" aria-label="' + info.pct + '%"><span>' + info.pct + '%</span></div>' +
+        nums +
+      '</div>' +
+      '<div class="learn-prog-bar" aria-hidden="true"><i style="width:' + info.pct + '%"></i></div>' +
+      nextHtml + listHtml;
+  }
+
+  function progPathSub(x, isCur, duration, ru) {
+    var statusTxt, cls;
+    if (x.done) { statusTxt = ru ? '✓ Пройдено' : '✓ Окулду'; cls = 'is-done'; }
+    else if (isCur) { statusTxt = ru ? '▶ Сейчас' : '▶ Учурдагы'; cls = 'is-current'; }
+    else if (x.locked) { statusTxt = ru ? '🔒 Закрыт' : '🔒 Жабык'; cls = 'is-locked'; }
+    else { statusTxt = ru ? 'Осталось' : 'Калды'; cls = 'is-left'; }
+    var meta = x.done ? [x.score != null ? ('тест ' + x.score + '%') : '', x.date].filter(Boolean).join(' · ') : '';
+    return '<span class="learn-state-tag ' + cls + '">' + esc(statusTxt) + '</span>' +
+      (x.known ? '<span class="learn-mini-prog">' + x.steps + '/3</span>' : '') +
+      (meta ? '<span class="learn-done-extra">' + esc(meta) + '</span>' : '') +
+      (duration ? '<span class="learn-mins">' + esc(duration) + '</span>' : '');
+  }
+
+  function progToast(text) {
+    var old = document.querySelector('.learn-prog-toast');
+    if (old) old.remove();
+    var t = document.createElement('div');
+    t.className = 'learn-prog-toast';
+    t.setAttribute('role', 'status');
+    t.textContent = text;
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add('is-hide'); }, 3600);
+    setTimeout(function () { if (t.parentNode) t.remove(); }, 4100);
+  }
+
+  function progCheckToast(info) {
+    if (!info.total) return;
+    if (progPrevDone === null) { progPrevDone = info.done; return; }
+    if (info.done > progPrevDone) {
+      var ru = isRu();
+      progToast(info.allDone
+        ? (ru ? '✓ Урок пройден. Курс завершён!' : '✓ Сабак окулду. Курс бүттү!')
+        : (ru ? ('✓ Урок пройден. Осталось: ' + info.left) : ('✓ Сабак окулду. Калды: ' + info.left)));
+    }
+    progPrevDone = info.done;
+  }
+
+  function progLessonLine() {
+    var sec = document.getElementById('screen-lesson');
+    if (!sec || sec.hidden) return;
+    var mods = readModulesFromDom();
+    if (!mods.length) return;
+    var info = progInfo(mods);
+    var ru = isRu();
+    var badge = document.getElementById('lessonBadge');
+    var bm = badge ? badge.textContent.match(/(\d+)/) : null;
+    var curIdx = bm ? Math.max(0, parseInt(bm[1], 10) - 1) : 0;
+    var sig = info.done + '/' + info.total + '/' + curIdx + '/' + (ru ? 'ru' : 'ky');
+    var existing = sec.querySelector('.learn-lesson-prog');
+    if (existing && existing.getAttribute('data-prog-sig') === sig) return;
+    if (existing) existing.remove();
+    var txt = (ru ? 'Урок ' : 'Сабак ') + (curIdx + 1) + ' / ' + info.total + ' · ' + (ru ? 'пройдено ' : '') + info.pct + '%' + (ru ? '' : ' өттү');
+    var line = document.createElement('div');
+    line.className = 'learn-lesson-prog';
+    line.setAttribute('role', 'status');
+    line.setAttribute('data-prog-sig', sig);
+    line.innerHTML = '<span class="learn-lesson-prog-txt">' + esc(txt) + '</span>' +
+      '<span class="learn-lesson-prog-bar" aria-hidden="true"><i style="width:' + info.pct + '%"></i></span>' +
+      '<span class="learn-lesson-prog-left">' + esc(ru ? ('Осталось: ' + info.left) : ('Калды: ' + info.left)) + '</span>';
+    var top = sec.querySelector('.course-lesson-top');
+    if (top) sec.insertBefore(line, top);
+    else sec.insertBefore(line, sec.firstChild);
+  }
+
+  function progTick() {
+    var app = document.getElementById('app');
+    if (!app || app.hidden) return;
+    var mods = readModulesFromDom();
+    if (mods.length) progCheckToast(progInfo(mods));
+    progLessonLine();
+  }
+
   function renderCalmHome() {
     var app = document.getElementById('app');
     var homeSec = document.getElementById('screen-home');
@@ -213,6 +406,15 @@
       ? ('Пройдено ' + doneCnt + ' из ' + totalMods + ' уроков')
       : (doneCnt + ' / ' + totalMods + ' сабак өттү');
 
+    var pinfo = progInfo(mods);
+    if (pinfo.known) {
+      doneCnt = pinfo.done;
+      pct = pinfo.pct;
+      allDone = pinfo.allDone;
+      if (pinfo.nextIdx >= 0) { nextIdx = pinfo.nextIdx; nextMod = mods[pinfo.nextIdx]; }
+    }
+    progCheckToast(pinfo);
+
     var pathHtml = mods.map(function (m, idx) {
       var isCur = !allDone && idx === nextIdx;
       var isOpen = idx === openModuleIndex;
@@ -232,7 +434,7 @@
           '<span class="learn-path-badge" aria-hidden="true">' + badgeIcon + '</span>' +
           '<span class="learn-path-meta">' +
             '<span class="learn-path-title">' + esc(m.title) + '</span>' +
-            '<span class="learn-path-sub">' + esc(statusTxt + (m.duration ? (' · ' + m.duration) : '')) + '</span>' +
+            '<span class="learn-path-sub">' + progPathSub(pinfo.items[idx] || { done: m.done, locked: m.locked, known: false }, isCur, m.duration, ru) + '</span>' +
           '</span>' +
           '<span class="learn-path-chev" aria-hidden="true">▾</span>' +
         '</button>' +
@@ -267,8 +469,11 @@
     }
 
     var wasMoreOpen = !!(shell.querySelector('.learn-more-details') && shell.querySelector('.learn-more-details').open);
+    var prevDoneList = shell.querySelector('.learn-done-list');
+    if (prevDoneList) progDoneListOpen = prevDoneList.open;
 
-    shell.innerHTML =
+    var html =
+
       '<section class="hero learn-hero">' +
         '<div class="hero-copy">' +
           '<span class="hero-pill">' + esc(courseTitle) + '</span>' +
@@ -281,12 +486,8 @@
         (artSrc ? '<div class="hero-visual"><div class="hero-art-wrap" aria-hidden="true"><img class="hero-art-img" src="' + esc(artSrc) + '" alt="" width="150" height="150"></div></div>' : '') +
       '</section>' +
 
-      '<section class="card learn-progress-strip">' +
-        '<div class="learn-progress-top">' +
-          '<strong>' + esc(progressLabel) + '</strong>' +
-          '<span class="learn-progress-pct">' + pct + '%</span>' +
-        '</div>' +
-        '<div class="progress learn-progress-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<section class="card learn-progress-strip learn-prog-card" aria-label="' + esc(ru ? 'Прогресс' : 'Прогресс') + '">' +
+        progCardHtml(pinfo, ru) +
       '</section>' +
 
       '<section class="card learn-howto">' +
@@ -299,7 +500,7 @@
       '</section>' +
 
       '<section class="learn-path-wrap">' +
-        '<div class="learn-section-head"><h3>' + esc(ru ? 'План обучения' : 'Окуу жолу') + '</h3></div>' +
+        '<div class="learn-section-head"><h3>' + esc(ru ? 'План обучения' : 'Окуу жолу') + '</h3><span class="learn-path-count">' + doneCnt + ' / ' + totalMods + '</span></div>' +
         '<div class="learn-path">' + pathHtml + '</div>' +
       '</section>' +
 
@@ -319,6 +520,24 @@
           '</div>' +
         '</div>' +
       '</details>';
+
+    // Skip identical re-renders so buttons are not detached mid-click and open sections stay put.
+    if (shell.__progHtml !== html) {
+      shell.__progHtml = html;
+      shell.innerHTML = html;
+    } else {
+      progLessonLine();
+      return;
+    }
+    var detL = shell.querySelector('.learn-done-list');
+    if (detL) detL.addEventListener('toggle', function () { progDoneListOpen = detL.open; });
+    var pn = shell.querySelector('[data-prog-next]');
+    if (pn) pn.addEventListener('click', function () {
+      var t = mods[parseInt(pn.getAttribute('data-prog-next'), 10)];
+      if (t && t.button && !t.locked) t.button.click(); else clickNav('modules');
+    });
+    var pc = shell.querySelector('[data-prog-cert]');
+    if (pc) pc.addEventListener('click', function () { clickNav('certificate'); });
 
     var startBtn = shell.querySelector('#learnStartPrimary');
     if (startBtn) {
@@ -418,6 +637,18 @@
     syncActiveScreenClasses();
     organizeSidebar();
     renderCalmHome();
+    try { progTick(); } catch (e) { /* progress decoration is optional */ }
+    if (!window.__progPoll) {
+      window.__progPoll = setInterval(function () {
+        try {
+          var app = document.getElementById('app');
+          if (!app || app.hidden || document.hidden) return;
+          var homeSec = document.getElementById('screen-home');
+          if (homeSec && !homeSec.hidden) renderCalmHome();
+          progTick();
+        } catch (e) { /* optional */ }
+      }, 1500);
+    }
   }
 
   function scheduleEnhance() {
