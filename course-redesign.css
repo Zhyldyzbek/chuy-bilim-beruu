@@ -2715,3 +2715,7 @@ body.course-redesign[data-course-brand] .course-home-link {
     display: none !important;
   }
 }
+
+/* Logo/brand returns to the institute homepage */
+body.course-redesign a.brand-home-link { text-decoration: none; color: inherit; cursor: pointer; }
+body.course-redesign a.brand-home-link:hover .brand-label { text-decoration: underline; }

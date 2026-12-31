@@ -37,6 +37,12 @@
       }
     });
 
+    // 1b. Logo opens the institute homepage in the current language
+    var curLang = document.documentElement.lang === 'ru' ? 'ru' : 'ky';
+    document.querySelectorAll('a.brand-home-link').forEach(function (a) {
+      a.href = 'https://chyi-institut.github.io/?lang=' + curLang;
+    });
+
     // 2. Mark back-to-main-site links as primary violet pills
     document.querySelectorAll('.course-home-bar .course-home-link').forEach(function (a) {
       var href = a.getAttribute('href') || '';
@@ -103,6 +109,10 @@
     }
   }
 
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a.brand-home-link') : null;
+    if (a) a.href = 'https://chyi-institut.github.io/?lang=' + (document.documentElement.lang === 'ru' ? 'ru' : 'ky');
+  }, true);
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', enhancePresentation);
   } else {
