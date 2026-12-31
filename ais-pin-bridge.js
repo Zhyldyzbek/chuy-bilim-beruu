@@ -81,7 +81,7 @@
     "legacyOff": "ПИН-код менен гана кирүү",
     "legacyLabel": "ПИН, аты-жөнү же Email",
     "duplicate": "Бул ПИН-код менен мурун катталгансыз. Кайра катталбай, ПИН-код менен кириңиз.",
-    "legacyRemote": "Бул аккаунт мурунку сыр сөз менен түзүлгөн. Төмөнкү «Эски аккаунт» бөлүмүнөн мурунку логиниңиз жана сыр сөзүңүз менен кириңиз.",
+    "legacyRemote": "Бул ПИН менен каттоо табылган жок. «Катталуу» бөлүмүнөн бир жолу катталыңыз.",
     "locked": "Өтө көп жолу ката кирдиңиз. 15 мүнөттөн кийин кайра аракет кылыңыз."
   },
   "ru": {
@@ -98,7 +98,7 @@
     "legacyOff": "Войти только по ПИН-коду",
     "legacyLabel": "ПИН, имя или Email",
     "duplicate": "С этим ПИН-кодом вы уже зарегистрированы. Войдите по ПИН-коду.",
-    "legacyRemote": "Этот аккаунт создан с прежним паролем. Войдите через раздел «Старый аккаунт» ниже, используя прежний логин и пароль.",
+    "legacyRemote": "Регистрация с этим ПИН не найдена. Зарегистрируйтесь один раз в разделе «Регистрация».",
     "locked": "Слишком много неверных попыток. Попробуйте через 15 минут."
   }
 };
@@ -482,20 +482,7 @@ function isStrictKyrgyzPin(value) {
         if (loginPasswordField) {
           loginPasswordField.classList.add('pin-legacy-password');
         }
-        var legacy = document.createElement('button');
-        legacy.type = 'button';
-        legacy.id = 'pinLegacyToggle';
-        legacy.className = 'link-btn pin-legacy-toggle';
-        legacy.setAttribute('data-user-content', '');
-        legacy.setAttribute('aria-expanded', 'false');
-        simpleLogin.appendChild(legacy);
-        legacy.addEventListener('click', function () {
-          legacyLogin = !legacyLogin;
-          if ($('loginPass')) $('loginPass').value = '';
-          if ($('loginError')) $('loginError').textContent = '';
-          renderTextsAndQuickBox();
-          if ($('loginEmail')) $('loginEmail').focus();
-        });
+        // «Эски аккаунт» бөлүмү алынып салынды: кирүү ПИН-код менен гана.
       }
       if (regForm && !$('pinRegisterInfo')) {
         var regInfo = document.createElement('div');
