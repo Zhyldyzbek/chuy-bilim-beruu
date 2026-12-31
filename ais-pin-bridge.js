@@ -82,7 +82,9 @@
     "legacyLabel": "ПИН, аты-жөнү же Email",
     "duplicate": "Бул ПИН-код менен мурун катталгансыз. Кайра катталбай, ПИН-код менен кириңиз.",
     "legacyRemote": "Бул ПИН менен каттоо табылган жок. «Катталуу» бөлүмүнөн бир жолу катталыңыз.",
-    "locked": "Өтө көп жолу ката кирдиңиз. 15 мүнөттөн кийин кайра аракет кылыңыз."
+    "locked": "Өтө көп жолу ката кирдиңиз. 15 мүнөттөн кийин кайра аракет кылыңыз.",
+    "alreadyNote": "Сиз мурун катталгансыз — курс ачылды.",
+    "removed": "Бул каттоо администратор тарабынан жабылган. ЧОББИге кайрылыңыз."
   },
   "ru": {
     "pinLabel": "ПИН-код (14 цифр)",
@@ -99,7 +101,9 @@
     "legacyLabel": "ПИН, имя или Email",
     "duplicate": "С этим ПИН-кодом вы уже зарегистрированы. Войдите по ПИН-коду.",
     "legacyRemote": "Регистрация с этим ПИН не найдена. Зарегистрируйтесь один раз в разделе «Регистрация».",
-    "locked": "Слишком много неверных попыток. Попробуйте через 15 минут."
+    "locked": "Слишком много неверных попыток. Попробуйте через 15 минут.",
+    "alreadyNote": "Вы уже зарегистрированы — курс открыт.",
+    "removed": "Эта регистрация закрыта администратором. Обратитесь в ЧОИО."
   }
 };
   Object.assign(COPY.ky, SIMPLE_COPY.ky);
@@ -172,6 +176,139 @@ function isStrictKyrgyzPin(value) {
   global.CHYI_AIS_PIN = utilsApi;
 
   if (typeof document === 'undefined') return;
+
+  /* Админ мугалимди БИР ЖОЛУ (биринчи каттоодо) бекитет. Бекитилген ПИН башка курстарда
+     кайра уруксат күтпөйт. «Өчүрүлгөн» абалы тосот. Админ куралдары өзгөрбөйт. */
+  var pinApprovalMemo = {};
+  async function pinAliasGlobal(pin) {
+    var buf = await global.crypto.subtle.digest('SHA-256', new TextEncoder().encode('chyi-pin:' + pin));
+    var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    return 'p' + hex.slice(0, 24) + '@pin.chyi-institut.kg';
+  }
+  function cloudBaseGlobal() {
+    try {
+      var raw = typeof HISTORY_ADMIN_WEB_APP_URL === 'string' ? HISTORY_ADMIN_WEB_APP_URL : '';
+      if (!/^https:\/\/script\.google\.com\//.test(raw)) return '';
+      var u = new URL(raw);
+      return {base: u.origin + u.pathname, course: u.searchParams.get('course') || ''};
+    } catch (e) { return ''; }
+  }
+  var APPROVAL_COURSES = ['kyrgyz-tili', 'angliis-tili', 'orus-tili', 'taryh', 'adam-jana-koom', 'dinderdin-onuguu-taryhy',
+    'matematika', 'informatika', 'fizika', 'himiya', 'biologiya', 'geografiya', 'dene-tarbiya', 'surot-iskusstvo-tehnologiya',
+    'muzyka', 'askerge-cheiinki-dayardyk', 'bashtalgych-klass', 'bala-bakcha', 'inklyuzivdik-bilim-beruu', 'kitepkana', '12-zhyldyk-okuu'];
+  function readApprovalCache() {
+    try { return JSON.parse(localStorage.getItem('chyi_pin_approval_v1') || '{}') || {}; } catch (e) { return {}; }
+  }
+  function writeApprovalCache(alias, status) {
+    try { var c = readApprovalCache(); c[alias] = {status: status, at: Date.now()}; localStorage.setItem('chyi_pin_approval_v1', JSON.stringify(c)); } catch (e) {}
+  }
+  async function accessOnCourse(base, slug, email) {
+    try {
+      var resp = await global.fetch(base + '?course=' + encodeURIComponent(slug) + '&action=access&email=' + encodeURIComponent(email), {
+        cache: 'no-store', referrerPolicy: 'no-referrer', redirect: 'follow', signal: AbortSignal.timeout(12000)
+      });
+      if (!resp.ok) return '';
+      var d = await resp.json();
+      return d && d.ok === true ? String(d.access || '') : '';
+    } catch (e) { return ''; }
+  }
+  /* ПИН кайсы бир курста бекитилгенби: 'approved' | 'pending' | '' (белгисиз) */
+  async function sharedPinApproval(email, registration) {
+    email = String(email || '').trim().toLowerCase();
+    if (!email) return '';
+    var memo = pinApprovalMemo[email];
+    if (memo && Date.now() - memo.at < 20000) return memo.status;
+    var cloud = cloudBaseGlobal();
+    if (!cloud || typeof global.fetch !== 'function') return '';
+    var ids = [email];
+    var pin = '';
+    try {
+      var accts = typeof users === 'function' ? users() : {};
+      var rec = accts[email];
+      if (rec && rec.pin) pin = normalizePin(rec.pin);
+      if (!pin) {
+        var vals = Object.values(accts);
+        for (var i = 0; i < vals.length; i++) if (vals[i] && String(vals[i].email || '').toLowerCase() === email && vals[i].pin) { pin = normalizePin(vals[i].pin); break; }
+      }
+    } catch (e) {}
+    if (!pin) {
+      var typed = [];
+      ['regPin', 'loginEmail'].forEach(function (id) { var el = document.getElementById(id); if (el) typed.push(normalizePin(el.value)); });
+      try { var prof = JSON.parse(localStorage.getItem('chyi_teacher_profile_v1') || '{}'); typed.push(normalizePin(prof.pin)); } catch (e) {}
+      try { var auth = JSON.parse(localStorage.getItem('chyi_pin_auth_v1') || '{}'); typed.push(normalizePin(auth.pin)); } catch (e) {}
+      for (var t = 0; t < typed.length; t++) {
+        if (!isStrictKyrgyzPin(typed[t])) continue;
+        if (typed[t] === email || (await pinAliasGlobal(typed[t])) === email) { pin = typed[t]; break; }
+      }
+      if (!pin && typed.length) {
+        // Каттоо email менен болсо да, формадагы ПИН ошол адамдыкы.
+        for (var q = 0; q < typed.length; q++) if (isStrictKyrgyzPin(typed[q])) { pin = typed[q]; break; }
+      }
+    }
+    if (pin && isStrictKyrgyzPin(pin)) {
+      var alias = await pinAliasGlobal(pin);
+      if (ids.indexOf(alias) === -1) ids.push(alias);
+      if (ids.indexOf(pin) === -1) ids.push(pin);
+    }
+    var status = '';
+    // 1) pinlookup: сервер кайра жарыялангандан кийин бардык курстардагы абалды бир жооп менен берет.
+    if (pin) {
+      try {
+        var resp = await global.fetch(cloud.base + '?course=' + encodeURIComponent(cloud.course || 'taryh'), {
+          method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'pinlookup', pin: pin}),
+          cache: 'no-store', referrerPolicy: 'no-referrer', redirect: 'follow', signal: AbortSignal.timeout(15000)
+        });
+        var look = resp.ok ? await resp.json() : null;
+        if (look && look.ok === true && look.approval) status = look.approval === 'approved' ? 'approved' : (look.approval === 'pending' ? 'pending' : '');
+      } catch (e) {}
+    }
+    // 2) Болбосо ар бир курстун «Кирүү абалын» өзүнчө текшеребиз (азыркы жарыяланган сервер менен да иштейт).
+    if (status !== 'approved') {
+      var seenPending = status === 'pending';
+      var others = APPROVAL_COURSES.filter(function (c) { return c !== cloud.course; });
+      for (var b = 0; b < others.length && status !== 'approved'; b += 6) {
+        var batch = others.slice(b, b + 6);
+        var res = await Promise.all(batch.map(function (slug) {
+          return Promise.all(ids.map(function (id) { return accessOnCourse(cloud.base, slug, id); }));
+        }));
+        res.forEach(function (list) { list.forEach(function (a) {
+          if (a === 'approved') status = 'approved';
+          else if (a === 'pending') seenPending = true;
+        }); });
+      }
+      if (status !== 'approved' && seenPending) status = 'pending';
+    }
+    pinApprovalMemo[email] = {status: status, at: Date.now()};
+    if (pin && status) writeApprovalCache(await pinAliasGlobal(pin), status);
+    return status;
+  }
+  function relaxPending(res) {
+    return Object.assign({}, res, {access: 'approved', sharedApproval: true});
+  }
+  (function installSharedApproval() {
+    try {
+      if (typeof uiCopy === 'object' && uiCopy && uiCopy.accessPending) {
+        uiCopy.accessPending = ['Администрация уруксат бергенче күтүңүз. Уруксат бир жолу берилет, андан кийин бардык курстар ачылат.',
+          'Дождитесь разрешения администрации. Разрешение выдаётся один раз, после этого откроются все курсы.'];
+      }
+    } catch (e) {}
+    try {
+      if (typeof readRemoteAccess === 'function' && !readRemoteAccess.__chyiSharedApproval) {
+        var baseRead = readRemoteAccess;
+        var sharedRead = async function (email, registration) {
+          var res = await baseRead(email, registration);
+          if (!res || res.access === 'approved' || res.access === 'removed') return res;
+          if (res.access === 'pending' || res.access === 'unknown') {
+            var shared = await sharedPinApproval(email, registration);
+            if (shared === 'approved') return relaxPending(res);
+          }
+          return res;
+        };
+        sharedRead.__chyiSharedApproval = true;
+        try { readRemoteAccess = sharedRead; } catch (e) {}
+      }
+    } catch (e) {}
+  })();
 
   function boot() {
     if (typeof $ !== 'function' || typeof users !== 'function' || typeof saveUsers !== 'function') return;
@@ -636,6 +773,91 @@ function isStrictKyrgyzPin(value) {
       refreshCabinetLinks();
     }
 
+    /* Башка курста (анын ичинде башка сайттагы) ушул ПИН менен катталган профильди издейт.
+       Адегенде pinlookup (Apps Script кайра жарыялангандан кийин бардык курстарды карайт),
+       анан ушул сервердеги pinlogin, анан ар бир курстун alias + ПИН текшерүүсү. */
+    var ALL_CLOUD_COURSES = ['kyrgyz-tili', 'angliis-tili', 'orus-tili', 'taryh', 'adam-jana-koom', 'dinderdin-onuguu-taryhy',
+      'matematika', 'informatika', 'fizika', 'himiya', 'biologiya', 'geografiya', 'dene-tarbiya', 'surot-iskusstvo-tehnologiya',
+      'muzyka', 'askerge-cheiinki-dayardyk', 'bashtalgych-klass', 'bala-bakcha', 'inklyuzivdik-bilim-beruu', 'kitepkana', '12-zhyldyk-okuu'];
+
+    function cloudBaseUrl() {
+      try {
+        var raw = typeof HISTORY_ADMIN_WEB_APP_URL === 'string' ? HISTORY_ADMIN_WEB_APP_URL : '';
+        if (!/^https:\/\/script\.google\.com\//.test(raw)) return '';
+        var u = new URL(raw);
+        return u.origin + u.pathname;
+      } catch (e) { return ''; }
+    }
+    function cloudCourseSlug() {
+      try { return new URL(HISTORY_ADMIN_WEB_APP_URL).searchParams.get('course') || currentCourseId; } catch (e) { return currentCourseId; }
+    }
+    async function cloudCallCourse(slug, payload) {
+      var base = cloudBaseUrl();
+      if (!base) throw new Error('nocloud');
+      var resp = await global.fetch(base + '?course=' + encodeURIComponent(slug), {
+        method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(payload),
+        cache: 'no-store', referrerPolicy: 'no-referrer', redirect: 'follow', signal: AbortSignal.timeout(15000)
+      });
+      if (!resp.ok) throw new Error('transport');
+      return resp.json();
+    }
+    async function cloudHashVariants(pin, salt) {
+      var out = [];
+      if (typeof passwordHash === 'function') { try { out.push(await passwordHash(pin, salt)); } catch (e) {} }
+      try {
+        var enc = new TextEncoder();
+        var key = await global.crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']);
+        var bits = await global.crypto.subtle.deriveBits({name: 'PBKDF2', salt: enc.encode('chyi-course:' + salt), iterations: 120000, hash: 'SHA-256'}, key, 256);
+        out.push(Array.prototype.map.call(new Uint8Array(bits), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''));
+      } catch (e) {}
+      return out;
+    }
+    function profileOf(p) {
+      if (!p) return null;
+      var name = String(p.name || '').trim();
+      if (!name) return null;
+      return {name: name, school: String(p.school || '').trim()};
+    }
+    async function lookupPinElsewhere(pin) {
+      if (!cloudBaseUrl() || typeof global.fetch !== 'function') return null;
+      var here = cloudCourseSlug();
+      try {
+        var look = await cloudCallCourse(here, {action: 'pinlookup', pin: pin});
+        if (look && look.ok === true && look.result === 'ok') { var pr = profileOf(look.profile); if (pr) return pr; }
+      } catch (e) {}
+      try {
+        var linked = await cloudCallCourse(here, {action: 'pinlogin', pin: pin});
+        if (linked && linked.ok === true && linked.result === 'ok') { var pr2 = profileOf(linked.profile); if (pr2) return pr2; }
+      } catch (e) {}
+      var alias;
+      try { alias = await pinAlias(pin); } catch (e) { return null; }
+      var others = ALL_CLOUD_COURSES.filter(function (c) { return c !== here; });
+      var found = null;
+      for (var i = 0; i < others.length && !found; i += 5) {
+        var batch = others.slice(i, i + 5);
+        var results = await Promise.all(batch.map(async function (slug) {
+          try {
+            var s = await cloudCallCourse(slug, {action: 'salt', identifier: alias});
+            if (!s || !s.found || !s.salt) return null;
+            var hashes = await cloudHashVariants(pin, s.salt);
+            for (var h = 0; h < hashes.length; h++) {
+              var lg = await cloudCallCourse(slug, {action: 'login', email: s.email || alias, hash: hashes[h]});
+              if (lg && lg.ok === true && lg.result === 'ok') return profileOf(lg.profile);
+              if (lg && lg.result === 'locked') return null;
+            }
+          } catch (e) {}
+          return null;
+        }));
+        for (var j = 0; j < results.length; j++) if (results[j]) { found = results[j]; break; }
+      }
+      return found;
+    }
+
+    function noteAlreadyRegistered(errEl) {
+      try { if (typeof showToast === 'function') showToast(txt('alreadyNote')); } catch (e) {}
+      if (errEl) errEl.textContent = '';
+    }
+
     async function completeCourseSignIn(account, errEl) {
       if (typeof decideCourseAccess === 'function') {
         var access = await decideCourseAccess(account);
@@ -645,6 +867,7 @@ function isStrictKyrgyzPin(value) {
           if (access === 'removed') {
             try { sessionStorage.removeItem(KEYS.session); } catch (e) {}
           }
+          if (errEl && errEl.textContent === txt('pinChecking')) errEl.textContent = '';
           if (typeof showAccessNotice === 'function') showAccessNotice(block);
           else if (errEl) errEl.textContent = block;
           return false;
@@ -757,9 +980,15 @@ function isStrictKyrgyzPin(value) {
           })[0];
           if (duplicate) {
             var duplicateAccess = '';
-            try { duplicateAccess = await decideCourseAccess(duplicate); } catch (e) {}
+            try { duplicateAccess = typeof decideCourseAccess === 'function' ? await decideCourseAccess(duplicate) : ''; } catch (e) {}
             if (duplicateAccess !== 'removed') {
-              if (regErr) regErr.textContent = txt('duplicate');
+              // Мурун катталган: ката көрсөтпөй, киргизип, курсту ачабыз.
+              var dupName = $('regName') ? $('regName').value.trim() : '';
+              var dupSchool = $('regSchool') ? $('regSchool').value.trim() : '';
+              var dupAcc = users()[duplicate.email] || duplicate;
+              if (!dupAcc.pin) { dupAcc = Object.assign({}, dupAcc, {pin: cleanPin}); var allDup = users(); allDup[dupAcc.email] = dupAcc; saveUsers(allDup); }
+              writePortalProfile({name: dupAcc.name || dupName, pin: cleanPin, school: dupAcc.school || dupSchool, email: realEmail(dupAcc.email)});
+              if (await completeCourseSignIn(dupAcc, regErr)) noteAlreadyRegistered(regErr);
               return;
             }
             regKey = duplicate.email;
@@ -768,12 +997,25 @@ function isStrictKyrgyzPin(value) {
             var previousRemote = await global.crossDevice.loginWithPinRemote(cleanPin, '');
             if (previousRemote.result === 'ok') {
               writePortalProfile(previousRemote.account);
-              await completeCourseSignIn(previousRemote.account, regErr);
+              if (await completeCourseSignIn(previousRemote.account, regErr)) noteAlreadyRegistered(regErr);
               return;
             }
-            if (previousRemote.result === 'bad' || previousRemote.result === 'locked') {
-              if (regErr) regErr.textContent = txt(previousRemote.result === 'locked' ? 'locked' : 'duplicate');
+            if (previousRemote.result === 'locked') {
+              if (regErr) regErr.textContent = txt('locked');
               return;
+            }
+            if (previousRemote.result === 'bad') {
+              // Бул курста ПИН мурун катталган, бирок сыр сөз дал келген жок: аты-жөнү белгилүү болсо киргизебиз.
+              var badName = $('regName') ? $('regName').value.trim() : '';
+              var badSchool = $('regSchool') ? $('regSchool').value.trim() : '';
+              var badProf = readPortalProfile();
+              if (!badName && badProf.pin === cleanPin) { badName = badProf.name; badSchool = badSchool || badProf.school; }
+              if (!badName) { var elsewhereBad = await lookupPinElsewhere(cleanPin); if (elsewhereBad) { badName = elsewhereBad.name; badSchool = badSchool || elsewhereBad.school; } }
+              if (badName) {
+                await signInWithPortalProfile({name: badName, pin: cleanPin, school: badSchool, email: ''}, regErr);
+                if (getCurrentUser()) noteAlreadyRegistered(regErr);
+                return;
+              }
             }
           }
           $('regPass').value = cleanPin;
@@ -866,14 +1108,23 @@ function isStrictKyrgyzPin(value) {
               if (logErr) logErr.textContent = txt('locked');
               return;
             } else if (remote.result === 'bad' && !(prof.pin === pinId && prof.name)) {
-              if (logErr) logErr.textContent = txt('legacyRemote');
-              return;
+              // Башка курста катталган болушу мүмкүн: төмөндө издөө уланат.
             }
           }
 
           if (!found && pinId && prof.pin === pinId && prof.name) {
             await signInWithPortalProfile(prof, logErr);
             return;
+          }
+          if (!found && pinId) {
+            if (logErr) logErr.textContent = txt('pinChecking');
+            var elsewhere = await lookupPinElsewhere(pinId);
+            if (logErr) logErr.textContent = '';
+            if (elsewhere) {
+              await signInWithPortalProfile({name: elsewhere.name, pin: pinId, school: elsewhere.school, email: ''}, logErr);
+              if (getCurrentUser()) noteAlreadyRegistered(logErr);
+              return;
+            }
           }
           if (!found && pinId) {
             if (typeof tab === 'function') tab('register');

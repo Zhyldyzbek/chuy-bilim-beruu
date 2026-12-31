@@ -504,7 +504,7 @@ function doGet(e) {
   } catch (err) {
     // The health check still answers if the column cannot be prepared.
   }
-  return json({ok: true, service: 'taryh-admin', version: 5, course: ACTIVE_COURSE, accessGate: 1, resetGate: 1, registrationGate: 1, progressGate: 1, crossLogin: 1, pinLogin: 1});
+  return json({ok: true, service: 'taryh-admin', version: 5, course: ACTIVE_COURSE, accessGate: 1, resetGate: 1, registrationGate: 1, progressGate: 1, crossLogin: 1, pinLogin: 1, pinLookup: 1});
 }
 
 function onOpen() {
@@ -1581,7 +1581,7 @@ function rebuildInformatikaProgress() {
  *   - кирүү абалы (Каралууда / Уруксат берилди / Өчүрүлгөн) мурдагыдай «Катышуучулар» барагынан алынат.
  *  Иштер: salt, login, setcred, resetcred, putsnap (бардыгы POST, JSON).
  * ===================================================================== */
-const CROSS_ACTIONS = {salt: 1, login: 1, setcred: 1, resetcred: 1, putsnap: 1, linkpin: 1, pinlogin: 1};
+const CROSS_ACTIONS = {salt: 1, login: 1, setcred: 1, resetcred: 1, putsnap: 1, linkpin: 1, pinlogin: 1, pinlookup: 1};
 const SYNC_SHEET = 'Синхрондоо (тех.)';
 const SYNC_CHUNK = 40000;
 const SYNC_MAX_CHUNKS = 12;
@@ -1603,6 +1603,7 @@ function crossDispatch_(data) {
     if (action === 'salt') return json(crossSalt_(data));
     if (action === 'login') return json(crossLogin_(data));
     if (action === 'pinlogin') return json(crossPinLogin_(data));
+    if (action === 'pinlookup') return json(crossPinLookup_(data));
     const lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {
@@ -2023,12 +2024,69 @@ function crossLinkPin_(data) {
   props.setProperty(pinAccountKey_(email),JSON.stringify({digest:proofDigest,registration:String(cred.registration || '')}));
   return {ok:true,result:'ok'};
 }
+/**
+ * Бир жолу катталган ПИН каалаган курста: ушул курста табылбаса, башка курстардан издейт.
+ * Аты-жөнү жана мектеби гана кайтарылат (прогресс, сыр сөз эмес). Сайт ошол маалымат менен
+ * угуучуну ушул курска өзү жазат.
+ */
+function crossPinLookup_(data) {
+  var pin = String(data.pin || '').replace(/[\s-]+/g, '');
+  if (!isStrictKyrgyzPin(pin)) return {ok:false, error:'invalidPin'};
+  var found = findPinProfileAnywhere_(pin);
+  if (found) return {ok:true, result:'ok', profile:{name: found.name, school: found.school}, course: found.course, approval: found.approval};
+  return {ok:true, result:'none', approval:'none'};
+}
+
+/**
+ * Бардык курстардын таблицаларынан ушул ПИН менен катталган угуучуну издейт.
+ * approval: кайсы бир курста «Уруксат берилди» (же бош) болсо 'approved', болбосо 'pending'.
+ * Админ уруксатты бир жолу берет — ошол бир жолку уруксат бардык курстарга жарактуу.
+ */
+function findPinProfileAnywhere_(pin) {
+  var alias = pinCloudEmail_(pin);
+  var saved = {course: ACTIVE_COURSE, sheet: ACTIVE_SHEET_ID, modules: MODULES};
+  var found = null;
+  var approved = false;
+  var props = PropertiesService.getScriptProperties();
+  try {
+    var slugs = Object.keys(COURSE_SHEETS);
+    for (var i = 0; i < slugs.length; i++) {
+      var slug = slugs[i];
+      try {
+        useCourse({course: slug});
+        var mapped = props.getProperty('pinlink|' + slug + '|' + alias);
+        var email = mapped || alias;
+        var participant = crossParticipant_(email);
+        if (!participant && email !== alias) participant = crossParticipant_(alias);
+        if (!participant && email !== pin) participant = crossParticipant_(pin);
+        if (!participant || participant.access === 'removed') continue;
+        var name = String(participant.values[1] || '').trim();
+        if (!found && name) found = {name: name, school: String(participant.values[2] || '').trim(), course: slug};
+        if (participant.access === 'approved') approved = true;
+      } catch (err) {
+        // Бул курстун таблицасы ачылбаса, кийинкисин карайбыз.
+      }
+    }
+  } finally {
+    ACTIVE_COURSE = saved.course;
+    ACTIVE_SHEET_ID = saved.sheet;
+    MODULES = saved.modules;
+  }
+  if (!found) return null;
+  found.approval = approved ? 'approved' : 'pending';
+  return found;
+}
+
 function crossPinLogin_(data) {
   var pin = String(data.pin || '').replace(/[\s-]+/g, '');
   if (!isStrictKyrgyzPin(pin)) return {ok:false,error:'invalidPin'};
   var alias = pinCloudEmail_(pin);
   var mapped = PropertiesService.getScriptProperties().getProperty('pinlink|' + ACTIVE_COURSE + '|' + alias);
   var email = mapped || alias;
+  if (!mapped && !crossRead_(alias)) {
+    var elsewhere = findPinProfileAnywhere_(pin);
+    if (elsewhere) return {ok:true, result:'ok', pin:pin, crossCourse:1, profile:{email:alias, name:elsewhere.name, school:elsewhere.school, salt:'', registration:''}, approval:elsewhere.approval, snapshot:null};
+  }
   if (mapped) {
     var cred = crossRead_(email);
     var proof = pinProof_(pin);
