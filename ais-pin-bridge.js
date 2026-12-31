@@ -33,7 +33,7 @@
       pinHint: 'Расмий mugalim.edu.gov.kg сыр сөзү суралбайт.',
       loginIdentifier: 'ПИН (14 цифра), аты-жөнү же Email',
       loginPlaceholder: '20101199000123 же mugalim@mektep.kg',
-      loginPassHint: 'Эгер ПИН cabinet.html аркылуу же башка курстан сакталган болсо, сыр сөздү бош калтырса болот.',
+      loginPassHint: 'Эгер ПИН башка курстан сакталган болсо, сыр сөздү бош калтырса болот.',
       emailOptional: 'Электрондук почта (Email, милдеттүү эмес)',
       pinInvalid: 'ПИН (ИЖН) так 14 цифрадан турушу керек.',
       pinOrEmailNeeded: '14 орундуу ПИН номерин же электрондук почтаңызды киргизиңиз.',
@@ -43,7 +43,7 @@
       pinCheckError: 'ПИН текшерүү серверине кошулуу мүмкүн болгон жок.',
       pinRegisterHint: 'Бул ПИН азырынча каттала элек. Төмөндөгү форманы бир жолу толтуруп сактаңыз — ал бардык курстарда сакталат.',
       cabinetSyncLink: 'Менин курстарым (АИС профиль) →',
-      profileSyncHint: 'Бул ПИН жана профиль бардык 20 курста жана cabinet.html барагында бирдиктүү колдонулат.',
+      profileSyncHint: 'Бул ПИН жана профиль бардык курстарда бирдиктүү колдонулат.',
     },
     ru: {
       aisBannerTitle: 'Найден единый профиль АИС «Мугалим»',
@@ -52,7 +52,7 @@
       pinHint: 'Официальный пароль от mugalim.edu.gov.kg не запрашивается.',
       loginIdentifier: 'ПИН (14 цифр), ФИО или Email',
       loginPlaceholder: '20101199000123 или mugalim@mektep.kg',
-      loginPassHint: 'Если ПИН сохранён через cabinet.html или другой курс, поле пароля можно оставить пустым.',
+      loginPassHint: 'Если ПИН сохранён в другом курсе, поле пароля можно оставить пустым.',
       emailOptional: 'Электронная почта (Email, необязательно)',
       pinInvalid: 'ПИН (ИНН) должен состоять ровно из 14 цифр.',
       pinOrEmailNeeded: 'Укажите 14-значный ПИН или электронную почту.',
@@ -62,7 +62,7 @@
       pinCheckError: 'Не удалось связаться с сервером проверки ПИН.',
       pinRegisterHint: 'Этот ПИН ещё не зарегистрирован. Заполните форму один раз — профиль сохранится для всех курсов.',
       cabinetSyncLink: 'Мои курсы (профиль АИС) →',
-      profileSyncHint: 'Этот ПИН и профиль синхронизируются со всеми 20 курсами и страницей cabinet.html.',
+      profileSyncHint: 'Этот ПИН и профиль синхронизируются со всеми курсами.',
     },
   };
 
@@ -661,36 +661,8 @@ function isStrictKyrgyzPin(value) {
         if (profEmailField && profEmailField.parentNode === profileForm) {
           profileForm.insertBefore(profPinField, profEmailField);
         }
-        var cabLink = document.createElement('a');
-        cabLink.id = 'aisCabinetProfileLink';
-        cabLink.className = 'btn secondary smallbtn';
-        cabLink.setAttribute('data-user-content', '');
-        cabLink.style.alignSelf = 'flex-start';
-        var btnGroup = profileForm.querySelector('.btn-group');
-        if (btnGroup) btnGroup.appendChild(cabLink);
-        else profileForm.appendChild(cabLink);
       }
 
-      var homeBar = document.querySelector('#authGate .course-home-bar');
-      if (homeBar && !$('aisHomeCabinetLink')) {
-        var link = document.createElement('a');
-        link.id = 'aisHomeCabinetLink';
-        link.className = 'course-home-link';
-        link.setAttribute('data-user-content', '');
-        link.style.marginLeft = '16px';
-        homeBar.appendChild(link);
-      }
-
-      var certWrap = $('certificateWrap');
-      if (certWrap && !$('aisCertCabinetLink')) {
-        var cLink = document.createElement('a');
-        cLink.id = 'aisCertCabinetLink';
-        cLink.className = 'btn secondary smallbtn no-print';
-        cLink.setAttribute('data-user-content', '');
-        cLink.style.marginLeft = '8px';
-        var printBtn = $('certificatePrint');
-        if (printBtn && printBtn.parentNode) printBtn.parentNode.insertBefore(cLink, printBtn.nextSibling);
-      }
     }
 
     function refreshCabinetLinks() {

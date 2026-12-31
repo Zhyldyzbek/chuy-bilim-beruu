@@ -322,7 +322,7 @@ const readingTexts=[{"id": "color-text", "ky": {"title": "Бир түс, бир 
 const users=()=>getJson(localStorage,KEYS.users,{});const saveUsers=o=>localStorage.setItem(KEYS.users,JSON.stringify(o));const dataKey = account => KEYS.data + account.email + (account.registration ? ':' + account.registration : '');const defaultData=()=>({modules:{},history:[],settings:{dark:false,font:0,speed:'0.95'},updated:null});
 const showToast=s=>{const el=$('toast');el.textContent=s;el.hidden=false;clearTimeout(showToast._t);showToast._t=setTimeout(()=>el.hidden=true,3500)};
 function setTheme(isDark){document.body.classList.toggle('dark',!!isDark);$('authTheme').textContent=$('appTheme').textContent=isDark?'☀':'☾'}
-function tab(mode){let reg=mode==='register';$('loginForm').hidden=reg;$('registerForm').hidden=!reg;$('loginTab').setAttribute('aria-selected',String(!reg));$('registerTab').setAttribute('aria-selected',String(reg));$('authTitle').textContent=reg?'Жаңы мугалимди каттоо':'Жеке кабинетке кирүү';$('authIntro').textContent=reg?'Өзүңүз жөнүндө маалымат толтуруңуз. Каттоо ушул браузерде сакталат.':'Аты-жөнүңүз же электрондук почтаңыз жана сыр сөзүңүз менен кириңиз.';$('loginError').textContent='';$('regError').textContent='';$('loginTab').tabIndex=reg?-1:0;$('registerTab').tabIndex=reg?0:-1}
+function tab(mode){let reg=mode==='register';$('loginForm').hidden=reg;$('registerForm').hidden=!reg;$('loginTab').setAttribute('aria-selected',String(!reg));$('registerTab').setAttribute('aria-selected',String(reg));$('authTitle').textContent=reg?'Жаңы мугалимди каттоо':'Курска кирүү';$('authIntro').textContent=reg?'Өзүңүз жөнүндө маалымат толтуруңуз. Каттоо ушул браузерде сакталат.':'Аты-жөнүңүз же электрондук почтаңыз жана сыр сөзүңүз менен кириңиз.';$('loginError').textContent='';$('regError').textContent='';$('loginTab').tabIndex=reg?-1:0;$('registerTab').tabIndex=reg?0:-1}
 $('loginTab').onclick = () => tab('login');
 $('registerTab').onclick = () => tab('register');
 for (const id of ['loginTab', 'registerTab']) {
@@ -997,7 +997,7 @@ function go(id) {
     else button.removeAttribute('aria-current');
   });
   const subpages = {lesson:activeModule?.title || 'Сабак', reading:'Окуу көнүгүүсү', profile:'Менин профилим'};
-  const title = subpages[id] || navItems.find(item => item[0] === id)?.[2] || 'Жеке кабинет';
+  const title = subpages[id] || navItems.find(item => item[0] === id)?.[2] || 'Башкы бет';
   $('screenTitle').textContent = title;
   $('crumb').textContent = title.toUpperCase();
   if (id === 'home' || id === 'modules') renderModules();

@@ -98,16 +98,6 @@
       }
     });
 
-    // Ensure Cabinet link exists inside More list
-    var cabLink = listEl.querySelector('a.side-cab-link');
-    if (!cabLink) {
-      cabLink = document.createElement('a');
-      cabLink.className = 'nav-item nav-item-sub side-cab-link';
-      cabLink.href = 'https://chyi-institut.github.io/cabinet.html';
-      listEl.appendChild(cabLink);
-    }
-    cabLink.textContent = ru ? 'Личный кабинет →' : 'Жеке кабинет →';
-
     if (moreHasCurrent && !moreBox.open) moreBox.open = true;
   }
 
@@ -516,7 +506,6 @@
             '<button type="button" class="btn secondary smallbtn" data-learn-nav="assessment">' + esc(ru ? 'Итоговая оценка' : 'Жыйынтык баалоо') + '</button>' +
             '<button type="button" class="btn secondary smallbtn" data-learn-nav="profile">' + esc(ru ? 'Профиль' : 'Профиль') + '</button>' +
             '<button type="button" class="btn secondary smallbtn" data-learn-nav="settings">' + esc(ru ? 'Настройки' : 'Орнотуулар') + '</button>' +
-            '<a class="btn secondary smallbtn" href="https://chyi-institut.github.io/cabinet.html">' + esc(ru ? 'Личный кабинет' : 'Жеке кабинет') + '</a>' +
           '</div>' +
         '</div>' +
       '</details>';
