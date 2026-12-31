@@ -739,7 +739,7 @@ async function submitAuth(event, registering) {
       if (block) {
         if (access === 'unknown') queueUnknownRegistration(latest);
         if (access === 'removed') {
-          try { sessionStorage.removeItem(KEYS.session); } catch { /* The notice explains the block. */ }
+          try { sessionStorage.removeItem(KEYS.session); try { localStorage.removeItem(KEYS.session + ':pinremember'); localStorage.removeItem(KEYS.session + ':pinremember-generation'); } catch (e) { /* Storage may be unavailable. */ } } catch { /* The notice explains the block. */ }
         }
         throw Error(block);
       }
@@ -851,7 +851,11 @@ function openApp(account, serverProgress, startRevision = 0) {
   dirty = false;
   if (!serverMode) {
     try {
+      localStorage.removeItem('chyi_pin_logged_out_v1');
+    } catch { /* Storage may be unavailable. */ }
+    try {
       sessionStorage.setItem(KEYS.session, JSON.stringify({email:account.email, epoch:account.sessionEpoch ?? ''}));
+      try { sessionStorage.setItem(KEYS.session + ':pinremember-generation', localStorage.getItem('chyi_pin_logout_generation_v1') || ''); localStorage.setItem(KEYS.session + ':pinremember', JSON.stringify({email:account.email, epoch:account.sessionEpoch ?? ''})); localStorage.setItem(KEYS.session + ':pinremember-generation', localStorage.getItem('chyi_pin_logout_generation_v1') || ''); } catch { /* Session storage still works. */ }
     } catch { /* This page session can continue. */ }
   }
   $('loginForm').reset();
@@ -886,8 +890,17 @@ async function logout() {
     }
     if (serverMode) await request('logout', 'POST', {email:user.email});
     else {
-      try { sessionStorage.removeItem(KEYS.session); } catch { /* This page session can close. */ }
+      try { sessionStorage.removeItem(KEYS.session); try { localStorage.removeItem(KEYS.session + ':pinremember'); localStorage.removeItem(KEYS.session + ':pinremember-generation'); } catch (e) { /* Storage may be unavailable. */ } } catch { /* This page session can close. */ }
     }
+    try {
+      localStorage.setItem('chyi_pin_logged_out_v1', '1');
+      localStorage.setItem('chyi_pin_logout_generation_v1', String(Date.now()) + '-' + Math.random().toString(36).slice(2));
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && (k.endsWith(':pinremember') || k.endsWith(':pinremember-generation') || k.endsWith(':pincache'))) localStorage.removeItem(k);
+      }
+      localStorage.removeItem('chyi_pin_auth_v1');
+    } catch { /* Storage may be unavailable. */ }
     stopVoice();
     user = progressData = activeModule = moduleState = readingState = null;
     dirty = false;
@@ -915,7 +928,7 @@ async function recheckCourseAccess() {
   if (access === 'approved' || access === 'unavailable') return;
   const key = courseAccessBlock(access) || 'accessPending';
   if (access === 'removed') {
-    try { sessionStorage.removeItem(KEYS.session); } catch { /* logout clears it too */ }
+    try { sessionStorage.removeItem(KEYS.session); try { localStorage.removeItem(KEYS.session + ':pinremember'); localStorage.removeItem(KEYS.session + ':pinremember-generation'); } catch (e) { /* Storage may be unavailable. */ } } catch { /* logout clears it too */ }
   }
   await logout();
   if (!user) showAccessNotice(key);
@@ -1221,7 +1234,16 @@ async function restoreSession() {
   const authButtons = document.querySelectorAll('.auth-form [type=submit]');
   let saved = '';
   if (!serverMode) {
-    try { saved = sessionStorage.getItem(KEYS.session) || ''; } catch { saved = ''; }
+    try {
+      saved = sessionStorage.getItem(KEYS.session) || localStorage.getItem(KEYS.session + ':pinremember') || '';
+      const rememberedGeneration = (sessionStorage.getItem(KEYS.session) ? sessionStorage.getItem(KEYS.session + ':pinremember-generation') : null) ?? localStorage.getItem(KEYS.session + ':pinremember-generation');
+      const currentGeneration = localStorage.getItem('chyi_pin_logout_generation_v1') || '';
+      if (saved && ((rememberedGeneration !== null && rememberedGeneration !== currentGeneration) || localStorage.getItem('chyi_pin_logged_out_v1') === '1')) {
+        sessionStorage.removeItem(KEYS.session);
+        localStorage.removeItem(KEYS.session + ':pinremember');
+        saved = '';
+      }
+    } catch { saved = ''; }
     if (!saved) return;
   }
   authPending = true;
@@ -1235,7 +1257,7 @@ async function restoreSession() {
       const accounts = users();
       const account = session?.email && Object.hasOwn(accounts, session.email) && accounts[session.email];
       if (!(account && session.epoch === (account.sessionEpoch ?? ''))) {
-        sessionStorage.removeItem(KEYS.session);
+        sessionStorage.removeItem(KEYS.session); try { localStorage.removeItem(KEYS.session + ':pinremember'); localStorage.removeItem(KEYS.session + ':pinremember-generation'); } catch (e) { /* Storage may be unavailable. */ }
         return;
       }
       const access = await decideCourseAccess(account);
@@ -1244,7 +1266,7 @@ async function restoreSession() {
         try { window.historyActivity?.session('visit'); } catch { /* The activity log is optional. */ }
       } else {
         if (access === 'removed') {
-          try { sessionStorage.removeItem(KEYS.session); } catch { /* The notice explains the block. */ }
+          try { sessionStorage.removeItem(KEYS.session); try { localStorage.removeItem(KEYS.session + ':pinremember'); localStorage.removeItem(KEYS.session + ':pinremember-generation'); } catch (e) { /* Storage may be unavailable. */ } } catch { /* The notice explains the block. */ }
         } else if (access === 'unknown') queueUnknownRegistration(account);
         showAccessNotice(courseAccessBlock(access));
       }

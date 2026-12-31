@@ -66,9 +66,66 @@
     },
   };
 
+  var SIMPLE_COPY = {
+  "ky": {
+    "pinLabel": "ПИН-код (14 цифра)",
+    "pinHint": "Логин жана сыр сөз — сиздин ПИН-кодуңуз. Ошол эле түзмөктө кийинки жолу өзү ачылат.",
+    "loginIdentifier": "ПИН-код (14 цифра)",
+    "loginPlaceholder": "14 цифралуу ПИН-код",
+    "loginPassHint": "Мурун койгон сыр сөзүңүздү же ПИН-кодуңузду киргизиңиз.",
+    "pinInvalid": "ПИН туура эмес: 14 цифра, 1 же 2 менен башталат, андан кийин туулган күнүңүз (ККААЖЖЖЖ). ПИН-кодду документиңизден текшерип жазыңыз.",
+    "pinInfo": "Логин жана сыр сөз — сиздин ПИН-кодуңуз.",
+    "loginSimple": "14 цифралуу ПИН-кодуңузду гана жазыңыз. Бул түзмөктө сиз эсте сакталасыз.",
+    "regSimple": "Бир жолу катталыңыз. Логин жана сыр сөз — сиздин ПИН-кодуңуз.",
+    "legacyOn": "Эски аккаунт: Email, аты-жөнү же мурунку сыр сөз менен кирүү",
+    "legacyOff": "ПИН-код менен гана кирүү",
+    "legacyLabel": "ПИН, аты-жөнү же Email",
+    "duplicate": "Бул ПИН-код менен мурун катталгансыз. Кайра катталбай, ПИН-код менен кириңиз.",
+    "legacyRemote": "Бул аккаунт мурунку сыр сөз менен түзүлгөн. Төмөнкү «Эски аккаунт» бөлүмүнөн мурунку логиниңиз жана сыр сөзүңүз менен кириңиз.",
+    "locked": "Өтө көп жолу ката кирдиңиз. 15 мүнөттөн кийин кайра аракет кылыңыз."
+  },
+  "ru": {
+    "pinLabel": "ПИН-код (14 цифр)",
+    "pinHint": "Логин и пароль — ваш ПИН-код. На этом устройстве в следующий раз вход откроется автоматически.",
+    "loginIdentifier": "ПИН-код (14 цифр)",
+    "loginPlaceholder": "14-значный ПИН-код",
+    "loginPassHint": "Введите прежний пароль или ваш ПИН-код.",
+    "pinInvalid": "Неверный ПИН: 14 цифр, начинается с 1 или 2, затем дата рождения (ДДММГГГГ). Проверьте ПИН-код по документу.",
+    "pinInfo": "Логин и пароль — ваш ПИН-код.",
+    "loginSimple": "Введите только 14-значный ПИН-код. Это устройство запомнит вас.",
+    "regSimple": "Зарегистрируйтесь один раз. Логин и пароль — ваш ПИН-код.",
+    "legacyOn": "Старый аккаунт: вход по Email, имени или прежнему паролю",
+    "legacyOff": "Войти только по ПИН-коду",
+    "legacyLabel": "ПИН, имя или Email",
+    "duplicate": "С этим ПИН-кодом вы уже зарегистрированы. Войдите по ПИН-коду.",
+    "legacyRemote": "Этот аккаунт создан с прежним паролем. Войдите через раздел «Старый аккаунт» ниже, используя прежний логин и пароль.",
+    "locked": "Слишком много неверных попыток. Попробуйте через 15 минут."
+  }
+};
+  Object.assign(COPY.ky, SIMPLE_COPY.ky);
+  Object.assign(COPY.ru, SIMPLE_COPY.ru);
+
   function normalizePin(value) {
     return String(value || '').replace(/[\s-]+/g, '').trim();
   }
+
+function isStrictKyrgyzPin(value) {
+  var p = String(value == null ? '' : value).replace(/[\s-]+/g, '');
+  if (!/^[12][0-9]{13}$/.test(p)) return false;
+  var day = Number(p.slice(1, 3)), month = Number(p.slice(3, 5)), year = Number(p.slice(5, 9));
+  if (year < 1940 || year > new Date().getFullYear() - 16 || month < 1 || month > 12 || day < 1) return false;
+  var leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  var days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  if (day > days || p.slice(9) === '00000') return false;
+  var asc = true, desc = true, same = true;
+  for (var i = 1; i < p.length; i++) {
+    var a = Number(p.charAt(i - 1)), b = Number(p.charAt(i));
+    if (b !== (a + 1) % 10) asc = false;
+    if (b !== (a + 9) % 10) desc = false;
+    if (b !== a) same = false;
+  }
+  return !(asc || desc || same);
+}
 
   function isValidPin(value) {
     return /^\d{14}$/.test(normalizePin(value));
@@ -104,6 +161,7 @@
     COURSE_ID_MAP: COURSE_ID_MAP,
     normalizePin: normalizePin,
     isValidPin: isValidPin,
+    isStrictPin: isStrictKyrgyzPin,
     maskPin: maskPin,
     encodeHashObj: encodeHashObj,
     decodeHashObj: decodeHashObj,
@@ -132,6 +190,8 @@
     var txt = function (key) {
       return (COPY[lang()] && COPY[lang()][key]) || COPY.ky[key] || '';
     };
+    var legacyLogin = false;
+    var incomingProfileOnLoad = false;
     var currentFile = String((global.location && global.location.pathname) || '').split('/').pop();
     var currentCourseId = COURSE_ID_MAP[currentFile] || '';
 
@@ -158,10 +218,29 @@
       };
     }
 
+    function realEmail(value) {
+      var e = String(value || '').trim();
+      return e.indexOf('@') >= 0 && !/@pin\.chyi-institut\.kg$/i.test(e) ? e : '';
+    }
+    async function pinAlias(pin) {
+      var buf = await global.crypto.subtle.digest('SHA-256', new TextEncoder().encode('chyi-pin:' + pin));
+      var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      return 'p' + hex.slice(0, 24) + '@pin.chyi-institut.kg';
+    }
+    function accountPin(account) {
+      if (!account) return '';
+      var stored = account.email && users()[account.email];
+      return normalizePin((stored && stored.pin) || (isValidPin(account.email) ? account.email : '') || account.pin || '');
+    }
     function writePortalProfile(incoming) {
       var prev = readPortalProfile();
+      var incomingPin = normalizePin(incoming.pin);
+      if ((incomingPin && prev.pin && incomingPin !== prev.pin) ||
+          (!incomingPin && incoming.email && prev.email && incoming.name && incoming.name !== prev.name)) {
+        prev = {name:'', pin:'', district:'', school:'', subject:'', email:''};
+      }
       var nextPin = normalizePin(incoming.pin) || prev.pin;
-      var inEmail = String(incoming.email || '').trim();
+      var inEmail = realEmail(incoming.email);
       var cleanEmail = (inEmail && inEmail.indexOf('@') >= 0) ? inEmail : prev.email;
       localStorage.setItem(PROFILE_KEY, JSON.stringify({
         name: String(incoming.name || prev.name || '').trim(),
@@ -391,6 +470,58 @@
         }
       }
 
+      var simpleLogin = $('loginForm');
+      if (simpleLogin && !$('pinLoginInfo')) {
+        var info = document.createElement('div');
+        info.id = 'pinLoginInfo';
+        info.className = 'pin-auth-info';
+        info.setAttribute('data-user-content', '');
+        simpleLogin.insertBefore(info, simpleLogin.firstChild);
+
+        var loginPasswordField = $('loginPass') && $('loginPass').closest('.field');
+        if (loginPasswordField) {
+          loginPasswordField.classList.add('pin-legacy-password');
+        }
+        var legacy = document.createElement('button');
+        legacy.type = 'button';
+        legacy.id = 'pinLegacyToggle';
+        legacy.className = 'link-btn pin-legacy-toggle';
+        legacy.setAttribute('data-user-content', '');
+        legacy.setAttribute('aria-expanded', 'false');
+        simpleLogin.appendChild(legacy);
+        legacy.addEventListener('click', function () {
+          legacyLogin = !legacyLogin;
+          if ($('loginPass')) $('loginPass').value = '';
+          if ($('loginError')) $('loginError').textContent = '';
+          renderTextsAndQuickBox();
+          if ($('loginEmail')) $('loginEmail').focus();
+        });
+      }
+      if (regForm && !$('pinRegisterInfo')) {
+        var regInfo = document.createElement('div');
+        regInfo.id = 'pinRegisterInfo';
+        regInfo.className = 'pin-auth-info';
+        regInfo.setAttribute('data-user-content', '');
+        ['regPass', 'regConfirm'].forEach(function (id) {
+          var input = $(id);
+          if (!input) return;
+          input.required = false;
+          input.removeAttribute('required');
+          input.removeAttribute('minlength');
+          var field = input.closest('.field');
+          if (field) {
+            field.classList.add('pin-register-hidden');
+            field.hidden = true;
+            if (!regInfo.parentNode) regForm.insertBefore(regInfo, field);
+          }
+        });
+        if (!regInfo.parentNode) regForm.insertBefore(regInfo, $('regError') || null);
+        if ($('regPin')) {
+          $('regPin').required = true;
+          $('regPin').setAttribute('autocomplete', 'username');
+        }
+      }
+
       var profileForm = $('profileForm');
       var profileEmail = $('profileEmail');
       if (profileForm && profileEmail && !$('profilePinField')) {
@@ -449,6 +580,14 @@
       });
     }
 
+    function rememberedLogin(prof) {
+      try {
+        var last = localStorage.getItem('chyi_pin_last_v1');
+        if (last) return last;
+      } catch (e) {}
+      return prof.pin || '';
+    }
+
     function renderTextsAndQuickBox() {
       document.querySelectorAll('[data-ais-t]').forEach(function (el) {
         el.textContent = txt(el.getAttribute('data-ais-t'));
@@ -457,12 +596,35 @@
       if (loginEmail) loginEmail.placeholder = txt('loginPlaceholder');
       var passHint = $('aisLoginPassHint');
       if (passHint) passHint.textContent = txt('loginPassHint');
+      if (loginEmail) {
+        loginEmail.setAttribute('inputmode', legacyLogin ? 'text' : 'numeric');
+        loginEmail.setAttribute('autocomplete', 'username');
+        loginEmail.placeholder = legacyLogin ? (lang() === 'ru' ? 'ПИН, имя или Email' : 'ПИН, аты-жөнү же Email') : txt('loginPlaceholder');
+        var loginLabel = loginEmail.closest('.field');
+        var loginLabelText = loginLabel && loginLabel.querySelector('[data-ais-t="loginIdentifier"]');
+        if (loginLabelText && legacyLogin) loginLabelText.textContent = txt('legacyLabel');
+      }
+      var legacyPassword = document.querySelector('#loginForm .pin-legacy-password');
+      if (legacyPassword) legacyPassword.hidden = !legacyLogin;
+      ['pinLoginInfo', 'pinRegisterInfo'].forEach(function (id) {
+        if ($(id)) $(id).textContent = txt('pinInfo');
+      });
+      if ($('pinLegacyToggle')) {
+        $('pinLegacyToggle').textContent = txt(legacyLogin ? 'legacyOff' : 'legacyOn');
+        $('pinLegacyToggle').setAttribute('aria-expanded', String(legacyLogin));
+      }
+      if ($('authIntro')) {
+        $('authIntro').setAttribute('data-user-content', '');
+        $('authIntro').textContent = txt($('registerForm') && !$('registerForm').hidden ? 'regSimple' : 'loginSimple');
+      }
 
       var prof = readPortalProfile();
       var box = $('aisQuickBox');
       if (box) {
         var hasPin = isValidPin(prof.pin);
-        if (prof.name && (hasPin || prof.email)) {
+        var signedOutHere = false;
+        try { signedOutHere = localStorage.getItem('chyi_pin_logged_out_v1') === '1'; } catch (e) {}
+        if (prof.name && (hasPin || prof.email) && (!signedOutHere || incomingProfileOnLoad)) {
           box.hidden = false;
           $('aisQuickKicker').textContent = txt('aisBannerTitle');
           $('aisQuickName').textContent = prof.name;
@@ -473,12 +635,16 @@
         }
       }
 
-      if ($('regName') && !$('regName').value && prof.name) $('regName').value = prof.name;
-      if ($('regPin') && !$('regPin').value && prof.pin) $('regPin').value = prof.pin;
-      if ($('regSchool') && !$('regSchool').value && prof.school) $('regSchool').value = prof.school;
-      if ($('regEmail') && !$('regEmail').value && prof.email) $('regEmail').value = prof.email;
-      if ($('loginEmail') && !$('loginEmail').value && (prof.pin || prof.email)) {
-        $('loginEmail').value = prof.pin || prof.email;
+      var loggedOut = false;
+      try { loggedOut = localStorage.getItem('chyi_pin_logged_out_v1') === '1'; } catch (e) {}
+      if (!loggedOut) {
+        if ($('regName') && !$('regName').value && prof.name) $('regName').value = prof.name;
+        if ($('regPin') && !$('regPin').value && prof.pin) $('regPin').value = prof.pin;
+        if ($('regSchool') && !$('regSchool').value && prof.school) $('regSchool').value = prof.school;
+        if ($('regEmail') && !$('regEmail').value && prof.email) $('regEmail').value = prof.email;
+      }
+      if ($('loginEmail') && !$('loginEmail').value && rememberedLogin(prof)) {
+        $('loginEmail').value = rememberedLogin(prof);
       }
       refreshCabinetLinks();
     }
@@ -504,6 +670,10 @@
 
     async function signInWithPortalProfile(prof, errEl) {
       var cleanPin = normalizePin(prof.pin);
+      if (cleanPin && !isStrictKyrgyzPin(cleanPin)) {
+        if (errEl) errEl.textContent = txt('pinInvalid');
+        return false;
+      }
       if (cleanPin) {
         if (errEl) errEl.textContent = txt('pinChecking');
         try {
@@ -524,9 +694,12 @@
       var accounts = users();
       var key = (prof.email && prof.email.indexOf('@') >= 0) ? prof.email.toLowerCase() : cleanPin;
       var account = findAccountByIdentifier(accounts, cleanPin || prof.email);
+      if (!account && cleanPin) {
+        key = (prof.email && realEmail(prof.email)) ? key : await pinAlias(cleanPin);
+      }
       if (!account) {
         var salt = typeof randomSalt === 'function' ? randomSalt() : String(Date.now());
-        var hash = typeof passwordHash === 'function' ? await passwordHash(salt + '|' + key, salt) : '';
+        var hash = typeof passwordHash === 'function' ? await passwordHash(cleanPin || (salt + '|' + key), salt) : '';
         account = {
           email: key,
           pin: cleanPin,
@@ -555,6 +728,8 @@
     var prevSubmitAuth = typeof global.submitAuth === 'function' ? global.submitAuth : (typeof submitAuth === 'function' ? submitAuth : null);
     if (prevSubmitAuth) {
       var wrappedSubmitAuth = async function (event, registering) {
+        event.preventDefault();
+        event = {preventDefault: function () {}, currentTarget: document.getElementById(registering ? 'registerForm' : 'loginForm')};
         if (registering) {
           event.preventDefault();
           var regErr = $('regError');
@@ -562,13 +737,8 @@
           var rawPin = $('regPin') ? $('regPin').value.trim() : '';
           var cleanPin = normalizePin(rawPin);
           var rawEmail = $('regEmail') ? $('regEmail').value.trim() : '';
-          if (rawPin && !isValidPin(cleanPin)) {
+          if (!isStrictKyrgyzPin(cleanPin)) {
             if (regErr) regErr.textContent = txt('pinInvalid');
-            if ($('regPin')) $('regPin').focus();
-            return;
-          }
-          if (!isValidPin(cleanPin) && !rawEmail) {
-            if (regErr) regErr.textContent = txt('pinOrEmailNeeded');
             if ($('regPin')) $('regPin').focus();
             return;
           }
@@ -594,21 +764,54 @@
               return;
             }
           }
-          var regKey = rawEmail ? rawEmail.toLowerCase() : cleanPin;
+          var regKey = rawEmail ? rawEmail.toLowerCase() : await pinAlias(cleanPin);
+          var duplicate = Object.values(users()).filter(function (a) {
+            return a && normalizePin(a.pin) === cleanPin;
+          })[0];
+          if (duplicate) {
+            var duplicateAccess = '';
+            try { duplicateAccess = await decideCourseAccess(duplicate); } catch (e) {}
+            if (duplicateAccess !== 'removed') {
+              if (regErr) regErr.textContent = txt('duplicate');
+              return;
+            }
+            regKey = duplicate.email;
+          }
+          if (!rawEmail && global.crossDevice && global.crossDevice.loginWithPinRemote) {
+            var previousRemote = await global.crossDevice.loginWithPinRemote(cleanPin, '');
+            if (previousRemote.result === 'ok') {
+              writePortalProfile(previousRemote.account);
+              await completeCourseSignIn(previousRemote.account, regErr);
+              return;
+            }
+            if (previousRemote.result === 'bad' || previousRemote.result === 'locked') {
+              if (regErr) regErr.textContent = txt(previousRemote.result === 'locked' ? 'locked' : 'duplicate');
+              return;
+            }
+          }
+          $('regPass').value = cleanPin;
+          $('regConfirm').value = cleanPin;
           var origRegVal = rawEmail;
           var savedName = $('regName') ? $('regName').value.trim() : '';
           var savedSchool = $('regSchool') ? $('regSchool').value.trim() : '';
           if (regErr) regErr.textContent = '';
           if ($('regEmail')) $('regEmail').value = regKey;
+          var beforeRegistration = users()[regKey];
           try {
             await prevSubmitAuth(event, true);
             var accs = users();
-            if (accs[regKey]) {
+            if (accs[regKey] && (!beforeRegistration ||
+                (getCurrentUser() && getCurrentUser().email === regKey) ||
+                JSON.stringify(beforeRegistration) !== JSON.stringify(accs[regKey]))) {
               accs[regKey].pin = cleanPin;
               accs[regKey].aisLinked = Boolean(cleanPin);
               saveUsers(accs);
               var curU = getCurrentUser();
-              if (curU && curU.email === regKey) curU.pin = cleanPin;
+              if (curU && curU.email === regKey) {
+                curU.pin = cleanPin;
+                rememberTeacher(accs[regKey]);
+              }
+              linkRememberedPin(accs[regKey]);
               writePortalProfile({ name: accs[regKey].name || savedName, pin: cleanPin, school: accs[regKey].school || savedSchool, email: origRegVal });
             }
           } finally {
@@ -617,57 +820,113 @@
           return;
         }
 
-        // Login flow
+        // Login flow: the PIN is both the login and the password.
         event.preventDefault();
         var logErr = $('loginError');
         if (logErr) logErr.textContent = '';
         var rawLogin = $('loginEmail') ? $('loginEmail').value.trim() : '';
-        var pass = $('loginPass') ? $('loginPass').value : '';
-        var pinId = isValidPin(rawLogin) ? normalizePin(rawLogin) : '';
+        var pass = legacyLogin && $('loginPass') ? $('loginPass').value : '';
+        var normalizedLogin = normalizePin(rawLogin);
+        var numericLogin = /^[0-9]+$/.test(normalizedLogin);
+        var pinId = isStrictKyrgyzPin(rawLogin) ? normalizedLogin : '';
         var prof = readPortalProfile();
 
-        if (pinId) {
-          try {
-            var loginCheck = await verifyPinRemote(pinId);
-            if (!loginCheck.allowed) {
-              if (logErr) logErr.textContent = txt('pinNotAllowed');
+        if ((!legacyLogin || numericLogin) && !pinId) {
+          if (logErr) logErr.textContent = txt('pinInvalid');
+          if ($('loginEmail')) $('loginEmail').focus();
+          return;
+        }
+
+        if (pinId || legacyLogin) {
+          var accounts = users();
+          var found = findAccountByIdentifier(accounts, pinId || rawLogin);
+          if (!found && pinId) {
+            try {
+              var alias = await pinAlias(pinId);
+              if (Object.prototype.hasOwnProperty.call(accounts, alias)) found = accounts[alias];
+            } catch (e) {}
+          }
+          var storedPin = found ? normalizePin(found.pin || (isValidPin(found.email) ? found.email : '')) : '';
+          var usePin = Boolean((pinId && (!pass || normalizePin(pass) === pinId)) ||
+            (storedPin && isStrictKyrgyzPin(storedPin) && pass && normalizePin(pass) === storedPin));
+
+          if (pinId) {
+            try {
+              var loginCheck = await verifyPinRemote(pinId);
+              if (!loginCheck.allowed) {
+                if (logErr) logErr.textContent = txt('pinNotAllowed');
+                return;
+              }
+            } catch (e) {
+              if (logErr) logErr.textContent = txt('pinCheckError');
               return;
             }
-          } catch (e) {
-            if (logErr) logErr.textContent = txt('pinCheckError');
-            return;
           }
-          var accounts = users();
-          var found = findAccountByIdentifier(accounts, pinId);
-          if (!found && prof.pin === pinId && prof.name) {
+
+          if (!found && pinId && usePin && global.crossDevice && global.crossDevice.loginWithPinRemote) {
+            var button = $('loginForm').querySelector('[type=submit]');
+            if (button) button.disabled = true;
+            if (logErr) logErr.textContent = txt('pinChecking');
+            var remote;
+            try {
+              remote = await global.crossDevice.loginWithPinRemote(pinId, prof.pin === pinId ? realEmail(prof.email) : '');
+            } finally {
+              if (button) button.disabled = false;
+            }
+            if (logErr) logErr.textContent = '';
+            if (remote.result === 'ok') found = remote.account;
+            else if (remote.result === 'locked') {
+              if (logErr) logErr.textContent = txt('locked');
+              return;
+            } else if (remote.result === 'bad' && !(prof.pin === pinId && prof.name)) {
+              if (logErr) logErr.textContent = txt('legacyRemote');
+              return;
+            }
+          }
+
+          if (!found && pinId && prof.pin === pinId && prof.name) {
             await signInWithPortalProfile(prof, logErr);
             return;
           }
-          if (!found) {
+          if (!found && pinId) {
             if (typeof tab === 'function') tab('register');
             if ($('regPin')) $('regPin').value = pinId;
             if ($('regError')) $('regError').textContent = txt('pinRegisterHint');
             if ($('regName')) $('regName').focus();
             return;
           }
-          if (!pass && found.aisLinked) {
-            await completeCourseSignIn(found, logErr);
+          if (found && (usePin || (pinId && !pass))) {
+            var ok = await completeCourseSignIn(found, logErr);
+            if (ok) {
+              var current = users()[found.email] || found;
+              writePortalProfile({name:current.name, pin:normalizePin(current.pin) || pinId, school:current.school, email:realEmail(current.email)});
+              rememberTeacher(current);
+              linkRememberedPin(current);
+            }
             return;
           }
-          var origLoginVal = rawLogin;
-          if ($('loginEmail')) $('loginEmail').value = found.email;
-          try {
-            await prevSubmitAuth(event, false);
-          } finally {
-            if (!getCurrentUser() && $('loginEmail')) $('loginEmail').value = origLoginVal;
+          if (found && pinId) {
+            if ($('loginEmail')) $('loginEmail').value = found.email;
+            try {
+              await prevSubmitAuth(event, false);
+            } finally {
+              if (!getCurrentUser() && $('loginEmail')) $('loginEmail').value = rawLogin;
+            }
+            if (getCurrentUser()) {
+              writePortalProfile(getCurrentUser());
+              rememberTeacher(users()[getCurrentUser().email] || getCurrentUser());
+            }
+            return;
           }
-          return;
         }
 
-        // Standard email/name login
+        // Legacy email/name login with the original password.
         await prevSubmitAuth(event, false);
         var activeU = getCurrentUser();
-        if (activeU) writePortalProfile(activeU);
+        if (activeU) {
+          writePortalProfile(activeU);
+          rememberTeacher(users()[activeU.email] || activeU);
+        }
       };
 
       try { submitAuth = wrappedSubmitAuth; } catch (e) {}
@@ -690,6 +949,34 @@
       global.renderUser = wrappedRenderUser;
     }
 
+    function rememberTeacher(account) {
+      if (!account) return;
+      try {
+        var stored = users()[account.email] || account;
+        var pin = normalizePin(stored.pin || (isValidPin(stored.email) ? stored.email : ''));
+        var previous = readJsonKey('chyi_pin_auth_v1', null);
+        var same = previous && ((pin && previous.pin === pin) || (previous.account && previous.account === stored.email));
+        if (previous && !same) {
+          // Switching teachers must not restore another teacher's course session.
+          for (var i = localStorage.length - 1; i >= 0; i--) {
+            var k = localStorage.key(i);
+            if (k && k.endsWith(':pinremember') && k !== KEYS.session + ':pinremember') localStorage.removeItem(k);
+          }
+        }
+        localStorage.setItem('chyi_pin_auth_v1', JSON.stringify({
+          active:true, pin:pin, name:stored.name || '', school:stored.school || '',
+          email:realEmail(stored.email), account:stored.email || ''
+        }));
+        if (pin) localStorage.setItem('chyi_pin_last_v1', pin);
+      } catch (e) {}
+    }
+
+    function linkRememberedPin(account) {
+      if (!account || !global.crossDevice || !global.crossDevice.linkPin) return;
+      setTimeout(function () { global.crossDevice.linkPin(users()[account.email] || account); }, 1200);
+      setTimeout(function () { if (getCurrentUser() && getCurrentUser().email === account.email) global.crossDevice.linkPin(users()[account.email] || account); }, 6500);
+    }
+
     // Hook openApp & saveData for portal sync + profile render
     if (typeof openApp === 'function') {
       var baseOpenApp = openApp;
@@ -698,7 +985,9 @@
         var curU = getCurrentUser();
         if (curU) {
           var prof = readPortalProfile();
-          if (!curU.pin && prof.pin) curU.pin = prof.pin;
+          if (!curU.pin && prof.pin && ((prof.email && prof.email.toLowerCase() === String(curU.email || '').toLowerCase()))) curU.pin = prof.pin;
+          rememberTeacher(users()[curU.email] || curU);
+          linkRememberedPin(users()[curU.email] || curU);
           if (typeof renderUser === 'function') renderUser();
           syncProgressToPortal();
           renderTextsAndQuickBox();
@@ -730,7 +1019,8 @@
         var rawPin = pinEl ? pinEl.value.trim() : '';
         var cleanPin = normalizePin(rawPin);
         var msgEl = $('profileMessage');
-        if (rawPin && !isValidPin(cleanPin)) {
+        if (rawPin && (!isValidPin(cleanPin) ||
+            (!isStrictKyrgyzPin(cleanPin) && cleanPin !== normalizePin((getCurrentUser() || {}).pin)))) {
           if (msgEl) msgEl.textContent = txt('pinInvalid');
           if (pinEl) pinEl.focus();
           return;
@@ -757,6 +1047,8 @@
             saveUsers(accounts);
           }
           curU.pin = cleanPin;
+          rememberTeacher(accounts[curU.email] || curU);
+          linkRememberedPin(accounts[curU.email] || curU);
           writePortalProfile({
             name: curU.name,
             pin: cleanPin,
@@ -800,7 +1092,12 @@
       refreshCabinetLinks();
     }
 
+    incomingProfileOnLoad = String((global.location && global.location.hash) || '').indexOf('ais=') >= 0;
     consumeIncomingAisHash();
+    if (incomingProfileOnLoad) {
+      var incomingProfile = readPortalProfile();
+      try { if (incomingProfile.pin) localStorage.setItem('chyi_pin_last_v1', incomingProfile.pin); } catch (e) {}
+    }
     injectStyles();
     ensureUiStructure();
     renderTextsAndQuickBox();
@@ -814,15 +1111,76 @@
       });
     }
 
+    if (typeof tab === 'function') {
+      var baseTab = tab;
+      tab = function () {
+        var result = baseTab.apply(this, arguments);
+        renderTextsAndQuickBox();
+        return result;
+      };
+    }
+
     document.addEventListener('history:language', function () {
       renderTextsAndQuickBox();
       decorateActiveScreen();
     });
     document.addEventListener('history:screen', decorateActiveScreen);
     document.addEventListener('history:logout', function () {
+      incomingProfileOnLoad = false;
+      legacyLogin = false;
+      ['regName','regPin','regSchool','regEmail','regPass','regConfirm','loginPass'].forEach(function (id) {
+        if ($(id)) $(id).value = '';
+      });
       setTimeout(renderTextsAndQuickBox, 0);
     });
-    if (getCurrentUser()) decorateActiveScreen();
+    if (getCurrentUser()) {
+      rememberTeacher(users()[getCurrentUser().email] || getCurrentUser());
+      decorateActiveScreen();
+    } else {
+      void autoEnterRemembered();
+    }
+
+    async function autoEnterRemembered() {
+      var savedAuth = readJsonKey('chyi_pin_auth_v1', null);
+      var prof = incomingProfileOnLoad ? readPortalProfile() : savedAuth;
+      if (!prof || !prof.name || !isStrictKyrgyzPin(prof.pin)) return;
+      if (!incomingProfileOnLoad) {
+        try { if (localStorage.getItem('chyi_pin_logged_out_v1') === '1') return; } catch (e) { return; }
+        if (!savedAuth || !savedAuth.active) return;
+      }
+      // A saved course session is restored by the course itself, including its access checks.
+      try {
+        if (sessionStorage.getItem(KEYS.session) || localStorage.getItem(KEYS.session + ':pinremember')) return;
+      } catch (e) {}
+      if (typeof authPending !== 'undefined' && authPending) return;
+
+      var pin = normalizePin(prof.pin);
+      var account = findAccountByIdentifier(users(), pin);
+      if (!account) {
+        var alias = await pinAlias(pin);
+        account = users()[alias] || null;
+      }
+      if (account) {
+        var entered = await completeCourseSignIn(account, $('loginError'));
+        if (entered) writePortalProfile(account);
+        return;
+      }
+      // Don't display a removed/pending account as a new automatic session.
+      if (global.crossDevice && global.crossDevice.loginWithPinRemote) {
+        var remote = await global.crossDevice.loginWithPinRemote(pin, realEmail(prof.email));
+        if (getCurrentUser()) return;
+        if (remote.result === 'ok') {
+          if (await completeCourseSignIn(remote.account, $('loginError'))) writePortalProfile(remote.account);
+          return;
+        }
+        if (remote.result === 'locked') return;
+      }
+      if (!getCurrentUser()) {
+        var checkLoggedOut = false;
+        try { checkLoggedOut = localStorage.getItem('chyi_pin_logged_out_v1') === '1'; } catch(e) {}
+        if (!checkLoggedOut || incomingProfileOnLoad) await signInWithPortalProfile(Object.assign({}, prof), $('loginError'));
+      }
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

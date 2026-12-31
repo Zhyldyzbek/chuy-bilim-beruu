@@ -433,12 +433,16 @@ function doPost(e) {
       return json({ok: false, error: 'missing'});
     }
     const email = String(data.email).trim().toLowerCase();
+    if (data.pin && !isStrictKyrgyzPin(data.pin)) return json({ok: false, error: 'invalidPin'});
     const name = String(data.name || '').trim();
     const school = String(data.school || '').trim();
     const sheet = SpreadsheetApp.openById(ACTIVE_SHEET_ID).getSheetByName(PARTICIPANTS);
     ensureAccessColumn(sheet);
     ensureResetColumn(sheet);
     const participant = findParticipant(sheet, email);
+    if ((!participant || data.action === 'reregister') && /^[0-9]+$/.test(email) && !isStrictKyrgyzPin(email)) {
+      return json({ok: false, error: 'invalidPin'});
+    }
     const registration = registrationDigest(data.registration);
     if (data.action === 'reregister') {
       const renewed = renewParticipant(sheet, participant, email, name, school, registration);
@@ -500,7 +504,7 @@ function doGet(e) {
   } catch (err) {
     // The health check still answers if the column cannot be prepared.
   }
-  return json({ok: true, service: 'taryh-admin', version: 5, course: ACTIVE_COURSE, accessGate: 1, resetGate: 1, registrationGate: 1, progressGate: 1, crossLogin: 1});
+  return json({ok: true, service: 'taryh-admin', version: 5, course: ACTIVE_COURSE, accessGate: 1, resetGate: 1, registrationGate: 1, progressGate: 1, crossLogin: 1, pinLogin: 1});
 }
 
 function onOpen() {
@@ -1577,7 +1581,7 @@ function rebuildInformatikaProgress() {
  *   - кирүү абалы (Каралууда / Уруксат берилди / Өчүрүлгөн) мурдагыдай «Катышуучулар» барагынан алынат.
  *  Иштер: salt, login, setcred, resetcred, putsnap (бардыгы POST, JSON).
  * ===================================================================== */
-const CROSS_ACTIONS = {salt: 1, login: 1, setcred: 1, resetcred: 1, putsnap: 1};
+const CROSS_ACTIONS = {salt: 1, login: 1, setcred: 1, resetcred: 1, putsnap: 1, linkpin: 1, pinlogin: 1};
 const SYNC_SHEET = 'Синхрондоо (тех.)';
 const SYNC_CHUNK = 40000;
 const SYNC_MAX_CHUNKS = 12;
@@ -1598,10 +1602,12 @@ function crossDispatch_(data) {
     const action = data.action;
     if (action === 'salt') return json(crossSalt_(data));
     if (action === 'login') return json(crossLogin_(data));
+    if (action === 'pinlogin') return json(crossPinLogin_(data));
     const lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {
       if (action === 'setcred') return json(crossSetCred_(data));
+      if (action === 'linkpin') return json(crossLinkPin_(data));
       if (action === 'resetcred') return json(crossResetCred_(data));
       if (action === 'putsnap') return json(crossPutSnap_(data));
     } finally {
@@ -1704,7 +1710,7 @@ function crossLogin_(data) {
   if (crossLocked_(email)) return {ok: true, result: 'locked'};
   const cred = crossRead_(email);
   if (!cred) return {ok: true, result: 'none'};
-  if (crossDigest_(data.hash) !== cred.digest) {
+  if (!pinAuthenticated_(email, data.hash, cred)) {
     crossFail_(email);
     return {ok: true, result: 'bad'};
   }
@@ -1717,6 +1723,7 @@ function crossLogin_(data) {
 /** Сайт өз аккаунтун серверге бир жолу жазат (же сыр сөз алмашканда жаңылайт). */
 function crossSetCred_(data) {
   const email = crossEmail_(data.email);
+  if (data.pin && !isStrictKyrgyzPin(data.pin)) return {ok: false, error: 'invalidPin'};
   const registration = data.registration ? String(data.registration) : '';
   const prev = data.prev ? String(data.prev) : '';
   if (!email || !crossHex_(data.salt, 32) || !crossHex_(data.hash, 64) ||
@@ -1730,6 +1737,7 @@ function crossSetCred_(data) {
   const digest = crossDigest_(data.hash);
   const cred = crossRead_(email);
   if (cred && cred.digest === digest) return {ok: true, result: 'same'};
+  if (cred && pinAuthenticated_(email, data.hash, cred)) return {ok: true, result: 'same'};
   if (cred) {
     const knowsPrevious = !!prev && crossDigest_(prev) === cred.digest;
     const newRegistration = !!registration && cred.registration !== registration;
@@ -1801,7 +1809,7 @@ function crossPutSnap_(data) {
   if (crossLocked_(email)) return {ok: true, result: 'locked'};
   const cred = crossRead_(email);
   if (!cred) return {ok: true, result: 'none'};
-  if (crossDigest_(data.hash) !== cred.digest) {
+  if (!pinAuthenticated_(email, data.hash, cred)) {
     crossFail_(email);
     return {ok: true, result: 'bad'};
   }
@@ -1937,4 +1945,98 @@ function checkAllCourses() {
   });
   Logger.log(report.join('\n'));
   return report;
+}
+
+
+
+/* Формат КР ПИН текшерилет; мамлекеттик реестр менен салыштырылбайт. */
+function isStrictKyrgyzPin(value) {
+  var p = String(value == null ? '' : value).replace(/[\s-]+/g, '');
+  if (!/^[12][0-9]{13}$/.test(p)) return false;
+  var day = Number(p.slice(1, 3)), month = Number(p.slice(3, 5)), year = Number(p.slice(5, 9));
+  if (year < 1940 || year > new Date().getFullYear() - 16 || month < 1 || month > 12 || day < 1) return false;
+  var leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  var days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  if (day > days || p.slice(9) === '00000') return false;
+  var asc = true, desc = true, same = true;
+  for (var i = 1; i < p.length; i++) {
+    var a = Number(p.charAt(i - 1)), b = Number(p.charAt(i));
+    if (b !== (a + 1) % 10) asc = false;
+    if (b !== (a + 9) % 10) desc = false;
+    if (b !== a) same = false;
+  }
+  return !(asc || desc || same);
+}
+
+function pinHex_(text) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8)
+    .map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
+}
+function pinCloudEmail_(pin) {
+  return 'p' + pinHex_('chyi-pin:' + pin).slice(0, 24) + '@pin.chyi-institut.kg';
+}
+function pinProof_(pin) {
+  return pinHex_('chyi-pin-login:' + ACTIVE_COURSE + ':' + pin);
+}
+function pinAccountKey_(email) {
+  return 'pinaccount|' + ACTIVE_COURSE + '|' + email;
+}
+function pinAuthenticated_(email, hash, cred) {
+  if (!cred) return false;
+  if (crossDigest_(hash) === cred.digest) return true;
+  try {
+    var raw = PropertiesService.getScriptProperties().getProperty(pinAccountKey_(email));
+    if (!raw) return false;
+    var link = JSON.parse(raw);
+    return link.registration === String(cred.registration || '') && link.digest === crossDigest_(hash);
+  } catch (e) { return false; }
+}
+function crossLinkPin_(data) {
+  var email = crossEmail_(data.email);
+  var pin = String(data.pin || '').replace(/[\s-]+/g, '');
+  if (!isStrictKyrgyzPin(pin)) return {ok:false, error:'invalidPin'};
+  if (!email || !crossHex_(data.hash,64)) return {ok:false, error:'missing'};
+  if (crossLocked_(email)) return {ok:true,result:'locked'};
+  var cred = crossRead_(email);
+  if (!cred) return {ok:true,result:'none'};
+  if (!pinAuthenticated_(email,data.hash,cred)) {
+    crossFail_(email);
+    return {ok:true,result:'bad'};
+  }
+  var participant = crossParticipant_(email);
+  if (!participant || participant.access === 'removed' || participant.registration !== registrationDigest(cred.registration)) return {ok:true,result:'none'};
+  var props = PropertiesService.getScriptProperties();
+  var alias = pinCloudEmail_(pin);
+  var key = 'pinlink|' + ACTIVE_COURSE + '|' + alias;
+  var raw = props.getProperty(key);
+  if (raw && raw !== email) {
+    var previous = crossParticipant_(raw);
+    if (previous && previous.access !== 'removed') return {ok:true,result:'conflict'};
+  }
+  var existingRaw = props.getProperty(pinAccountKey_(email));
+  var proofDigest = crossDigest_(pinProof_(pin));
+  if (existingRaw) {
+    var existing = JSON.parse(existingRaw);
+    if (existing.registration === String(cred.registration || '') && existing.digest !== proofDigest) return {ok:true,result:'conflict'};
+  }
+  props.setProperty(key,email);
+  props.setProperty(pinAccountKey_(email),JSON.stringify({digest:proofDigest,registration:String(cred.registration || '')}));
+  return {ok:true,result:'ok'};
+}
+function crossPinLogin_(data) {
+  var pin = String(data.pin || '').replace(/[\s-]+/g, '');
+  if (!isStrictKyrgyzPin(pin)) return {ok:false,error:'invalidPin'};
+  var alias = pinCloudEmail_(pin);
+  var mapped = PropertiesService.getScriptProperties().getProperty('pinlink|' + ACTIVE_COURSE + '|' + alias);
+  var email = mapped || alias;
+  if (mapped) {
+    var cred = crossRead_(email);
+    var proof = pinProof_(pin);
+    if (!cred || !pinAuthenticated_(email,proof,cred)) return {ok:true,result:'none'};
+    if (crossLocked_(email)) return {ok:true,result:'locked'};
+    var participant = crossParticipant_(email);
+    if (!participant || participant.registration !== registrationDigest(cred.registration)) return {ok:true,result:'none'};
+    return {ok:true,result:'ok',pin:pin,hash:proof,profile:crossProfile_(email,participant,cred),snapshot:crossReadSnap_(email)};
+  }
+  return {ok:true,result:'none'};
 }

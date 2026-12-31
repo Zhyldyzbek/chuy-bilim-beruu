@@ -2719,3 +2719,43 @@ body.course-redesign[data-course-brand] .course-home-link {
 /* Logo/brand returns to the institute homepage */
 body.course-redesign a.brand-home-link { text-decoration: none; color: inherit; cursor: pointer; }
 body.course-redesign a.brand-home-link:hover .brand-label { text-decoration: underline; }
+
+
+/* Simple PIN login */
+body.course-redesign .pin-auth-info {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff4c7;
+  color: #3b2888;
+  border: 1px solid #f1df91;
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 700;
+}
+body.course-redesign.dark .pin-auth-info,
+body.course-redesign .dark .pin-auth-info {
+  background: #493e22;
+  color: #fff4c7;
+  border-color: #756333;
+}
+body.course-redesign #authGate .pin-legacy-password[hidden],
+body.course-redesign #authGate .pin-register-hidden {
+  display: none !important;
+}
+body.course-redesign #authGate #loginForm .pin-legacy-toggle {
+  align-self: center;
+  background: transparent;
+  border: 0;
+  color: #3b2888;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  padding: 6px 0;
+  white-space: normal;
+}
+body.course-redesign.dark #authGate #loginForm .pin-legacy-toggle {
+  color: #e4dcff;
+}

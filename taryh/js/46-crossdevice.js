@@ -23,6 +23,7 @@
 
   // ---------- Сервер колдойбу? ----------
   let capability = null;
+  let pinSupported = false;
   let capabilityAt = 0;
   function supported() {
     const stale = capability && Date.now() - capabilityAt > 60000;
@@ -35,6 +36,7 @@
         const response = await fetch(url, {cache: 'no-store', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(10000)});
         const data = await response.json();
         const ok = !!data && data.crossLogin === 1;
+        pinSupported = !!data && data.pinLogin === 1;
         if (ok) capabilityAt = Date.now() + 3600000; // иштесе бир саатка эстеп калат
         return ok;
       } catch {
@@ -395,8 +397,83 @@
     if (user) void ensureCredential(users()[user.email] || user).then(() => refreshFromServer());
   }, 2500);
 
+  async function pinDigestHex(text) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(n => n.toString(16).padStart(2, '0')).join('');
+  }
+  async function pinAlias(pin) {
+    return 'p' + (await pinDigestHex('chyi-pin:' + pin)).slice(0, 24) + '@pin.chyi-institut.kg';
+  }
+
+  const linkingPins = new Set();
+  async function linkPin(account) {
+    try {
+      if (!account || !account.email) return;
+      const stored = users()[account.email] || account;
+      const pin = String(stored.pin || account.pin || '');
+      if (!window.CHYI_AIS_PIN || !window.CHYI_AIS_PIN.isStrictPin(pin)) return;
+      if (!(await supported()) || !pinSupported) return;
+      const record = records()[stored.email];
+      if (!record || !record.ok || record.hash !== stored.hash) return;
+      if (record.linkedPin === pin) return;
+      if (linkingPins.has(stored.email)) return;
+      linkingPins.add(stored.email);
+      try {
+        const response = await call({action:'linkpin', email:stored.email, hash:stored.hash, pin});
+        if (response.result === 'ok') setRecord(stored.email, {...records()[stored.email], linkedPin:pin});
+      } finally { linkingPins.delete(stored.email); }
+    } catch { /* Кадимки синхрондоо уланат. */ }
+  }
+
+  async function loginWithPinRemote(pin, extraEmail) {
+    if (!(await supported())) return {result:'none'};
+    try {
+      const alias = await pinAlias(pin);
+      let response = await remoteLoginByIdentifier(alias, pin);
+      let exists = response.result !== 'none';
+      if (response.result === 'ok') {
+        const account = await adoptRemoteAccount(response);
+        account.pin = pin;
+        account.aisLinked = true;
+        const all = users(); all[account.email] = account; saveUsers(all);
+        return {result:'ok', account};
+      }
+      if (response.result === 'locked') return response;
+      if (pinSupported) {
+        const linked = await call({action:'pinlogin', pin});
+        if (linked.result === 'ok') {
+          const previous = users()[linked.profile.email];
+          const account = previous || await adoptRemoteAccount(linked);
+          account.pin = pin;
+          account.aisLinked = true;
+          const all = users(); all[account.email] = account; saveUsers(all);
+          return {result:'ok', account};
+        }
+        if (linked.result === 'locked') return linked;
+      }
+      if (extraEmail && extraEmail.includes('@') && extraEmail !== alias) {
+        response = await remoteLoginByIdentifier(extraEmail, pin);
+        exists = exists || response.result !== 'none';
+        if (response.result === 'ok') {
+          const account = await adoptRemoteAccount(response);
+          account.pin = pin;
+          account.aisLinked = true;
+          const all = users(); all[account.email] = account; saveUsers(all);
+          return {result:'ok', account};
+        }
+        if (response.result === 'locked') return response;
+      }
+      return {result: exists ? 'bad' : 'none'};
+    } catch {
+      return {result:'offline'};
+    }
+  }
+
   // ---------- Сыр сөздү калыбына келтирүү (50-account-recovery.js чакырат) ----------
   window.crossDevice = {
+    pinAlias,
+    loginWithPinRemote,
+    linkPin,
     /** Бул түзмөктө аккаунт жок, бирок админ «Уруксат» койгон: жаңы сыр сөздү серверге жазып, жергиликтүү аккаунт түзөт. */
     async resetWithoutLocal(emailValue, password) {
       const email = normalizeEmail(emailValue);
