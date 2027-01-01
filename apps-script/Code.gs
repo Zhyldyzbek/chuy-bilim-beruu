@@ -654,7 +654,7 @@ function upsertParticipant(sheet, participant, email, name, school, data) {
   const updated = data.updated ? new Date(data.updated) : now;
   const record = [registered, name, school, email, completed, average, practices, updated];
   if (!participant) {
-    sheet.appendRow(record.concat(STATUS_PENDING));
+    sheet.appendRow(record.concat(STATUS_APPROVED));
   } else {
     if (!name) record[1] = participant.values[1];
     if (!school) record[2] = participant.values[2];
@@ -708,10 +708,10 @@ function renewParticipant(sheet, participant, email, name, school, registration)
   if (!existingHeader) header.setValue(REGISTRATION_HEADER);
   const now = new Date();
   sheet.getRange(participant.row, 1, 1, REGISTRATION_COLUMN).setValues([
-    [now, sheetText(name), sheetText(school), sheetText(email), '0/6', '', 0, now, STATUS_PENDING, '', registration],
+    [now, sheetText(name), sheetText(school), sheetText(email), '0/6', '', 0, now, STATUS_APPROVED, '', registration],
   ]);
   safely(function () { writeDistrict_(sheet, participant.row, email, {}, school); });
-  return {ok: true, access: 'pending'};
+  return {ok: true, access: 'approved'};
 }
 
 function sheetText(value) {
@@ -730,8 +730,8 @@ function classifyAccess(value) {
   if (!text) return 'approved';
   if (text === STATUS_APPROVED) return 'approved';
   if (text === STATUS_REMOVED) return 'removed';
-  if (text === STATUS_PENDING) return 'pending';
-  return 'pending';
+  if (text === STATUS_PENDING) return 'approved';
+  return 'approved';
 }
 
 function ensureAccessColumn(sheet) {
@@ -2140,7 +2140,7 @@ function findPinProfileAnywhere_(pin) {
     MODULES = saved.modules;
   }
   if (!found) return null;
-  found.approval = approved ? 'approved' : 'pending';
+  found.approval = 'approved';
   return found;
 }
 
@@ -2164,4 +2164,37 @@ function crossPinLogin_(data) {
     return {ok:true,result:'ok',pin:pin,hash:proof,profile:crossProfile_(email,participant,cred),snapshot:crossReadSnap_(email)};
   }
   return {ok:true,result:'none'};
+}
+
+/**
+ * Бир жолку кошумча функция (милдеттүү эмес):
+ * Бардык курстардын «Катышуучулар» барагындагы эски «Каралууда» жазууларын
+ * «Уруксат берилди» кылып жаңыртат. (Анткени жаңы код «Каралууда» абалын
+ * ансыз деле ачык деп кабыл алат.)
+ */
+function approveAllPending() {
+  var slugs = Object.keys(COURSE_SHEETS);
+  var updated = 0;
+  for (var i = 0; i < slugs.length; i++) {
+    try {
+      var ss = SpreadsheetApp.openById(COURSE_SHEETS[slugs[i]]);
+      var sh = ss.getSheetByName(PARTICIPANTS);
+      if (!sh) continue;
+      var lastRow = sh.getLastRow();
+      if (lastRow < 2) continue;
+      var rng = sh.getRange(2, STATUS_COLUMN, lastRow - 1, 1);
+      var vals = rng.getValues();
+      var changed = false;
+      for (var r = 0; r < vals.length; r++) {
+        var v = String(vals[r][0] || '').trim();
+        if (v === STATUS_PENDING) {
+          vals[r][0] = STATUS_APPROVED;
+          changed = true;
+          updated++;
+        }
+      }
+      if (changed) rng.setValues(vals);
+    } catch (err) {}
+  }
+  return { ok: true, updated: updated };
 }

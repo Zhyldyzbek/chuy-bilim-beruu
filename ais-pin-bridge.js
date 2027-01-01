@@ -303,26 +303,32 @@ function isStrictKyrgyzPin(value) {
   function relaxPending(res) {
     return Object.assign({}, res, {access: 'approved', sharedApproval: true});
   }
-  (function installSharedApproval() {
+  (function installOpenAccess() {
     try {
-      if (typeof uiCopy === 'object' && uiCopy && uiCopy.accessPending) {
-        uiCopy.accessPending = ['Каттоо кабыл алынды, администрация тастыктагандан кийин курс ачылат.', 'Заявка принята. Курс откроется после подтверждения администрацией.'];
-      }
-    } catch (e) {}
-    try {
-      if (typeof readRemoteAccess === 'function' && !readRemoteAccess.__chyiSharedApproval) {
+      if (typeof readRemoteAccess === 'function' && !readRemoteAccess.__chyiOpenAccess) {
         var baseRead = readRemoteAccess;
-        var sharedRead = async function (email, registration) {
+        var openRead = async function (email, registration) {
           var res = await baseRead(email, registration);
-          if (!res || res.access === 'approved' || res.access === 'removed') return res;
+          if (!res || res.access === 'removed') return res;
           if (res.access === 'pending' || res.access === 'unknown') {
-            var shared = await sharedPinApproval(email, registration);
-            if (shared === 'approved') return relaxPending(res);
+            return relaxPending(res);
           }
           return res;
         };
-        sharedRead.__chyiSharedApproval = true;
-        try { readRemoteAccess = sharedRead; } catch (e) {}
+        openRead.__chyiOpenAccess = true;
+        try { readRemoteAccess = openRead; } catch (e) {}
+      }
+    } catch (e) {}
+    try {
+      if (typeof decideCourseAccess === 'function' && !decideCourseAccess.__chyiOpenAccess) {
+        var baseDecide = decideCourseAccess;
+        var openDecide = async function (account) {
+          var access = await baseDecide(account);
+          if (access === 'removed') return 'removed';
+          return 'approved';
+        };
+        openDecide.__chyiOpenAccess = true;
+        try { decideCourseAccess = openDecide; } catch (e) {}
       }
     } catch (e) {}
   })();
@@ -1300,6 +1306,7 @@ function isStrictKyrgyzPin(value) {
                 rememberTeacher(accs[regKey]);
               }
               linkRememberedPin(accs[regKey]);
+              if (typeof reportCourseRegistration === 'function') reportCourseRegistration(accs[regKey]);
               writePortalProfile({ name: accs[regKey].name || savedName, pin: cleanPin, district: chosenDistrict, school: accs[regKey].school || savedSchool, email: origRegVal, gender: chosenGender });
             }
           } finally {
