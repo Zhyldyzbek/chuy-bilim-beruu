@@ -469,6 +469,7 @@
           '<span class="hero-pill">' + esc(courseTitle) + '</span>' +
           '<h2>' + esc((ru ? 'Здравствуйте, ' : 'Саламатсызбы, ') + firstName + '!') + '</h2>' +
           '<p class="hero-greeting">' + esc(heroSub) + '</p>' +
+          '<p class="course-listener-status" style="margin:10px 0 16px;font-weight:700">' + esc(ru ? 'Статус: Слушатель-учитель' : 'Статусу: Угуучу мугалим') + '</p>' +
           '<div class="course-actions">' +
             '<button type="button" class="btn gold learn-start-btn" id="learnStartPrimary">' + esc(startCtaLabel) + '</button>' +
           '</div>' +
@@ -577,6 +578,31 @@
     });
   }
 
+  function renderListenerStatus() {
+    var app = document.getElementById('app');
+    if (!app) return;
+    var text = isRu() ? 'Статус: Слушатель-учитель' : 'Статусу: Угуучу мугалим';
+    function place(id, parent, after, before) {
+      if (!parent) return;
+      var node = document.getElementById(id);
+      if (!node) {
+        node = document.createElement('div');
+        node.id = id;
+        node.className = after ? 'side-school course-listener-status' : 'notice course-listener-status';
+        node.setAttribute('data-user-content', '');
+        node.style.fontWeight = '700';
+        node.style.marginTop = after ? '4px' : '12px';
+        if (after) after.parentNode.insertBefore(node, after.nextSibling);
+        else parent.insertBefore(node, before || null);
+      }
+      if (node.textContent !== text) node.textContent = text;
+    }
+    var school = document.getElementById('sideSchool');
+    if (school) place('sideListenerStatus', school.parentNode, school, null);
+    var form = document.getElementById('profileForm');
+    if (form) place('profileListenerStatus', form.parentNode, null, form);
+  }
+
   function enhancePresentation() {
     var body = document.body;
     if (!body || !body.classList.contains('course-redesign')) return;
@@ -623,6 +649,7 @@
     }
 
     // 4. Calm learner view & sidebar organization
+    renderListenerStatus();
     syncActiveScreenClasses();
     organizeSidebar();
     renderCalmHome();
