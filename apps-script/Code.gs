@@ -416,6 +416,9 @@ const REGISTRATION_HEADER = 'Каттоо нускасы';
 // «Район» — K тилкесинен кийинки бош L тилкеси. A–K тилкелеринин орду өзгөрбөйт.
 const DISTRICT_COLUMN = 12;
 const DISTRICT_HEADER = 'Район';
+// «Жынысы» — L тилкеси (район үчүн сакталган) кийинки бош M тилкеси. A–L тилкелеринин орду өзгөрбөйт.
+const GENDER_COLUMN = 13;
+const GENDER_HEADER = 'Жынысы';
 
 function doPost(e) {
   // Эски информатика барагынын (localStorage версиясы) жазуулары мындан ары кабыл алынбайт:
@@ -449,6 +452,7 @@ function doPost(e) {
     const registration = registrationDigest(data.registration);
     if (data.action === 'reregister') {
       const renewed = renewParticipant(sheet, participant, email, name, school, registration);
+      if (renewed && renewed.ok) safely(function () { writeGender_(sheet, participant ? participant.row : 0, email, data); });
       if (renewed && renewed.ok && participant && participant.access === 'removed') {
         safely(function () { markReregistered(email, name); });
       }
@@ -464,6 +468,7 @@ function doPost(e) {
     if (registration && !participant) return json({ok: false, error: 'registrationClosed'});
     upsertParticipant(sheet, participant, email, name, school, data);
     safely(function () { writeDistrict_(sheet, participant ? participant.row : 0, email, data, school); });
+    safely(function () { writeGender_(sheet, participant ? participant.row : 0, email, data); });
     // Жаңы катталгандын дароо «Прогресс» барагына (биринчи көрүнгөн таб) да түшүшү үчүн.
     if (!participant) safely(function () { updateProgressFor(email); });
     if (Array.isArray(data.events)) {
@@ -609,6 +614,35 @@ function writeDistrict_(sheet, row, email, data, school) {
   if (title && title !== DISTRICT_HEADER) return;
   if (!title) header.setValue(DISTRICT_HEADER).setFontWeight('bold');
   sheet.getRange(row, DISTRICT_COLUMN).setValue(sheetText(district));
+}
+
+/** Жынысын аныктайт: payload.gender («Аял» / «Эркек», «f» / «m»), болбосо ачык ПИНдин биринчи цифрасы. */
+function genderFromData_(data) {
+  const raw = String((data && data.gender) || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  if (/^(f|female|аял|жен)/.test(raw)) return 'Аял';
+  if (/^(m|male|эркек|муж)/.test(raw)) return 'Эркек';
+  const pin = String((data && data.pin) || '').replace(/[\s-]+/g, '');
+  if (/^1\d{13}$/.test(pin)) return 'Аял';
+  if (/^2\d{13}$/.test(pin)) return 'Эркек';
+  return '';
+}
+
+/** «Катышуучулар» барагынын M тилкесине жынысын жазат (башка тилкелерге тийбейт). Жынысы жок эски кардарлар үчүн эч нерсе жазылбайт. */
+function writeGender_(sheet, row, email, data) {
+  const gender = genderFromData_(data);
+  if (!gender) return;
+  if (!row) {
+    const found = findParticipant(sheet, email);
+    if (!found) return;
+    row = found.row;
+  }
+  const columns = sheet.getMaxColumns();
+  if (columns < GENDER_COLUMN) sheet.insertColumnsAfter(columns, GENDER_COLUMN - columns);
+  const header = sheet.getRange(1, GENDER_COLUMN);
+  const title = String(header.getValue() || '').trim();
+  if (title && title !== GENDER_HEADER && title !== 'Пол') return;
+  if (!title) header.setValue(GENDER_HEADER).setFontWeight('bold');
+  sheet.getRange(row, GENDER_COLUMN).setValue(gender);
 }
 
 function upsertParticipant(sheet, participant, email, name, school, data) {
